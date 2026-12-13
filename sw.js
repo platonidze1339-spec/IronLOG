@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironlog-pwa-v4';
+const CACHE_NAME = 'ironlog-pwa-v5';
 
 const LOCAL_ASSETS = [
   './',

@@ -180,53 +180,100 @@
         </button>
       </div>
 
-      <!-- Переключатель дней + добавление/редактирование/удаление дней -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector"></div>
-
-      <!-- Панель даты, прогресса и таймера длительности -->
-      <div class="sticky z-30 glass-panel rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <input type="date" id="workoutDate" class="bg-[#0c0d10] border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#b8ff3b] transition" />
-            <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
-              <div>
-                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Рабочие</div>
-                <div class="font-extrabold text-white tabular-nums"><span id="statSetsDone" class="text-[#b8ff3b]">0</span> / <span id="statSetsTotal">0</span></div>
-              </div>
-              <div class="h-6 w-px bg-borderSubtle"></div>
-              <div>
-                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Тоннаж</div>
-                <div class="font-extrabold text-white tabular-nums"><span id="statTonnage">0</span> <span class="text-zinc-400 font-medium text-xs">кг</span></div>
-              </div>
-              <div class="h-6 w-px bg-borderSubtle"></div>
-              <div class="flex items-center gap-1">
-                <button type="button" id="sessionTimerToggle" title="Нажми, чтобы запустить или сбросить время сессии" class="text-left group">
-                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1">
-                    <span id="sessionTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#b8ff3b] animate-pulse"></span>
-                    <span>Время</span>
-                  </div>
-                  <div id="statDuration" class="font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition">00:00</div>
-                </button>
-                <button type="button" id="sessionTimerReset" title="Сбросить таймер тренировки" class="hidden ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white text-[10px] leading-none transition">↺</button>
-              </div>
-            </div>
+      <!-- Пустой старт: две вкладки (Добавить день / Добавить готовую программу + список) -->
+      <div id="workoutEmptySetup" class="hidden space-y-4 animate-fade-in">
+        <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-lg sm:text-xl font-black text-white">Настрой свою программу</h2>
+            <p class="text-xs text-zinc-400">Пока по дням ничего не задано. Создай свой тренировочный день вручную или выбери готовую программу из списка.</p>
           </div>
 
-          <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-all shadow-[0_0_20px_rgba(184,255,59,0.2)] flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span id="saveWorkoutBtnText">Сохранить тренировку</span>
-          </button>
-        </div>
+          <!-- Две вкладки -->
+          <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+            <button type="button" data-empty-tab="custom" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
+              + Добавить день
+            </button>
+            <button type="button" data-empty-tab="templates" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
+              Готовая программа
+            </button>
+          </div>
 
-        <div class="mt-3 h-1.5 w-full bg-[#0c0d10] rounded-full overflow-hidden">
-          <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-[#b8ff3b] to-[#ff6b2b] rounded-full transition-all duration-300" style="width: 0%"></div>
+          <!-- Вкладка А: Добавить день -->
+          <div id="emptyPanelCustom" class="space-y-3 pt-1">
+            <form id="quickFirstDayForm" class="space-y-3">
+              <div>
+                <label for="quickDayTitle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название первого дня</label>
+                <input type="text" id="quickDayTitle" required placeholder="Например: День 1 — Грудь, плечи, трицепс"
+                  class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
+              </div>
+              <div>
+                <label for="quickDayMuscles" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Группы мышц / заметка</label>
+                <input type="text" id="quickDayMuscles" placeholder="Например: Грудь, плечи, трицепс"
+                  class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm transition shadow-[0_0_20px_rgba(184,255,59,0.2)]">
+                Создать день и начать
+              </button>
+            </form>
+          </div>
+
+          <!-- Вкладка Б: Список готовых программ -->
+          <div id="emptyPanelTemplates" class="hidden space-y-3 pt-1">
+            <div id="emptyTemplatesList" class="space-y-3"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Список упражнений -->
-      <div id="exerciseList" class="space-y-3.5"></div>
+      <!-- Рабочий интерфейс тренировки (когда есть хотя бы один день или идёт редактирование) -->
+      <div id="workoutActiveArea" class="space-y-4">
+        <!-- Переключатель дней + добавление/редактирование/удаление дней -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector"></div>
+
+        <!-- Панель даты, прогресса и таймера длительности -->
+        <div class="sticky z-30 glass-panel rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <input type="date" id="workoutDate" class="bg-[#0c0d10] border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#b8ff3b] transition" />
+              <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Рабочие</div>
+                  <div class="font-extrabold text-white tabular-nums"><span id="statSetsDone" class="text-[#b8ff3b]">0</span> / <span id="statSetsTotal">0</span></div>
+                </div>
+                <div class="h-6 w-px bg-borderSubtle"></div>
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Тоннаж</div>
+                  <div class="font-extrabold text-white tabular-nums"><span id="statTonnage">0</span> <span class="text-zinc-400 font-medium text-xs">кг</span></div>
+                </div>
+                <div class="h-6 w-px bg-borderSubtle"></div>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="sessionTimerToggle" title="Нажми, чтобы запустить время сессии" class="text-left group">
+                    <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1">
+                      <span id="sessionTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#b8ff3b] animate-pulse"></span>
+                      <span>Время</span>
+                    </div>
+                    <div id="statDuration" class="font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition">00:00</div>
+                  </button>
+                  <button type="button" id="sessionTimerReset" title="Сбросить таймер тренировки" class="hidden ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white text-[10px] leading-none transition">↺</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-all shadow-[0_0_20px_rgba(184,255,59,0.2)] flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span id="saveWorkoutBtnText">Сохранить тренировку</span>
+            </button>
+          </div>
+
+          <div class="mt-3 h-1.5 w-full bg-[#0c0d10] rounded-full overflow-hidden">
+            <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-[#b8ff3b] to-[#ff6b2b] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Список упражнений -->
+        <div id="exerciseList" class="space-y-3.5"></div>
+      </div>
     </section>
 
     <!-- ==================== ЭКРАН 2: ИСТОРИЯ ==================== -->
@@ -368,12 +415,15 @@
           <h2 class="text-xl font-extrabold text-white">Программа и данные</h2>
           <p class="text-xs text-zinc-400">Настройка дней, упражнений, целевых мышц и бэкап</p>
         </div>
-        <div class="flex items-center gap-2 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button type="button" id="programAddDayBtn" class="px-3.5 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-xs font-extrabold transition">
-            + Добавить день
+            + День
           </button>
-          <button type="button" id="resetProgramBtn" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition">
-            Сбросить
+          <button type="button" id="programOpenTemplatesBtn" class="px-3.5 py-2 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-white text-xs font-bold transition">
+            Шаблоны
+          </button>
+          <button type="button" id="clearProgramBtn" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition">
+            Очистить
           </button>
         </div>
       </div>
@@ -383,7 +433,7 @@
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-3">
         <h3 class="text-base font-extrabold text-white">Резервное копирование (JSON)</h3>
         <p class="text-xs text-zinc-400 leading-relaxed">
-          Все данные (программа, история тренировок и профиль) хранятся локально на устройстве и доступны без интернета.
+          Все данные (программа, история тренировок, профиль и журнал веса) хранятся локально на устройстве и доступны без интернета.
         </p>
         <div class="flex flex-wrap gap-2.5 pt-1">
           <button type="button" id="exportDataBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black font-extrabold text-xs sm:text-sm transition">
@@ -438,55 +488,71 @@
   <!-- ==================== БОКОВАЯ ПАНЕЛЬ «ПРОФИЛЬ» ==================== -->
   <div id="profileBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm transition-opacity"></div>
   <aside id="profileDrawer"
-    class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm bg-card border-l border-borderSubtle shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-    <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div id="drawerAvatar" class="w-10 h-10 rounded-xl bg-[#b8ff3b] text-black font-black text-lg flex items-center justify-center">
+    class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-card border-l border-borderSubtle shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <!-- Шапка панели -->
+    <div class="px-4 sm:px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="drawerAvatar" class="w-10 h-10 rounded-xl bg-[#b8ff3b] text-black font-black text-lg flex items-center justify-center shrink-0">
           ⚡
         </div>
-        <div>
+        <div class="min-w-0">
           <h2 class="text-base font-extrabold text-white leading-tight">Мой профиль</h2>
-          <p id="drawerSummaryLine" class="text-[11px] text-zinc-400">Заполни свои параметры</p>
+          <p id="drawerSummaryLine" class="text-[11px] text-zinc-400 truncate">Заполни свои параметры</p>
         </div>
       </div>
-      <button type="button" id="closeProfileBtn" class="p-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-zinc-400 hover:text-white transition">
+      <button type="button" id="closeProfileBtn" class="p-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-zinc-400 hover:text-white transition shrink-0">
         ✕
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-5 space-y-5">
-      <form id="profileForm" class="space-y-3.5">
-        <div>
-          <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
-          <input type="text" id="profName" placeholder="Например, Артём"
-            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label for="profHeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Рост (см)</label>
-            <input type="number" min="100" max="240" id="profHeight" placeholder="175"
-              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
-          </div>
-          <div>
-            <label for="profWeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Вес (кг)</label>
-            <input type="text" inputmode="decimal" id="profWeight" placeholder="70"
-              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
-          </div>
-          <div>
-            <label for="profAge" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Возраст</label>
-            <input type="number" min="10" max="100" id="profAge" placeholder="20"
-              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
-          </div>
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm transition">
-          Сохранить профиль
+    <!-- Вкладки внутри профиля: Профиль и вес | Программы -->
+    <div class="px-4 sm:px-5 pt-3 pb-2 border-b border-borderSubtle/70">
+      <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+        <button type="button" data-profile-tab="info" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
+          Профиль и вес
         </button>
-      </form>
+        <button type="button" data-profile-tab="programs" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
+          Программы (6)
+        </button>
+      </div>
+    </div>
 
-      <div class="space-y-2.5 pt-3 border-t border-borderSubtle">
-        <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Сводка</div>
+    <!-- Прокручиваемое содержимое -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+      <!-- ПОДВКЛАДКА 1: ПРОФИЛЬ И ЖУРНАЛ ВЕСА -->
+      <div id="profileTabInfo" class="space-y-5">
+        <form id="profileForm" class="space-y-3">
+          <div>
+            <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
+            <input type="text" id="profName" placeholder="Например, Артём"
+              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="profHeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Рост (см)</label>
+              <input type="number" min="100" max="240" id="profHeight" placeholder="175"
+                class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+            </div>
+            <div>
+              <label for="profWeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Вес (кг)</label>
+              <input type="text" inputmode="decimal" id="profWeight" placeholder="70"
+                class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+            </div>
+            <div>
+              <label for="profAge" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Возраст</label>
+              <input type="number" min="10" max="100" id="profAge" placeholder="20"
+                class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-xs sm:text-sm transition">
+            Сохранить параметры
+          </button>
+        </form>
+
+        <!-- Сводка ИМТ и тренировок -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-3">
             <div class="text-[10px] font-bold uppercase text-zinc-400">ИМТ (BMI)</div>
@@ -497,7 +563,64 @@
             <div id="profWorkoutsCount" class="text-lg font-black text-white mt-0.5 tabular-nums">0</div>
           </div>
         </div>
+
+        <!-- Журнал собственного веса с 7-дневной средней -->
+        <div class="pt-4 border-t border-borderSubtle space-y-3.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Журнал собственного веса</h3>
+            <p class="text-[11px] text-zinc-400">Взвешивания + скользящая средняя за 7 дней</p>
+          </div>
+
+          <!-- Форма добавления взвешивания -->
+          <form id="weightLogForm" class="flex items-center gap-1.5">
+            <input type="date" id="weightLogDate" required
+              class="w-[132px] shrink-0 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none transition" />
+            <input type="text" inputmode="decimal" id="weightLogInput" required placeholder="Вес, кг"
+              class="flex-1 min-w-0 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black font-black text-xs sm:text-sm transition shrink-0">
+              +
+            </button>
+          </form>
+
+          <!-- Карточки: Текущий / 7-дн средняя / Тренд -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-2.5">
+              <div class="text-[9px] font-bold uppercase text-zinc-400">Последний</div>
+              <div id="wLogLatest" class="text-sm sm:text-base font-black text-white mt-0.5 tabular-nums">—</div>
+            </div>
+            <div class="bg-[#0c0d10] rounded-xl border border-[#b8ff3b]/30 p-2.5">
+              <div class="text-[9px] font-bold uppercase text-zinc-400">Сред. 7 дн.</div>
+              <div id="wLogAvg7" class="text-sm sm:text-base font-black text-[#b8ff3b] mt-0.5 tabular-nums">—</div>
+            </div>
+            <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-2.5">
+              <div class="text-[9px] font-bold uppercase text-zinc-400">Тренд 7д</div>
+              <div id="wLogTrend" class="text-sm sm:text-base font-black text-zinc-300 mt-0.5 tabular-nums">—</div>
+            </div>
+          </div>
+
+          <!-- График веса + 7-дневная средняя -->
+          <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-3">
+            <div id="weightChartEmpty" class="py-7 text-center text-xs text-zinc-500">
+              Добавь хотя бы 1 взвешивание, чтобы появился график динамики и 7-дневной средней.
+            </div>
+            <div id="weightChartContainer" class="hidden relative h-44 w-full">
+              <canvas id="weightChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Список последних записей веса -->
+          <div id="weightLogList" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+        </div>
       </div>
+
+      <!-- ПОДВКЛАДКА 2: КАТАЛОГ ГОТОВЫХ ПРОГРАММ -->
+      <div id="profileTabPrograms" class="hidden space-y-3">
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Нажми на любую программу, чтобы посмотреть все дни и упражнения. При применении шаблона история твоих тренировок сохранится.
+        </p>
+        <div id="profileTemplatesList" class="space-y-3"></div>
+      </div>
+
     </div>
   </aside>
 
@@ -592,7 +715,7 @@
     </form>
   </div>
 
-  <!-- Модальное окно: Замена упражнения на ходу (только для текущей тренировки) -->
+  <!-- Модальное окно: Замена упражнения на ходу -->
   <div id="swapModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="swapModalForm" class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
       <div>
@@ -645,7 +768,7 @@
   <script>
     /**
      * =========================================================================
-     * IRON LOG — PWA Дневник силовых тренировок (v4)
+     * IRON LOG — PWA Дневник силовых тренировок (v5)
      * =========================================================================
      */
 
@@ -660,56 +783,334 @@
       'Икры'
     ];
 
-    const DEFAULT_PROGRAM = [
+    // Каталог готовых программ (твоя программа + 5 разных популярных шаблонов)
+    const PROGRAM_TEMPLATES = [
       {
-        day: 1,
-        title: 'День 1',
-        muscles: 'Грудь, плечи, трицепс',
-        exercises: [
-          { name: 'Жим на плечи', defaultSets: 4, muscle: 'Плечи' },
-          { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
-          { name: 'Махи', defaultSets: 4, muscle: 'Плечи' },
-          { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
-          { name: 'Сгибание трицепса', defaultSets: 4, muscle: 'Трицепс' },
-          { name: 'Сгибание из-за головы', defaultSets: 3, muscle: 'Трицепс' }
+        id: 'user_upper_4',
+        name: 'Верх 4 дня (Твоя база)',
+        badge: '4 дня • Верх',
+        description: 'Твой исходный 4-дневный сплит с акцентом на грудь, плечи, спину и руки.',
+        days: [
+          {
+            day: 1,
+            title: 'День 1',
+            muscles: 'Грудь, плечи, трицепс',
+            exercises: [
+              { name: 'Жим на плечи', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Махи', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
+              { name: 'Сгибание трицепса', defaultSets: 4, muscle: 'Трицепс' },
+              { name: 'Сгибание из-за головы', defaultSets: 3, muscle: 'Трицепс' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'День 2',
+            muscles: 'Спина, бицепс, задняя дельта',
+            exercises: [
+              { name: 'Тяга узким хватом', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Т-гриф', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Тяга к спине', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Бицепс с Z-грифом', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Бицепс на скамье', defaultSets: 4, muscle: 'Бицепс' },
+              { name: 'Задняя дельта', defaultSets: 4, muscle: 'Плечи' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'День 3',
+            muscles: 'Грудь, плечи, трицепс',
+            exercises: [
+              { name: 'Жим гантелей', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Бабочка', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
+              { name: 'Жим на плечи', defaultSets: 2, muscle: 'Плечи' },
+              { name: 'Трицепс из-за головы', defaultSets: 4, muscle: 'Трицепс' },
+              { name: 'Махи', defaultSets: 2, muscle: 'Плечи' }
+            ]
+          },
+          {
+            day: 4,
+            title: 'День 4',
+            muscles: 'Спина, бицепс, дельта',
+            exercises: [
+              { name: 'Подтягивания', defaultSets: 2, muscle: 'Спина' },
+              { name: 'Вертикальная тяга к спине', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Пуловер', defaultSets: 2, muscle: 'Спина' },
+              { name: 'Бицепс с грифом', defaultSets: 4, muscle: 'Бицепс' },
+              { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' }
+            ]
+          }
         ]
       },
       {
-        day: 2,
-        title: 'День 2',
-        muscles: 'Спина, бицепс, задняя дельта',
-        exercises: [
-          { name: 'Тяга узким хватом', defaultSets: 4, muscle: 'Спина' },
-          { name: 'Т-гриф', defaultSets: 4, muscle: 'Спина' },
-          { name: 'Тяга к спине', defaultSets: 3, muscle: 'Спина' },
-          { name: 'Бицепс с Z-грифом', defaultSets: 3, muscle: 'Бицепс' },
-          { name: 'Бицепс на скамье', defaultSets: 4, muscle: 'Бицепс' },
-          { name: 'Задняя дельта', defaultSets: 4, muscle: 'Плечи' }
+        id: 'fullbody_3',
+        name: 'Full Body (Всё тело)',
+        badge: '3 дня • База',
+        description: 'Проработка всего тела 3 раза в неделю. Оптимально при плотном графике и для частой стимуляции мышц.',
+        days: [
+          {
+            day: 1,
+            title: 'День A',
+            muscles: 'Всё тело — база',
+            exercises: [
+              { name: 'Приседания со штангой', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Жим штанги лёжа', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Тяга штанги в наклоне', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Махи гантелями в стороны', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Бицепс с Z-грифом', defaultSets: 2, muscle: 'Бицепс' },
+              { name: 'Подъём на носки стоя', defaultSets: 3, muscle: 'Икры' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'День B',
+            muscles: 'Всё тело — тяги и жимы',
+            exercises: [
+              { name: 'Румынская тяга', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Жим гантелей на наклонной', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Подтягивания', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Армейский жим', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' },
+              { name: 'Сгибания запястий', defaultSets: 2, muscle: 'Предплечья' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'День C',
+            muscles: 'Всё тело — объём',
+            exercises: [
+              { name: 'Жим ногами', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Отжимания на брусьях', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Горизонтальная тяга блока', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Задняя дельта в тренажёре', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Молотки с гантелями', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Подъём на носки сидя', defaultSets: 3, muscle: 'Икры' }
+            ]
+          }
         ]
       },
       {
-        day: 3,
-        title: 'День 3',
-        muscles: 'Грудь, плечи, трицепс',
-        exercises: [
-          { name: 'Жим гантелей', defaultSets: 4, muscle: 'Грудь' },
-          { name: 'Бабочка', defaultSets: 4, muscle: 'Грудь' },
-          { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
-          { name: 'Жим на плечи', defaultSets: 2, muscle: 'Плечи' },
-          { name: 'Трицепс из-за головы', defaultSets: 4, muscle: 'Трицепс' },
-          { name: 'Махи', defaultSets: 2, muscle: 'Плечи' }
+        id: 'upper_lower_4',
+        name: 'Upper / Lower (Верх / Низ)',
+        badge: '4 дня • Баланс',
+        description: 'Чередование тренировок верха и низа с тяжёлыми и объёмными днями. Золотой стандарт для роста силы и массы.',
+        days: [
+          {
+            day: 1,
+            title: 'Верх A',
+            muscles: 'Тяжёлый верх',
+            exercises: [
+              { name: 'Жим штанги лёжа', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Тяга штанги в наклоне', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Жим гантелей сидя', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Вертикальная тяга', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Бицепс с Z-грифом', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Французский жим', defaultSets: 3, muscle: 'Трицепс' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'Низ A',
+            muscles: 'Акцент на квадрицепсы',
+            exercises: [
+              { name: 'Приседания со штангой', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Румынская тяга', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Разгибания ног в тренажёре', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Сгибания ног лёжа', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Подъём на носки стоя', defaultSets: 4, muscle: 'Икры' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'Верх B',
+            muscles: 'Объёмный верх',
+            exercises: [
+              { name: 'Жим гантелей на наклонной', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Подтягивания', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Горизонтальная тяга', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Махи гантелями в стороны', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Трицепс из-за головы', defaultSets: 3, muscle: 'Трицепс' },
+              { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' }
+            ]
+          },
+          {
+            day: 4,
+            title: 'Низ B',
+            muscles: 'Задняя поверхность и икры',
+            exercises: [
+              { name: 'Жим ногами', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Сгибания ног сидя', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Болгарские выпады', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Подъём на носки сидя', defaultSets: 4, muscle: 'Икры' },
+              { name: 'Прогулка фермера', defaultSets: 3, muscle: 'Предплечья' }
+            ]
+          }
         ]
       },
       {
-        day: 4,
-        title: 'День 4',
-        muscles: 'Спина, бицепс, дельта',
-        exercises: [
-          { name: 'Подтягивания', defaultSets: 2, muscle: 'Спина' },
-          { name: 'Вертикальная тяга к спине', defaultSets: 3, muscle: 'Спина' },
-          { name: 'Пуловер', defaultSets: 2, muscle: 'Спина' },
-          { name: 'Бицепс с грифом', defaultSets: 4, muscle: 'Бицепс' },
-          { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' }
+        id: 'ppl_3',
+        name: 'Push / Pull / Legs (PPL)',
+        badge: '3 дня • Сплит',
+        description: 'Логичное разделение на толкающие, тянущие и ноги. Можно выполнять 3 раза в неделю или по кругу 5–6 раз.',
+        days: [
+          {
+            day: 1,
+            title: 'Push',
+            muscles: 'Грудь, плечи, трицепс',
+            exercises: [
+              { name: 'Жим штанги лёжа', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Жим гантелей на наклонной', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Жим на плечи', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Махи в стороны', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' },
+              { name: 'Трицепс из-за головы', defaultSets: 3, muscle: 'Трицепс' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'Pull',
+            muscles: 'Спина, задняя дельта, бицепс',
+            exercises: [
+              { name: 'Подтягивания', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Тяга штанги в наклоне', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Тяга горизонтального блока', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Пуловер в кроссовере', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Задняя дельта', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Бицепс со штангой', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Молотки с гантелями', defaultSets: 3, muscle: 'Предплечья' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'Legs',
+            muscles: 'Ноги и икры',
+            exercises: [
+              { name: 'Приседания со штангой', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Румынская тяга', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Жим ногами', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Сгибания ног лёжа', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Разгибания ног', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Подъём на носки стоя', defaultSets: 4, muscle: 'Икры' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'arnold_3',
+        name: 'Сплит Арнольда',
+        badge: '3 дня • Руки и торс',
+        description: 'Антагонистический сплит: грудь со спиной, отдельный день на плечи и руки, и день ног. Отличный памп рук и плеч.',
+        days: [
+          {
+            day: 1,
+            title: 'Грудь + Спина',
+            muscles: 'Антагонисты верха',
+            exercises: [
+              { name: 'Жим гантелей лёжа', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Жим на наклонной скамье', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Подтягивания', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Т-гриф', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Тяга узким хватом', defaultSets: 3, muscle: 'Спина' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'Плечи + Руки',
+            muscles: 'Дельты, бицепс, трицепс, предплечья',
+            exercises: [
+              { name: 'Армейский жим', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Махи гантелями в стороны', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Задняя дельта', defaultSets: 3, muscle: 'Плечи' },
+              { name: 'Бицепс с Z-грифом', defaultSets: 4, muscle: 'Бицепс' },
+              { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Французский жим', defaultSets: 4, muscle: 'Трицепс' },
+              { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' },
+              { name: 'Сгибания запястий', defaultSets: 3, muscle: 'Предплечья' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'Ноги',
+            muscles: 'Квадрицепсы, бицепс бедра, икры',
+            exercises: [
+              { name: 'Приседания со штангой', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Выпады с гантелями', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Сгибания ног лёжа', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Разгибания ног', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Подъём на носки стоя', defaultSets: 4, muscle: 'Икры' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bro_split_5',
+        name: 'Бро-сплит (5 дней)',
+        badge: '5 дней • Изоляция',
+        description: 'Классический бодибилдерский сплит: по одной основной группе мышц в день с детальной проработкой.',
+        days: [
+          {
+            day: 1,
+            title: 'Грудь',
+            muscles: 'Все пучки грудных',
+            exercises: [
+              { name: 'Жим штанги лёжа', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Жим гантелей на наклонной', defaultSets: 4, muscle: 'Грудь' },
+              { name: 'Хаммер', defaultSets: 3, muscle: 'Грудь' },
+              { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' }
+            ]
+          },
+          {
+            day: 2,
+            title: 'Спина',
+            muscles: 'Ширина и толщина спины',
+            exercises: [
+              { name: 'Подтягивания', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Т-гриф', defaultSets: 4, muscle: 'Спина' },
+              { name: 'Вертикальная тяга к спине', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Горизонтальная тяга', defaultSets: 3, muscle: 'Спина' },
+              { name: 'Пуловер', defaultSets: 3, muscle: 'Спина' }
+            ]
+          },
+          {
+            day: 3,
+            title: 'Ноги',
+            muscles: 'Бёдра и голени',
+            exercises: [
+              { name: 'Приседания со штангой', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Жим ногами', defaultSets: 4, muscle: 'Ноги' },
+              { name: 'Румынская тяга', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Разгибания ног', defaultSets: 3, muscle: 'Ноги' },
+              { name: 'Подъём на носки стоя', defaultSets: 4, muscle: 'Икры' }
+            ]
+          },
+          {
+            day: 4,
+            title: 'Плечи',
+            muscles: 'Передняя, средняя и задняя дельты',
+            exercises: [
+              { name: 'Жим на плечи', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Махи гантелями в стороны', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Задняя дельта в тренажёре', defaultSets: 4, muscle: 'Плечи' },
+              { name: 'Тяга штанги к подбородку', defaultSets: 3, muscle: 'Плечи' }
+            ]
+          },
+          {
+            day: 5,
+            title: 'Руки',
+            muscles: 'Бицепс, трицепс, предплечья',
+            exercises: [
+              { name: 'Бицепс с Z-грифом', defaultSets: 4, muscle: 'Бицепс' },
+              { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' },
+              { name: 'Молотки с гантелями', defaultSets: 3, muscle: 'Предплечья' },
+              { name: 'Трицепс из-за головы', defaultSets: 4, muscle: 'Трицепс' },
+              { name: 'Разгибание трицепса на блоке', defaultSets: 4, muscle: 'Трицепс' }
+            ]
+          }
         ]
       }
     ];
@@ -719,16 +1120,20 @@
       HISTORY: 'ironlog_history_v1',
       DRAFT: 'ironlog_draft_v1',
       SETTINGS: 'ironlog_settings_v1',
-      PROFILE: 'ironlog_profile_v1'
+      PROFILE: 'ironlog_profile_v1',
+      WEIGHT_LOG: 'ironlog_weight_log_v1'
     };
 
     let state = {
       activeTab: 'workout',
+      emptySetupTab: 'custom', // 'custom' | 'templates'
+      profileTab: 'info',      // 'info' | 'programs'
       program: [],
       history: [],
       drafts: {},
       profile: { name: '', height: '', weight: '', age: '' },
-      activeDay: 1,
+      weightLog: [], // [{ date: 'YYYY-MM-DD', weight: 68.5 }]
+      activeDay: null,
       editingWorkoutId: null,
       historyFilter: 'all',
       progressMetric: 'maxWeight',
@@ -756,6 +1161,7 @@
     let sessionTimerInterval = null;
     let progressChartInstance = null;
     let volumeChartInstance = null;
+    let weightChartInstance = null;
     let toastTimeout = null;
 
     // =========================================================================
@@ -857,6 +1263,12 @@
       return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
+    function formatDateShortRU(isoDate) {
+      if (!isoDate) return '';
+      const d = parseISODateLocal(isoDate);
+      return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+    }
+
     function getWeekMonday(dateObj) {
       const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
       const diff = (d.getDay() + 6) % 7;
@@ -885,9 +1297,7 @@
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const sec = s % 60;
-      if (h > 0) {
-        return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-      }
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
       return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     }
 
@@ -922,7 +1332,6 @@
       return Math.round(w * (1 + r / 30) * 10) / 10;
     }
 
-    // Статистика упражнения: учитывает ТОЛЬКО рабочие подходы (isWarmup !== true)
     function calcExerciseStats(sets) {
       let tonnage = 0, best1RM = 0, maxWeight = 0, workingCount = 0;
       (sets || []).forEach(s => {
@@ -948,11 +1357,11 @@
     function inferMuscleForExercise(name) {
       const n = String(name || '').toLowerCase();
       if (n.includes('икр') || n.includes('голен') || n.includes('носк')) return 'Икры';
-      if (n.includes('предплеч') || n.includes('кист') || n.includes('запяст')) return 'Предплечья';
+      if (n.includes('предплеч') || n.includes('кист') || n.includes('запяст') || n.includes('фермер')) return 'Предплечья';
       if (n.includes('присед') || n.includes('ног') || n.includes('выпад') || n.includes('квадр') || n.includes('румын')) return 'Ноги';
       if (n.includes('бицепс') || n.includes('молот')) return 'Бицепс';
       if (n.includes('трицепс') || n.includes('из-за головы') || n.includes('из за головы') || n.includes('француз')) return 'Трицепс';
-      if (n.includes('плеч') || n.includes('мах') || n.includes('дельт') || n.includes('армейск')) return 'Плечи';
+      if (n.includes('плеч') || n.includes('мах') || n.includes('дельт') || n.includes('армейск') || n.includes('подбородк')) return 'Плечи';
       if (n.includes('тяг') || n.includes('т-гриф') || n.includes('т гриф') || n.includes('подтяг') || n.includes('пуловер') || n.includes('спин')) return 'Спина';
       if (n.includes('жим') || n.includes('бабоч') || n.includes('хаммер') || n.includes('груд') || n.includes('брусь') || n.includes('отжим')) return 'Грудь';
       return 'Грудь';
@@ -1020,9 +1429,7 @@
     // =========================================================================
 
     function ensureProgramIntegrity() {
-      if (!Array.isArray(state.program) || state.program.length === 0) {
-        state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
-      }
+      if (!Array.isArray(state.program)) state.program = [];
       state.program.forEach((d, idx) => {
         if (d.day === undefined || d.day === null) d.day = idx + 1;
         if (!Array.isArray(d.exercises)) d.exercises = [];
@@ -1033,15 +1440,31 @@
           ex.defaultSets = Math.max(1, parseInt(ex.defaultSets, 10) || 3);
         });
       });
-      if (!state.program.some(d => String(d.day) === String(state.activeDay))) {
+
+      if (state.program.length === 0) {
+        if (!state.editingWorkoutId) state.activeDay = null;
+      } else if (!state.program.some(d => String(d.day) === String(state.activeDay))) {
         state.activeDay = state.program[0].day;
       }
     }
 
+    function normalizeWeightLog() {
+      if (!Array.isArray(state.weightLog)) state.weightLog = [];
+      const byDate = new Map();
+      state.weightLog.forEach(item => {
+        const w = parseWeight(item?.weight);
+        if (item?.date && w > 0) {
+          byDate.set(String(item.date), { date: String(item.date), weight: Math.round(w * 10) / 10 });
+        }
+      });
+      state.weightLog = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
     function loadState() {
       try {
+        // Если программы ещё нет в localStorage — стартуем с пустого списка []
         const savedProgram = localStorage.getItem(STORAGE_KEYS.PROGRAM);
-        state.program = savedProgram ? JSON.parse(savedProgram) : JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
+        state.program = savedProgram ? JSON.parse(savedProgram) : [];
 
         const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
         state.history = savedHistory ? JSON.parse(savedHistory) : [];
@@ -1054,13 +1477,17 @@
 
         const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
         if (savedProfile) state.profile = { ...state.profile, ...JSON.parse(savedProfile) };
+
+        const savedWeightLog = localStorage.getItem(STORAGE_KEYS.WEIGHT_LOG);
+        state.weightLog = savedWeightLog ? JSON.parse(savedWeightLog) : [];
       } catch (_) {
-        state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
+        state.program = [];
         state.history = [];
         state.drafts = {};
+        state.weightLog = [];
       }
       ensureProgramIntegrity();
-      saveProgram();
+      normalizeWeightLog();
     }
 
     function saveProgram() {
@@ -1083,44 +1510,52 @@
       localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
     }
 
+    function saveWeightLog() {
+      normalizeWeightLog();
+      localStorage.setItem(STORAGE_KEYS.WEIGHT_LOG, JSON.stringify(state.weightLog));
+    }
+
     function getDayById(dayId) {
-      return state.program.find(d => String(d.day) === String(dayId)) || state.program[0];
+      if (dayId === null || dayId === undefined || state.program.length === 0) return null;
+      return state.program.find(d => String(d.day) === String(dayId)) || null;
     }
 
     function getOrCreateDraft(dayId) {
+      if (dayId === null || dayId === undefined) return null;
       const key = String(dayId);
-      const dayTemplate = getDayById(dayId);
-      if (!state.drafts[key]) {
-        state.drafts[key] = {
-          date: getTodayISO(),
-          startedAt: null,
-          exercises: dayTemplate.exercises.map(ex => ({
-            name: ex.name,
-            muscle: getExerciseMuscle(ex),
-            note: '',
-            swappedFrom: null,
-            sets: Array.from({ length: ex.defaultSets }, () => ({
-              weight: '',
-              reps: '',
-              rir: '',
-              done: false,
-              isWarmup: false
-            }))
-          }))
-        };
-        saveDrafts();
-      } else {
+      if (state.drafts[key]) {
         if (state.drafts[key].startedAt === undefined) state.drafts[key].startedAt = null;
         state.drafts[key].exercises.forEach(ex => {
-          if (!ex.muscle || !MUSCLE_GROUPS.includes(ex.muscle)) {
-            ex.muscle = getExerciseMuscle(ex);
-          }
+          if (!ex.muscle || !MUSCLE_GROUPS.includes(ex.muscle)) ex.muscle = getExerciseMuscle(ex);
           (ex.sets || []).forEach(s => {
             if (s.rir === undefined) s.rir = '';
             if (s.isWarmup === undefined) s.isWarmup = false;
           });
         });
+        return state.drafts[key];
       }
+
+      const dayTemplate = getDayById(dayId);
+      if (!dayTemplate) return null;
+
+      state.drafts[key] = {
+        date: getTodayISO(),
+        startedAt: null,
+        exercises: dayTemplate.exercises.map(ex => ({
+          name: ex.name,
+          muscle: getExerciseMuscle(ex),
+          note: '',
+          swappedFrom: null,
+          sets: Array.from({ length: ex.defaultSets }, () => ({
+            weight: '',
+            reps: '',
+            rir: '',
+            done: false,
+            isWarmup: false
+          }))
+        }))
+      };
+      saveDrafts();
       return state.drafts[key];
     }
 
@@ -1152,9 +1587,7 @@
 
       existingDraft.exercises = dayTemplate.exercises.map(ex => {
         const match = oldByName.get(ex.name.trim().toLowerCase());
-        if (match) {
-          return { ...match, name: ex.name, muscle: getExerciseMuscle(ex) };
-        }
+        if (match) return { ...match, name: ex.name, muscle: getExerciseMuscle(ex) };
         return {
           name: ex.name,
           muscle: getExerciseMuscle(ex),
@@ -1173,14 +1606,11 @@
       for (const workout of sorted) {
         if (excludeWorkoutId && workout.id === excludeWorkoutId) continue;
         const found = workout.exercises.find(ex => ex.name.trim().toLowerCase() === exerciseName.trim().toLowerCase());
-        if (found && found.sets.some(s => s.weight !== '' || s.reps !== '')) {
-          return found;
-        }
+        if (found && found.sets.some(s => s.weight !== '' || s.reps !== '')) return found;
       }
       return null;
     }
 
-    // Сопоставляет прошлый подход с учётом типа (рабочий к рабочему, разминка к разминке)
     function getMatchingPrevSet(lastEx, currentSets, setIdx) {
       if (!lastEx || !Array.isArray(lastEx.sets)) return null;
       const curr = currentSets[setIdx];
@@ -1195,8 +1625,297 @@
     }
 
     // =========================================================================
+    // КАТАЛОГ ГОТОВЫХ ПРОГРАММ (РЕНДЕР И ПРИМЕНЕНИЕ)
+    // =========================================================================
+
+    function buildTemplatesCardsHtml(prefix) {
+      return PROGRAM_TEMPLATES.map(tpl => {
+        const totalEx = tpl.days.reduce((sum, d) => sum + d.exercises.length, 0);
+        const daysPreviewHtml = tpl.days.map(d => `
+          <div class="pt-2 border-t border-borderSubtle/60 first:border-t-0 first:pt-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-extrabold text-[#b8ff3b]">${escapeHtml(d.title)}</span>
+              <span class="text-[10px] text-zinc-400 truncate">${escapeHtml(d.muscles)}</span>
+            </div>
+            <div class="space-y-0.5">
+              ${d.exercises.map(ex => `
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-zinc-200 truncate">${escapeHtml(ex.name)}</span>
+                  <span class="text-zinc-400 shrink-0 tabular-nums">${ex.defaultSets} подх. • ${escapeHtml(ex.muscle)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-[#0c0d10] rounded-2xl border border-borderSubtle overflow-hidden">
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-sm font-extrabold text-white">${escapeHtml(tpl.name)}</h4>
+                    <span class="px-2 py-0.5 rounded-md bg-[#b8ff3b]/15 text-[#b8ff3b] text-[10px] font-extrabold">${escapeHtml(tpl.badge)}</span>
+                  </div>
+                  <p class="text-[11px] text-zinc-400 mt-1 leading-relaxed">${escapeHtml(tpl.description)}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" data-action="toggle-tpl-preview" data-target="${prefix}-preview-${tpl.id}"
+                  class="px-3 py-1.5 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-[11px] font-bold text-zinc-300 hover:text-white transition">
+                  Состав (${totalEx} упр.) ▾
+                </button>
+                <button type="button" data-action="apply-template" data-tpl-id="${tpl.id}"
+                  class="px-3.5 py-1.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-95 text-black text-xs font-extrabold transition">
+                  Выбрать
+                </button>
+              </div>
+            </div>
+
+            <div id="${prefix}-preview-${tpl.id}" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-borderSubtle/70 bg-card/40 space-y-2.5">
+              ${daysPreviewHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyProgramTemplate(templateId) {
+      const tpl = PROGRAM_TEMPLATES.find(t => t.id === templateId);
+      if (!tpl) return;
+
+      const doApply = () => {
+        state.program = JSON.parse(JSON.stringify(tpl.days));
+        state.activeDay = state.program[0] ? state.program[0].day : null;
+        state.editingWorkoutId = null;
+        state.drafts = {};
+        saveProgram();
+        saveDrafts();
+        closeProfileDrawer();
+        switchTab('workout');
+        showToast(`Программа «${tpl.name}» установлена! 🔥`);
+      };
+
+      if (state.program.length > 0) {
+        showConfirmModal(
+          `Установить «${tpl.name}»?`,
+          'Текущий список дней и упражнений будет заменён выбранным шаблоном. Вся сохранённая история тренировок останется на месте.',
+          doApply
+        );
+      } else {
+        doApply();
+      }
+    }
+
+    // =========================================================================
+    // ЖУРНАЛ СОБСТВЕННОГО ВЕСА + 7-ДНЕВНАЯ СКОЛЬЗЯЩАЯ СРЕДНЯЯ
+    // =========================================================================
+
+    function computeWeightSeriesWithAvg7() {
+      normalizeWeightLog();
+      const entries = state.weightLog;
+      const DAY_MS = 86400000;
+
+      return entries.map(entry => {
+        const t = parseISODateLocal(entry.date).getTime();
+        const winStart = t - 6 * DAY_MS;
+        let sum = 0, count = 0;
+        for (const item of entries) {
+          const it = parseISODateLocal(item.date).getTime();
+          if (it >= winStart && it <= t) {
+            sum += item.weight;
+            count++;
+          }
+        }
+        return {
+          date: entry.date,
+          weight: entry.weight,
+          avg7: Math.round((sum / count) * 100) / 100
+        };
+      });
+    }
+
+    function addOrUpdateWeightEntry(dateISO, rawWeight, syncToProfile = true) {
+      const w = Math.round(parseWeight(rawWeight) * 10) / 10;
+      if (!dateISO || w <= 0 || w > 400) return false;
+
+      const idx = state.weightLog.findIndex(item => item.date === dateISO);
+      if (idx !== -1) {
+        state.weightLog[idx].weight = w;
+      } else {
+        state.weightLog.push({ date: dateISO, weight: w });
+      }
+      saveWeightLog();
+
+      if (syncToProfile && state.weightLog.length > 0) {
+        const latest = state.weightLog[state.weightLog.length - 1];
+        state.profile.weight = String(latest.weight);
+        saveProfile();
+      }
+      return true;
+    }
+
+    function renderWeightLogUI() {
+      const series = computeWeightSeriesWithAvg7();
+      const latestEl = document.getElementById('wLogLatest');
+      const avg7El = document.getElementById('wLogAvg7');
+      const trendEl = document.getElementById('wLogTrend');
+      const emptyEl = document.getElementById('weightChartEmpty');
+      const chartCont = document.getElementById('weightChartContainer');
+      const listEl = document.getElementById('weightLogList');
+
+      if (series.length === 0) {
+        latestEl.textContent = '—';
+        avg7El.textContent = '—';
+        trendEl.textContent = '—';
+        trendEl.className = 'text-sm sm:text-base font-black text-zinc-400 mt-0.5 tabular-nums';
+        emptyEl.classList.remove('hidden');
+        chartCont.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const last = series[series.length - 1];
+      latestEl.textContent = `${last.weight.toFixed(1)} кг`;
+      avg7El.textContent = `${last.avg7.toFixed(1)} кг`;
+
+      // Тренд: разница между текущей 7-дневной средней и предыдущей 7-дневной средней (7 дней назад)
+      const DAY_MS = 86400000;
+      const lastT = parseISODateLocal(last.date).getTime();
+      const prevEnd = lastT - 7 * DAY_MS;
+      const prevStart = lastT - 13 * DAY_MS;
+      const prevWindow = state.weightLog.filter(item => {
+        const it = parseISODateLocal(item.date).getTime();
+        return it >= prevStart && it <= prevEnd;
+      });
+
+      if (prevWindow.length > 0) {
+        const prevAvg = prevWindow.reduce((s, x) => s + x.weight, 0) / prevWindow.length;
+        const delta = Math.round((last.avg7 - prevAvg) * 10) / 10;
+        const sign = delta > 0 ? '+' : '';
+        trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
+        trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
+          delta > 0 ? 'text-[#ff6b2b]' : (delta < 0 ? 'text-[#b8ff3b]' : 'text-zinc-300')
+        }`;
+      } else if (series.length >= 2) {
+        const delta = Math.round((last.weight - series[0].weight) * 10) / 10;
+        const sign = delta > 0 ? '+' : '';
+        trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
+        trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
+          delta > 0 ? 'text-[#ff6b2b]' : (delta < 0 ? 'text-[#b8ff3b]' : 'text-zinc-300')
+        }`;
+      } else {
+        trendEl.textContent = '—';
+        trendEl.className = 'text-sm sm:text-base font-black text-zinc-400 mt-0.5 tabular-nums';
+      }
+
+      // График (до 30 последних точек)
+      if (typeof Chart === 'undefined') {
+        emptyEl.textContent = 'График станет доступен после загрузки с интернетом.';
+        emptyEl.classList.remove('hidden');
+        chartCont.classList.add('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        chartCont.classList.remove('hidden');
+
+        const recent = series.slice(-30);
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        if (weightChartInstance) weightChartInstance.destroy();
+
+        weightChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: recent.map(p => formatDateShortRU(p.date)),
+            datasets: [
+              {
+                label: 'Вес (кг)',
+                data: recent.map(p => p.weight),
+                borderColor: 'rgba(161, 161, 170, 0.55)',
+                backgroundColor: 'rgba(161, 161, 170, 0.2)',
+                borderWidth: 1.5,
+                borderDash: [4, 4],
+                pointRadius: 3,
+                pointBackgroundColor: '#e4e4e7',
+                tension: 0.2
+              },
+              {
+                label: 'Средняя 7 дн. (кг)',
+                data: recent.map(p => p.avg7),
+                borderColor: '#b8ff3b',
+                backgroundColor: 'rgba(184, 255, 59, 0.12)',
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointBackgroundColor: '#b8ff3b',
+                pointBorderColor: '#0c0d10',
+                pointBorderWidth: 1.5,
+                fill: true,
+                tension: 0.35
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 10, weight: 'bold' } }
+              },
+              tooltip: {
+                backgroundColor: '#16181f',
+                borderColor: '#262934',
+                borderWidth: 1,
+                titleColor: '#a1a1aa',
+                bodyColor: '#ffffff',
+                padding: 8
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#71717a', font: { size: 10 }, maxTicksLimit: 6 } },
+              y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // Список последних записей (сверху свежие)
+      const reversed = [...series].reverse();
+      listEl.innerHTML = reversed.map(item => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs">
+          <span class="text-zinc-400 font-semibold tabular-nums">${formatDateRU(item.date)}</span>
+          <div class="flex items-center gap-2.5">
+            <span class="font-extrabold text-white tabular-nums">${item.weight.toFixed(1)} кг</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#b8ff3b]/10 text-[#b8ff3b] text-[10px] font-bold tabular-nums" title="Средняя за 7 дней">7д: ${item.avg7.toFixed(1)}</span>
+            <button type="button" data-action="delete-weight-entry" data-date="${escapeHtml(item.date)}" title="Удалить запись"
+              class="text-zinc-500 hover:text-red-400 font-bold px-1 transition">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
     // ПРОФИЛЬ (БОКОВАЯ ПАНЕЛЬ)
     // =========================================================================
+
+    function switchProfileDrawerTab(tabName) {
+      state.profileTab = tabName;
+      document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
+        const active = btn.dataset.profileTab === tabName;
+        btn.className = active
+          ? 'profile-drawer-tab py-2 rounded-lg text-xs font-extrabold bg-[#b8ff3b] text-black transition'
+          : 'profile-drawer-tab py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+      });
+
+      document.getElementById('profileTabInfo').classList.toggle('hidden', tabName !== 'info');
+      document.getElementById('profileTabPrograms').classList.toggle('hidden', tabName !== 'programs');
+
+      if (tabName === 'info') {
+        renderWeightLogUI();
+      } else {
+        document.getElementById('profileTemplatesList').innerHTML = buildTemplatesCardsHtml('prof');
+      }
+    }
 
     function updateProfileUI() {
       const p = state.profile;
@@ -1237,10 +1956,14 @@
       document.getElementById('profWorkoutsCount').textContent = state.history.length;
     }
 
-    function openProfileDrawer() {
+    function openProfileDrawer(targetTab = 'info') {
       updateProfileUI();
+      const dateInput = document.getElementById('weightLogDate');
+      if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+
       document.getElementById('profileBackdrop').classList.remove('hidden');
       document.getElementById('profileDrawer').classList.remove('translate-x-full');
+      switchProfileDrawerTab(targetTab);
     }
 
     function closeProfileDrawer() {
@@ -1277,10 +2000,6 @@
     }
 
     function deleteDayById(dayId) {
-      if (state.program.length <= 1) {
-        showToast('Должен остаться хотя бы один день', 'error');
-        return;
-      }
       const d = getDayById(dayId);
       if (!d) return;
 
@@ -1290,7 +2009,9 @@
         () => {
           state.program = state.program.filter(item => String(item.day) !== String(dayId));
           delete state.drafts[String(dayId)];
-          if (String(state.activeDay) === String(dayId)) {
+          if (state.program.length === 0) {
+            state.activeDay = null;
+          } else if (String(state.activeDay) === String(dayId)) {
             state.activeDay = state.program[0].day;
           }
           saveProgram();
@@ -1317,13 +2038,12 @@
 
     function openSwapModal(exIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      const ex = draft.exercises[exIdx];
+      const ex = draft?.exercises[exIdx];
       if (!ex) return;
 
       swapExerciseIdx = exIdx;
       document.getElementById('swapModalSubtitle').textContent = `Вместо «${ex.name}» (шаблон программы не изменится)`;
 
-      // Собираем уникальные упражнения из программы и истории
       const catalog = new Map();
       state.program.forEach(d => d.exercises.forEach(item => {
         const key = item.name.trim().toLowerCase();
@@ -1375,6 +2095,13 @@
       }
 
       const draft = getOrCreateDraft(state.activeDay);
+      if (!draft) {
+        el.textContent = '00:00';
+        dot.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        return;
+      }
+
       if (draft.startedAt) {
         const elapsed = Math.floor((Date.now() - draft.startedAt) / 1000);
         el.textContent = formatDurationClock(elapsed);
@@ -1496,15 +2223,33 @@
     }
 
     // =========================================================================
-    // ЭКРАН 1: ТРЕНИРОВКА
+    // ЭКРАН 1: ТРЕНИРОВКА (ПУСТОЙ СТАРТ + АКТИВНАЯ СЕССИЯ)
     // =========================================================================
+
+    function renderEmptySetupTabs() {
+      document.querySelectorAll('.empty-setup-tab').forEach(btn => {
+        const active = btn.dataset.emptyTab === state.emptySetupTab;
+        btn.className = active
+          ? 'empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[#b8ff3b] text-black transition'
+          : 'empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition';
+      });
+
+      document.getElementById('emptyPanelCustom').classList.toggle('hidden', state.emptySetupTab !== 'custom');
+      document.getElementById('emptyPanelTemplates').classList.toggle('hidden', state.emptySetupTab !== 'templates');
+
+      if (state.emptySetupTab === 'templates') {
+        document.getElementById('emptyTemplatesList').innerHTML = buildTemplatesCardsHtml('home');
+      }
+    }
 
     function renderWorkoutScreen() {
       ensureProgramIntegrity();
-      const draft = getOrCreateDraft(state.activeDay);
 
+      const emptySetupEl = document.getElementById('workoutEmptySetup');
+      const activeAreaEl = document.getElementById('workoutActiveArea');
       const editBanner = document.getElementById('editModeBanner');
       const saveBtnText = document.getElementById('saveWorkoutBtnText');
+
       if (state.editingWorkoutId) {
         editBanner.classList.remove('hidden');
         saveBtnText.textContent = 'Обновить запись';
@@ -1512,6 +2257,20 @@
         editBanner.classList.add('hidden');
         saveBtnText.textContent = 'Сохранить тренировку';
       }
+
+      // Если программа пуста и не редактируется старая запись — показываем экран выбора
+      if (state.program.length === 0 && !state.editingWorkoutId) {
+        emptySetupEl.classList.remove('hidden');
+        activeAreaEl.classList.add('hidden');
+        renderEmptySetupTabs();
+        return;
+      }
+
+      emptySetupEl.classList.add('hidden');
+      activeAreaEl.classList.remove('hidden');
+
+      const draft = getOrCreateDraft(state.activeDay);
+      if (!draft) return;
 
       // Переключатель дней
       const dayCardsHtml = state.program.map(d => {
@@ -1530,12 +2289,10 @@
                   class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition ${
                     isActive ? 'bg-black/15 hover:bg-black/25 text-black' : 'bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white'
                   }">✎</button>
-                ${state.program.length > 1 ? `
-                  <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
-                    class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition ${
-                      isActive ? 'bg-black/15 hover:bg-red-600 hover:text-white text-black' : 'bg-white/5 hover:bg-red-500/25 text-zinc-400 hover:text-red-400'
-                    }">✕</button>
-                ` : ''}
+                <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition ${
+                    isActive ? 'bg-black/15 hover:bg-red-600 hover:text-white text-black' : 'bg-white/5 hover:bg-red-500/25 text-zinc-400 hover:text-red-400'
+                  }">✕</button>
               </div>
             </div>
             <div class="text-[11px] mt-1 line-clamp-1 ${isActive ? 'text-black/75 font-semibold' : 'text-zinc-400'}">
@@ -1601,7 +2358,6 @@
           return `
             <div class="p-2 rounded-xl border border-borderSubtle/70 bg-[#0c0d10]/80 transition-all ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
               <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Переключатель Р / W -->
                 <button type="button" data-action="toggle-warmup" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   title="${isWarmup ? 'Разминочный (нажми для переключения на рабочий)' : 'Рабочий (нажми для переключения на разминочный)'}"
                   class="w-9 h-10 shrink-0 rounded-xl border font-black text-xs transition active:scale-90 flex items-center justify-center ${
@@ -1612,25 +2368,21 @@
                   ${typeLabel}
                 </button>
 
-                <!-- Вес -->
                 <input type="text" inputmode="decimal" placeholder="кг"
                   data-input="weight" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.weight)}"
                   class="flex-1 min-w-0 bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
 
-                <!-- Повторения -->
                 <input type="text" inputmode="numeric" placeholder="повт"
                   data-input="reps" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.reps)}"
                   class="flex-1 min-w-0 bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
 
-                <!-- RIR (запас повторений) -->
                 <input type="text" inputmode="decimal" maxlength="3" placeholder="RIR"
                   data-input="rir" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.rir ?? '')}"
                   class="w-12 sm:w-14 shrink-0 bg-card border border-borderSubtle focus:border-[#ff6b2b] rounded-xl px-1.5 py-2.5 text-center text-sm font-bold text-[#ff6b2b] placeholder-zinc-500 focus:outline-none tabular-nums transition" />
 
-                <!-- Готово -->
                 <button type="button" data-action="toggle-done" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   aria-label="Отметить подход"
                   class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border transition-all active:scale-90 ${
@@ -1650,7 +2402,6 @@
 
         return `
           <div class="bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
-            <!-- Шапка карточки: название + порядок (▲/▼) и замена (⇄) -->
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -1671,7 +2422,6 @@
               </div>
             </div>
 
-            <!-- Подстрока статистики и кнопок +/- подход -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-zinc-400">
                 <span>Раб: <strong class="text-zinc-200" id="exWorkCount-${exIdx}">${stats.workingCount}</strong></span>
@@ -1694,7 +2444,6 @@
               </div>
             </div>
 
-            <!-- Заголовки колонок -->
             <div class="flex items-center gap-1.5 sm:gap-2 px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 text-center">
               <div class="w-9 shrink-0">W/Р</div>
               <div class="flex-1 min-w-0">Вес (кг)</div>
@@ -1703,10 +2452,8 @@
               <div class="w-10 shrink-0">✓</div>
             </div>
 
-            <!-- Строки подходов -->
             <div class="space-y-2">${setsHtml}</div>
 
-            <!-- Заметка -->
             <input type="text" placeholder="Заметка к упражнению (техника, ощущения...)"
               data-input="note" data-ex-idx="${exIdx}"
               value="${escapeHtml(ex.note || '')}"
@@ -1729,6 +2476,8 @@
 
     function updateWorkoutSummary() {
       const draft = getOrCreateDraft(state.activeDay);
+      if (!draft) return;
+
       let doneWorking = 0, totalWorking = 0, totalTonnage = 0;
 
       draft.exercises.forEach((ex, exIdx) => {
@@ -1757,7 +2506,7 @@
 
     function addSet(exIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      if (!draft.exercises[exIdx]) return;
+      if (!draft?.exercises[exIdx]) return;
       const sets = draft.exercises[exIdx].sets;
       const last = sets[sets.length - 1];
       sets.push({
@@ -1773,7 +2522,7 @@
 
     function removeSet(exIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      if (!draft.exercises[exIdx]) return;
+      if (!draft?.exercises[exIdx]) return;
       if (draft.exercises[exIdx].sets.length <= 1) {
         showToast('В упражнении должен остаться минимум 1 подход', 'info');
         return;
@@ -1785,7 +2534,7 @@
 
     function toggleWarmup(exIdx, setIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      const setObj = draft.exercises[exIdx]?.sets[setIdx];
+      const setObj = draft?.exercises[exIdx]?.sets[setIdx];
       if (!setObj) return;
       setObj.isWarmup = !setObj.isWarmup;
       saveDrafts();
@@ -1794,11 +2543,10 @@
 
     function toggleSetDone(exIdx, setIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      const current = draft.exercises[exIdx]?.sets[setIdx];
+      const current = draft?.exercises[exIdx]?.sets[setIdx];
       if (!current) return;
       current.done = !current.done;
 
-      // Автостарт таймера длительности тренировки на первом отмеченном подходе
       if (current.done && !draft.startedAt && !state.editingWorkoutId) {
         draft.startedAt = Date.now();
       }
@@ -1814,6 +2562,7 @@
 
     function moveExerciseInDraft(exIdx, delta) {
       const draft = getOrCreateDraft(state.activeDay);
+      if (!draft) return;
       const targetIdx = exIdx + delta;
       if (targetIdx < 0 || targetIdx >= draft.exercises.length) return;
       const temp = draft.exercises[exIdx];
@@ -1825,6 +2574,8 @@
 
     function saveCurrentWorkout() {
       const draft = getOrCreateDraft(state.activeDay);
+      if (!draft) return;
+
       const hasAnyData = draft.exercises.some(ex =>
         ex.sets.some(s => s.weight !== '' || s.reps !== '' || s.done)
       );
@@ -1840,7 +2591,6 @@
       const exercisesCopy = draft.exercises.map(ex => {
         const stats = calcExerciseStats(ex.sets);
         totalTonnage += stats.tonnage;
-        // Считаем только рабочие заполненные/отмеченные подходы
         totalSets += ex.sets.filter(s => !s.isWarmup && (s.done || s.weight !== '' || s.reps !== '')).length;
         return {
           name: ex.name,
@@ -1864,8 +2614,8 @@
             ...state.history[idx],
             date: draft.date || getTodayISO(),
             day: state.activeDay,
-            dayTitle: dayTemplate ? dayTemplate.title : `День ${state.activeDay}`,
-            muscles: dayTemplate ? dayTemplate.muscles : '',
+            dayTitle: dayTemplate ? dayTemplate.title : (state.history[idx].dayTitle || 'Тренировка'),
+            muscles: dayTemplate ? dayTemplate.muscles : (state.history[idx].muscles || ''),
             totalTonnage: Math.round(totalTonnage),
             totalSets,
             exercises: exercisesCopy
@@ -1873,6 +2623,7 @@
         }
         state.editingWorkoutId = null;
         delete state.drafts[String(state.activeDay)];
+        if (state.program.length === 0) state.activeDay = null;
         saveHistory();
         saveDrafts();
         updateProfileUI();
@@ -1906,7 +2657,7 @@
     }
 
     // =========================================================================
-    // ЭКРАН 2: ИСТОРИЯ + КАРТА АКТИВНОСТИ (GITHUB-STYLE)
+    // ЭКРАН 2: ИСТОРИЯ + КАРТА АКТИВНОСТИ
     // =========================================================================
 
     function renderActivityHeatmap() {
@@ -1916,7 +2667,6 @@
       const currentMonday = getWeekMonday(today);
       const startMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - (WEEKS - 1) * 7);
 
-      // Группируем историю по дате ISO
       const byDate = {};
       state.history.forEach(w => {
         if (!w.date) return;
@@ -1927,12 +2677,10 @@
         byDate[w.date].totalDuration += Number(w.durationSec) || 0;
       });
 
-      // Счётчик тренировок за последние 30 дней и за 18 недель
       const cutoff30 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
       const cutoff30ISO = formatISODate(cutoff30);
       const startISO = formatISODate(startMonday);
-      let count30 = 0;
-      let countPeriod = 0;
+      let count30 = 0, countPeriod = 0;
       state.history.forEach(w => {
         if (w.date >= cutoff30ISO && w.date <= todayISO) count30++;
         if (w.date >= startISO && w.date <= todayISO) countPeriod++;
@@ -1941,7 +2689,6 @@
       document.getElementById('heatmapStatsLine').textContent =
         `За 30 дней: ${count30} трен. • За 18 нед.: ${countPeriod} трен.`;
 
-      // Месячные подписи сверху колонок
       const monthNames = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
       let prevMonth = -1;
       const monthHeaders = [];
@@ -1992,8 +2739,7 @@
         `;
       }
 
-      const wrapper = document.getElementById('heatmapGridWrapper');
-      wrapper.innerHTML = `
+      document.getElementById('heatmapGridWrapper').innerHTML = `
         <div class="flex items-start gap-1.5">
           <div class="flex flex-col gap-1 pr-1">
             <div class="h-3.5"></div>
@@ -2003,13 +2749,9 @@
         </div>
       `;
 
-      // Автопрокрутка к последним неделям справа
       const scroller = document.getElementById('heatmapScrollContainer');
-      if (scroller && !state.selectedHeatmapDate) {
-        scroller.scrollLeft = scroller.scrollWidth;
-      }
+      if (scroller && !state.selectedHeatmapDate) scroller.scrollLeft = scroller.scrollWidth;
 
-      // Детали выбранного дня
       const detailEl = document.getElementById('heatmapDayDetail');
       const targetDate = state.selectedHeatmapDate || (byDate[todayISO] ? todayISO : null);
       if (!targetDate) {
@@ -2130,7 +2872,7 @@
     }
 
     // =========================================================================
-    // ЭКРАН 3: ПРОГРЕСС (ТОЛЬКО РАБОЧИЕ ПОДХОДЫ)
+    // ЭКРАН 3: ПРОГРЕСС
     // =========================================================================
 
     function getAllExerciseNames() {
@@ -2145,8 +2887,12 @@
       const names = getAllExerciseNames();
       const prevVal = select.value;
 
-      select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      if (prevVal && names.includes(prevVal)) select.value = prevVal;
+      if (names.length === 0) {
+        select.innerHTML = `<option value="">Нет упражнений</option>`;
+      } else {
+        select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prevVal && names.includes(prevVal)) select.value = prevVal;
+      }
 
       document.querySelectorAll('.metric-btn').forEach(btn => {
         const active = btn.dataset.metric === state.progressMetric;
@@ -2160,7 +2906,17 @@
 
     function updateProgressChartAndPRs() {
       const exName = document.getElementById('progressExerciseSelect').value;
-      if (!exName) return;
+      const emptyEl = document.getElementById('chartEmptyState');
+      const chartCont = document.getElementById('chartContainer');
+
+      if (!exName) {
+        document.getElementById('prMaxWeight').textContent = '—';
+        document.getElementById('prBest1RM').textContent = '—';
+        document.getElementById('prMaxTonnage').textContent = '—';
+        emptyEl.classList.remove('hidden');
+        chartCont.classList.add('hidden');
+        return;
+      }
 
       const points = [];
       let prMaxWeight = 0, prBest1RM = 0, prMaxTonnage = 0;
@@ -2187,9 +2943,6 @@
       document.getElementById('prMaxWeight').textContent = prMaxWeight > 0 ? `${prMaxWeight} кг` : '—';
       document.getElementById('prBest1RM').textContent = prBest1RM > 0 ? `${prBest1RM} кг` : '—';
       document.getElementById('prMaxTonnage').textContent = prMaxTonnage > 0 ? `${Math.round(prMaxTonnage).toLocaleString('ru-RU')} кг` : '—';
-
-      const emptyEl = document.getElementById('chartEmptyState');
-      const chartCont = document.getElementById('chartContainer');
 
       if (points.length === 0 || typeof Chart === 'undefined') {
         emptyEl.textContent = typeof Chart === 'undefined'
@@ -2254,7 +3007,7 @@
     }
 
     // =========================================================================
-    // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ (ТОЛЬКО РАБОЧИЕ ПОДХОДЫ)
+    // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ
     // =========================================================================
 
     function aggregateWeeklyVolume() {
@@ -2268,7 +3021,6 @@
         }
         (w.exercises || []).forEach(ex => {
           const muscle = getExerciseMuscle(ex);
-          // Исключаем разминочные подходы (s.isWarmup)
           const count = (ex.sets || []).filter(s => !s.isWarmup && (s.done || s.weight !== '' || s.reps !== '')).length;
           if (count > 0) {
             map[wk].byMuscle[muscle] = (map[wk].byMuscle[muscle] || 0) + count;
@@ -2416,6 +3168,22 @@
 
     function renderProgramScreen() {
       const container = document.getElementById('programEditorList');
+
+      if (state.program.length === 0) {
+        container.innerHTML = `
+          <div class="bg-card rounded-2xl border border-borderSubtle p-8 text-center space-y-3">
+            <div class="text-3xl">📋</div>
+            <div class="text-sm font-bold text-white">Программа пока не задана</div>
+            <div class="text-xs text-zinc-400">Добавь свой первый день вручную или выбери один из 6 готовых шаблонов.</div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+              <button type="button" data-action="prog-empty-add-day" class="px-4 py-2 rounded-xl bg-[#b8ff3b] text-black text-xs font-extrabold">+ Добавить день</button>
+              <button type="button" data-action="prog-empty-templates" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-white text-xs font-bold">Готовые программы</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       container.innerHTML = state.program.map((d, dIdx) => `
         <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2424,10 +3192,8 @@
                 <h3 class="font-extrabold text-base text-white truncate">${escapeHtml(d.title)}</h3>
                 <button type="button" data-action="edit-day" data-day-id="${escapeHtml(d.day)}" title="Переименовать день"
                   class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-zinc-400 hover:text-white text-xs transition">✎</button>
-                ${state.program.length > 1 ? `
-                  <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
-                    class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs transition">✕</button>
-                ` : ''}
+                <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
+                  class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs transition">✕</button>
               </div>
               <p class="text-xs text-zinc-400">${escapeHtml(d.muscles || 'Без описания')}</p>
             </div>
@@ -2478,30 +3244,109 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Боковой профиль
-      document.getElementById('openProfileBtn').addEventListener('click', openProfileDrawer);
-      document.getElementById('sideProfileTab').addEventListener('click', openProfileDrawer);
+      // Пустой старт: переключение вкладок и создание первого дня
+      document.querySelectorAll('.empty-setup-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.emptySetupTab = btn.dataset.emptyTab;
+          renderEmptySetupTabs();
+        });
+      });
+
+      document.getElementById('quickFirstDayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('quickDayTitle').value.trim();
+        const muscles = document.getElementById('quickDayMuscles').value.trim();
+        if (!title) return;
+        const newId = Date.now();
+        state.program.push({ day: newId, title, muscles, exercises: [] });
+        state.activeDay = newId;
+        saveProgram();
+        document.getElementById('quickDayTitle').value = '';
+        document.getElementById('quickDayMuscles').value = '';
+        renderWorkoutScreen();
+        showToast(`День «${title}» создан!`);
+      });
+
+      // Делегация кликов по карточкам шаблонов (и на первом экране, и в Профиле)
+      ['emptyTemplatesList', 'profileTemplatesList'].forEach(containerId => {
+        document.getElementById(containerId).addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'toggle-tpl-preview') {
+            const target = document.getElementById(btn.dataset.target);
+            if (target) target.classList.toggle('hidden');
+          } else if (btn.dataset.action === 'apply-template') {
+            applyProgramTemplate(btn.dataset.tplId);
+          }
+        });
+      });
+
+      // Боковой профиль и его вкладки
+      document.getElementById('openProfileBtn').addEventListener('click', () => openProfileDrawer('info'));
+      document.getElementById('sideProfileTab').addEventListener('click', () => openProfileDrawer('info'));
       document.getElementById('closeProfileBtn').addEventListener('click', closeProfileDrawer);
       document.getElementById('profileBackdrop').addEventListener('click', closeProfileDrawer);
 
+      document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchProfileDrawerTab(btn.dataset.profileTab));
+      });
+
       document.getElementById('profileForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const prevWeight = state.profile.weight;
+        const newWeight = document.getElementById('profWeight').value.trim();
         state.profile = {
           name: document.getElementById('profName').value.trim(),
           height: document.getElementById('profHeight').value.trim(),
-          weight: document.getElementById('profWeight').value.trim(),
+          weight: newWeight,
           age: document.getElementById('profAge').value.trim()
         };
         saveProfile();
+        // Если указали новый вес — автоматически фиксируем его в журнале на сегодня
+        if (newWeight && newWeight !== prevWeight && parseWeight(newWeight) > 0) {
+          addOrUpdateWeightEntry(getTodayISO(), newWeight, false);
+        }
         updateProfileUI();
+        renderWeightLogUI();
         showToast('Профиль сохранён!');
       });
 
-      // Таймер длительности тренировки: ручной старт / сброс
+      // Журнал собственного веса
+      document.getElementById('weightLogDate').value = getTodayISO();
+      document.getElementById('weightLogForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = document.getElementById('weightLogDate').value || getTodayISO();
+        const weightVal = document.getElementById('weightLogInput').value;
+        if (!addOrUpdateWeightEntry(dateVal, weightVal, true)) {
+          showToast('Введи корректный вес в кг', 'error');
+          return;
+        }
+        document.getElementById('weightLogInput').value = '';
+        updateProfileUI();
+        renderWeightLogUI();
+        showToast('Взвешивание записано ⚖️');
+      });
+
+      document.getElementById('weightLogList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="delete-weight-entry"]');
+        if (!btn) return;
+        const dateToDel = btn.dataset.date;
+        state.weightLog = state.weightLog.filter(item => item.date !== dateToDel);
+        saveWeightLog();
+        if (state.weightLog.length > 0) {
+          state.profile.weight = String(state.weightLog[state.weightLog.length - 1].weight);
+          saveProfile();
+        }
+        updateProfileUI();
+        renderWeightLogUI();
+        showToast('Запись удалена', 'info');
+      });
+
+      // Таймер длительности тренировки
       document.getElementById('sessionTimerToggle').addEventListener('click', () => {
         if (state.editingWorkoutId) return;
         const draft = getOrCreateDraft(state.activeDay);
-        if (!draft.startedAt) {
+        if (draft && !draft.startedAt) {
           draft.startedAt = Date.now();
           saveDrafts();
           updateSessionTimerUI();
@@ -2512,6 +3357,7 @@
       document.getElementById('sessionTimerReset').addEventListener('click', () => {
         if (state.editingWorkoutId) return;
         const draft = getOrCreateDraft(state.activeDay);
+        if (!draft) return;
         draft.startedAt = null;
         saveDrafts();
         updateSessionTimerUI();
@@ -2556,7 +3402,7 @@
         }
       });
 
-      // Экран 1: Упражнения и подходы (делегация)
+      // Экран 1: Упражнения и подходы
       const exerciseListEl = document.getElementById('exerciseList');
       exerciseListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
@@ -2581,7 +3427,7 @@
         if (!field) return;
         const exIdx = parseInt(input.dataset.exIdx, 10);
         const draft = getOrCreateDraft(state.activeDay);
-        if (!draft.exercises[exIdx]) return;
+        if (!draft?.exercises[exIdx]) return;
 
         if (field === 'note') {
           draft.exercises[exIdx].note = input.value;
@@ -2598,6 +3444,7 @@
 
       document.getElementById('workoutDate').addEventListener('change', (e) => {
         const draft = getOrCreateDraft(state.activeDay);
+        if (!draft) return;
         draft.date = e.target.value;
         saveDrafts();
       });
@@ -2605,8 +3452,10 @@
       document.getElementById('saveWorkoutBtn').addEventListener('click', saveCurrentWorkout);
 
       document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        const oldDay = state.activeDay;
         state.editingWorkoutId = null;
-        delete state.drafts[String(state.activeDay)];
+        delete state.drafts[String(oldDay)];
+        if (state.program.length === 0) state.activeDay = null;
         saveDrafts();
         renderWorkoutScreen();
         showToast('Редактирование отменено', 'info');
@@ -2643,7 +3492,7 @@
           state.editingWorkoutId = workout.id;
           const targetDay = state.program.some(d => String(d.day) === String(workout.day))
             ? workout.day
-            : state.program[0].day;
+            : (state.program[0] ? state.program[0].day : workout.day);
           state.activeDay = targetDay;
           state.drafts[String(targetDay)] = {
             date: workout.date,
@@ -2713,6 +3562,24 @@
 
       // Экран 5: Программа
       document.getElementById('programAddDayBtn').addEventListener('click', () => openDayModal('add'));
+      document.getElementById('programOpenTemplatesBtn').addEventListener('click', () => openProfileDrawer('programs'));
+
+      document.getElementById('clearProgramBtn').addEventListener('click', () => {
+        if (state.program.length === 0) return;
+        showConfirmModal(
+          'Очистить программу?',
+          'Все дни из программы будут удалены, и вернётся стартовый экран выбора шаблона. История тренировок и журнал веса останутся.',
+          () => {
+            state.program = [];
+            state.activeDay = null;
+            state.drafts = {};
+            saveProgram();
+            saveDrafts();
+            renderActiveTab();
+            showToast('Программа очищена', 'info');
+          }
+        );
+      });
 
       const progEditor = document.getElementById('programEditorList');
       progEditor.addEventListener('click', (e) => {
@@ -2723,6 +3590,8 @@
         if (action === 'edit-day') openDayModal('edit', btn.dataset.dayId);
         else if (action === 'delete-day') deleteDayById(btn.dataset.dayId);
         else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
+        else if (action === 'prog-empty-add-day') openDayModal('add');
+        else if (action === 'prog-empty-templates') openProfileDrawer('programs');
         else if (action === 'remove-program-exercise') {
           const dIdx = parseInt(btn.dataset.dayIdx, 10);
           const eIdx = parseInt(btn.dataset.exIdx, 10);
@@ -2806,9 +3675,7 @@
         const opt = e.target.selectedOptions[0];
         if (!opt || !opt.value) return;
         document.getElementById('swapModalName').value = opt.value;
-        if (opt.dataset.muscle) {
-          document.getElementById('swapModalMuscle').value = opt.dataset.muscle;
-        }
+        if (opt.dataset.muscle) document.getElementById('swapModalMuscle').value = opt.dataset.muscle;
       });
 
       document.getElementById('swapModalCancel').addEventListener('click', closeSwapModal);
@@ -2820,7 +3687,7 @@
         if (!name) return;
 
         const draft = getOrCreateDraft(state.activeDay);
-        const currentEx = draft.exercises[swapExerciseIdx];
+        const currentEx = draft?.exercises[swapExerciseIdx];
         if (!currentEx) return;
 
         const originalName = currentEx.swappedFrom || currentEx.name;
@@ -2842,27 +3709,12 @@
         showToast(`Заменено на «${name}» (только сегодня)`);
       });
 
-      // Сброс программы и JSON
-      document.getElementById('resetProgramBtn').addEventListener('click', () => {
-        showConfirmModal(
-          'Сбросить программу?',
-          'Шаблон дней вернётся к исходным 4 дням. История тренировок и профиль не пострадают.',
-          () => {
-            state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
-            state.activeDay = state.program[0].day;
-            state.drafts = {};
-            saveProgram();
-            saveDrafts();
-            renderProgramScreen();
-            showToast('Программа сброшена к исходной');
-          }
-        );
-      });
-
+      // JSON экспорт / импорт (включая журнал веса)
       document.getElementById('exportDataBtn').addEventListener('click', () => {
         const payload = {
           exportedAt: new Date().toISOString(),
           profile: state.profile,
+          weightLog: state.weightLog,
           program: state.program,
           history: state.history
         };
@@ -2887,14 +3739,17 @@
             state.program = parsed.program;
             state.history = parsed.history;
             if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
+            if (Array.isArray(parsed.weightLog)) state.weightLog = parsed.weightLog;
             state.drafts = {};
             ensureProgramIntegrity();
+            normalizeWeightLog();
             saveProgram();
             saveHistory();
             saveDrafts();
             saveProfile();
+            saveWeightLog();
             updateProfileUI();
-            renderProgramScreen();
+            renderActiveTab();
             showToast('Данные успешно импортированы!');
           } catch (_) {
             showToast('Ошибка импорта: неверный JSON-файл', 'error');
