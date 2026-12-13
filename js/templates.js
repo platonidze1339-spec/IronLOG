@@ -447,5 +447,153 @@ const PROGRAM_TEMPLATES = [
         ]
       }
     ]
+  },
+  {
+    id: 'women_upper_lower_4',
+    category: 'women',
+    name: 'Низ / Верх: 4 дня (баланс)',
+    badge: '4 дня • Ягодицы и силуэт',
+    description: 'Два дня на ягодицы и ноги + два дня на спину, плечи и руки. Подходит для гармоничной фигуры и проработки осанки.',
+    days: [
+      {
+        day: 1,
+        title: 'Низ A (Ягодицы + задняя)',
+        muscles: 'Ягодицы, бицепс бедра, икры',
+        exercises: [
+          { name: 'Ягодичный мост со штангой', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Румынская тяга со штангой', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Сгибания ног сидя', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Отведение ноги в кроссовере', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Подъём на носки стоя', defaultSets: 3, muscle: 'Икры' }
+        ]
+      },
+      {
+        day: 2,
+        title: 'Верх A (Спина + плечи)',
+        muscles: 'Спина, дельты, трицепс',
+        exercises: [
+          { name: 'Вертикальная тяга к груди', defaultSets: 4, muscle: 'Спина' },
+          { name: 'Горизонтальная тяга блока', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Жим гантелей сидя', defaultSets: 3, muscle: 'Плечи' },
+          { name: 'Махи гантелями в стороны', defaultSets: 4, muscle: 'Плечи' },
+          { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' }
+        ]
+      },
+      {
+        day: 3,
+        title: 'Низ B (Квадрицепс + ягодицы)',
+        muscles: 'Бёдра, ягодицы, икры',
+        exercises: [
+          { name: 'Приседания в Смите', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Болгарские выпады', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Жим ногами (высокая постановка)', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Разведение ног в тренажёре', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Подъём на носки сидя', defaultSets: 3, muscle: 'Икры' }
+        ]
+      },
+      {
+        day: 4,
+        title: 'Верх B (Тонус и руки)',
+        muscles: 'Грудь, спина, задняя дельта, руки',
+        exercises: [
+          { name: 'Жим гантелей на наклонной', defaultSets: 3, muscle: 'Грудь' },
+          { name: 'Тяга гантели в наклоне', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Пуловер в кроссовере', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Задняя дельта в тренажёре', defaultSets: 4, muscle: 'Плечи' },
+          { name: 'Сгибания на бицепс с гантелями', defaultSets: 3, muscle: 'Бицепс' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'women_glutes_focus_4',
+    category: 'women',
+    name: 'Специализация на ягодицы',
+    badge: '4 дня • 3 низа + 1 верх',
+    description: 'Максимальный акцент на ягодичные с разной нагрузкой (тяжёлый, объёмный и памп-дни) плюс одна поддерживающая тренировка верха.',
+    days: [
+      {
+        day: 1,
+        title: 'Ягодицы A (Тяжёлый)',
+        muscles: 'Ягодицы, задняя поверхность бедра',
+        exercises: [
+          { name: 'Ягодичный мост со штангой', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Румынская тяга с гантелями', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Болгарские выпады', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Разведение ног в тренажёре', defaultSets: 3, muscle: 'Ноги' }
+        ]
+      },
+      {
+        day: 2,
+        title: 'Верх тела',
+        muscles: 'Спина, плечи, грудь, руки',
+        exercises: [
+          { name: 'Вертикальная тяга к груди', defaultSets: 4, muscle: 'Спина' },
+          { name: 'Горизонтальная тяга к поясу', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Жим гантелей лёжа', defaultSets: 3, muscle: 'Грудь' },
+          { name: 'Махи гантелями в стороны', defaultSets: 4, muscle: 'Плечи' },
+          { name: 'Задняя дельта в тренажёре', defaultSets: 3, muscle: 'Плечи' },
+          { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' }
+        ]
+      },
+      {
+        day: 3,
+        title: 'Ягодицы B (Объём)',
+        muscles: 'Ягодицы, квадрицепсы',
+        exercises: [
+          { name: 'Жим ногами (высокая постановка)', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Выпады назад с гантелями', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Ягодичный мост в тренажёре', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Отведение ноги в кроссовере', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Сгибания ног лёжа', defaultSets: 3, muscle: 'Ноги' }
+        ]
+      },
+      {
+        day: 4,
+        title: 'Ягодицы C (Изоляция и памп)',
+        muscles: 'Ягодицы, бёдра, икры',
+        exercises: [
+          { name: 'Приседания гоблет с гантелью', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Гиперэкстензия на ягодицы', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Отведение ноги в кроссовере', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Разведение ног в тренажёре', defaultSets: 4, muscle: 'Ноги' },
+          { name: 'Подъём на носки стоя', defaultSets: 3, muscle: 'Икры' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'women_beginner_2',
+    category: 'women',
+    name: 'Старт в зале (2 дня)',
+    badge: '2 дня • Новичкам',
+    description: 'Комфортный вход в силовые тренировки на тренажёрах и с гантелями. Проработка всего тела за 2 занятия в неделю.',
+    days: [
+      {
+        day: 1,
+        title: 'День A (База)',
+        muscles: 'Ноги, ягодицы, спина, грудь',
+        exercises: [
+          { name: 'Жим ногами', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Ягодичный мост в тренажёре', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Вертикальная тяга к груди', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Бабочка в тренажёре', defaultSets: 3, muscle: 'Грудь' },
+          { name: 'Махи гантелями в стороны', defaultSets: 3, muscle: 'Плечи' }
+        ]
+      },
+      {
+        day: 2,
+        title: 'День B (Тонус)',
+        muscles: 'Ягодицы, бёдра, спина, руки',
+        exercises: [
+          { name: 'Приседания гоблет с гантелью', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Сгибания ног сидя', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Разведение ног в тренажёре', defaultSets: 3, muscle: 'Ноги' },
+          { name: 'Горизонтальная тяга блока', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Разгибание трицепса на блоке', defaultSets: 3, muscle: 'Трицепс' },
+          { name: 'Сгибания на бицепс с гантелями', defaultSets: 2, muscle: 'Бицепс' }
+        ]
+      }
+    ]
   }
 ];

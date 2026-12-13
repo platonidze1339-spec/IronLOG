@@ -68,7 +68,7 @@ function buildTemplatesCardsHtml(prefix) {
     <div class="pt-3 mt-2 border-t border-borderSubtle/80 space-y-3">
       <div class="flex items-center justify-between px-0.5">
         <span class="text-xs font-extrabold uppercase tracking-wider text-pink-300">Для женщин</span>
-        <span class="text-[11px] text-zinc-500 font-semibold">${womenTemplates.length} программы</span>
+        <span class="text-[11px] text-zinc-500 font-semibold">${womenTemplates.length} программ</span>
       </div>
       ${womenTemplates.map(tpl => buildSingleTemplateCardHtml(tpl, prefix)).join('')}
     </div>
