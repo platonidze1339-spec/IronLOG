@@ -1,0 +1,19 @@
+{
+  "name": "IRON LOG — Дневник силовых",
+  "short_name": "IRON LOG",
+  "description": "Дневник силовых тренировок с прогрессией нагрузок, таймером отдыха и графиками",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
