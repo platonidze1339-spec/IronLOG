@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironlog-pwa-v1';
+const CACHE_NAME = 'ironlog-pwa-v3';
 
 const LOCAL_ASSETS = [
   './',
@@ -13,7 +13,6 @@ const CDN_ASSETS = [
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
 ];
 
-// Установка: кэшируем локальные файлы и пробуем заранее прогреть CDN
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -38,19 +37,15 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Активация: удаляем устаревшие версии кэша
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
 });
 
-// Перехват запросов: мгновенная выдача из кэша + тихое обновление в фоне
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith('http')) return;
@@ -76,7 +71,6 @@ self.addEventListener('fetch', (event) => {
       const networkRes = await networkPromise;
       if (networkRes) return networkRes;
 
-      // Фолбэк для офлайн-открытия главной страницы
       if (req.mode === 'navigate') {
         const fallback = await cache.match('./index.html');
         if (fallback) return fallback;

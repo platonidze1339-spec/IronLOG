@@ -55,7 +55,6 @@
     button, input, select {
       touch-action: manipulation;
     }
-    /* Скрытие стрелок у number inputs */
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -66,7 +65,6 @@
       opacity: 0.7;
       cursor: pointer;
     }
-    /* Кастомный скроллбар */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -85,7 +83,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Анимации */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -106,62 +103,77 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#b8ff3b] selection:text-black">
 
-  <!-- Верхняя навигация с учётом чёлки / Dynamic Island -->
+  <!-- Верхняя навигация -->
   <header class="sticky top-0 z-40 glass-panel border-b border-borderSubtle pt-[env(safe-area-inset-top)]">
-    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#b8ff3b] text-black flex items-center justify-center font-black text-lg shadow-[0_0_20px_rgba(184,255,59,0.28)]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#b8ff3b] text-black flex items-center justify-center font-black text-lg shadow-[0_0_20px_rgba(184,255,59,0.28)] shrink-0">
           ⚡
         </div>
-        <div>
-          <div class="flex items-center gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
             <h1 class="font-black tracking-tight text-base sm:text-lg leading-none text-white">IRON <span class="text-[#b8ff3b]">LOG</span></h1>
-            <span id="offlineBadge" class="hidden px-1.5 py-0.5 rounded-md bg-[#ff6b2b]/20 border border-[#ff6b2b]/40 text-[#ff6b2b] text-[10px] font-extrabold uppercase tracking-wide">Офлайн</span>
+            <span id="offlineBadge" class="hidden px-1.5 py-0.5 rounded-md bg-[#ff6b2b]/20 border border-[#ff6b2b]/40 text-[#ff6b2b] text-[10px] font-extrabold uppercase">Офлайн</span>
           </div>
-          <p class="text-[11px] text-zinc-400 font-medium tracking-wide">ДНЕВНИК СИЛОВЫХ</p>
+          <p id="headerSubtext" class="text-[11px] text-zinc-400 font-medium tracking-wide truncate">ДНЕВНИК СИЛОВЫХ</p>
         </div>
       </div>
 
       <!-- Десктопные табы -->
       <nav class="hidden md:flex items-center gap-1 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
-        <button data-tab="workout" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Тренировка</button>
-        <button data-tab="history" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">История</button>
-        <button data-tab="progress" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
-        <button data-tab="program" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
+        <button type="button" data-tab="workout" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Тренировка</button>
+        <button type="button" data-tab="history" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">История</button>
+        <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
+        <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Объём</button>
+        <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
       </nav>
 
-      <!-- Кнопка быстрого вызова таймера в шапке -->
-      <button id="headerTimerBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-card border border-borderSubtle hover:border-[#b8ff3b]/50 transition-all text-xs sm:text-sm font-semibold">
-        <svg class="w-4 h-4 text-[#b8ff3b]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <circle cx="12" cy="13" r="8"></circle>
-          <path d="M12 9v4l2.5 2.5"></path>
-          <path d="M9 2h6"></path>
-        </svg>
-        <span id="headerTimerText" class="tabular-nums">Таймер</span>
-      </button>
+      <!-- Таймер + кнопка бокового профиля -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="headerTimerBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-card border border-borderSubtle hover:border-[#b8ff3b]/50 transition-all text-xs sm:text-sm font-semibold">
+          <svg class="w-4 h-4 text-[#b8ff3b]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+          <span id="headerTimerText" class="tabular-nums">Таймер</span>
+        </button>
+
+        <button type="button" id="openProfileBtn" title="Профиль" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-card border border-borderSubtle hover:border-[#b8ff3b]/50 transition-all">
+          <span id="headerProfileAvatar" class="w-7 h-7 rounded-lg bg-[#b8ff3b]/15 text-[#b8ff3b] font-black text-xs flex items-center justify-center">
+            👤
+          </span>
+          <span id="headerProfileName" class="hidden sm:inline text-xs font-bold text-zinc-200 max-w-[90px] truncate">Профиль</span>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Боковой ярлык профиля на правом краю (быстрый доступ сбоку) -->
+  <button type="button" id="sideProfileTab" aria-label="Открыть профиль"
+    class="fixed right-0 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center justify-center gap-1 py-3 px-1.5 rounded-l-xl bg-card/95 border border-r-0 border-borderSubtle hover:border-[#b8ff3b]/60 shadow-lg text-zinc-300 hover:text-[#b8ff3b] transition-all">
+    <svg class="w-4 h-4 text-[#b8ff3b]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"></path>
+    </svg>
+    <span class="text-[9px] font-extrabold uppercase tracking-widest [writing-mode:vertical-rl] rotate-180">Профиль</span>
+  </button>
 
   <!-- Основной контент -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-12">
 
     <!-- ==================== ЭКРАН 1: ТРЕНИРОВКА ==================== -->
     <section id="tab-workout" class="tab-section space-y-4 animate-fade-in">
-      
-      <!-- Баннер режима редактирования (если открыта тренировка из истории) -->
       <div id="editModeBanner" class="hidden rounded-2xl bg-[#ff6b2b]/15 border border-[#ff6b2b]/40 p-3 flex items-center justify-between gap-3">
         <div class="text-xs sm:text-sm text-orange-200">
           <span class="font-bold text-[#ff6b2b]">Режим редактирования:</span> вы изменяете сохранённую тренировку.
         </div>
-        <button id="cancelEditBtn" class="px-3 py-1.5 rounded-lg bg-[#ff6b2b]/20 hover:bg-[#ff6b2b]/30 text-orange-100 text-xs font-bold transition">
+        <button type="button" id="cancelEditBtn" class="px-3 py-1.5 rounded-lg bg-[#ff6b2b]/20 hover:bg-[#ff6b2b]/30 text-orange-100 text-xs font-bold transition">
           Отмена
         </button>
       </div>
 
-      <!-- Переключатель 4 дней -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector">
-        <!-- Рендерится динамически -->
-      </div>
+      <!-- Переключатель дней + добавление/редактирование/удаление дней -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector"></div>
 
       <!-- Панель даты и прогресса тренировки -->
       <div class="sticky z-30 glass-panel rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
@@ -181,7 +193,7 @@
             </div>
           </div>
 
-          <button id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-all shadow-[0_0_20px_rgba(184,255,59,0.2)] flex items-center justify-center gap-2">
+          <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-all shadow-[0_0_20px_rgba(184,255,59,0.2)] flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
             </svg>
@@ -189,16 +201,13 @@
           </button>
         </div>
 
-        <!-- Прогресс-бар выполнения подходов -->
         <div class="mt-3 h-1.5 w-full bg-[#0c0d10] rounded-full overflow-hidden">
           <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-[#b8ff3b] to-[#ff6b2b] rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Список упражнений -->
-      <div id="exerciseList" class="space-y-3.5">
-        <!-- Рендерится динамически -->
-      </div>
+      <div id="exerciseList" class="space-y-3.5"></div>
     </section>
 
     <!-- ==================== ЭКРАН 2: ИСТОРИЯ ==================== -->
@@ -208,19 +217,9 @@
           <h2 class="text-xl font-extrabold text-white">История тренировок</h2>
           <p class="text-xs text-zinc-400">Все сохранённые сессии с детализацией по подходам</p>
         </div>
-        <!-- Фильтр по дням -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="historyFilterBar">
-          <button data-filter="all" class="history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">Все</button>
-          <button data-filter="1" class="history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">День 1</button>
-          <button data-filter="2" class="history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">День 2</button>
-          <button data-filter="3" class="history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">День 3</button>
-          <button data-filter="4" class="history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">День 4</button>
-        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="historyFilterBar"></div>
       </div>
-
-      <div id="historyList" class="space-y-3">
-        <!-- Рендерится динамически -->
-      </div>
+      <div id="historyList" class="space-y-3"></div>
     </section>
 
     <!-- ==================== ЭКРАН 3: ПРОГРЕСС ==================== -->
@@ -230,21 +229,16 @@
         <p class="text-xs text-zinc-400">Отслеживай рост рабочих весов, 1ПМ и тоннажа</p>
       </div>
 
-      <!-- Выбор упражнения -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
         <label for="progressExerciseSelect" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Упражнение</label>
-        <select id="progressExerciseSelect" class="w-full bg-[#0c0d10] border border-borderSubtle text-white text-sm font-semibold rounded-xl px-3.5 py-3 focus:outline-none focus:border-[#b8ff3b] transition">
-        </select>
-
-        <!-- Переключатель метрики -->
+        <select id="progressExerciseSelect" class="w-full bg-[#0c0d10] border border-borderSubtle text-white text-sm font-semibold rounded-xl px-3.5 py-3 focus:outline-none focus:border-[#b8ff3b] transition"></select>
         <div class="grid grid-cols-3 gap-2 pt-1">
-          <button data-metric="maxWeight" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Макс. вес</button>
-          <button data-metric="best1RM" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Расчёт. 1ПМ</button>
-          <button data-metric="tonnage" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Тоннаж</button>
+          <button type="button" data-metric="maxWeight" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Макс. вес</button>
+          <button type="button" data-metric="best1RM" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Расчёт. 1ПМ</button>
+          <button type="button" data-metric="tonnage" class="metric-btn py-2 px-2 rounded-xl text-xs font-bold border transition">Тоннаж</button>
         </div>
       </div>
 
-      <!-- Карточки PR -->
       <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
         <div class="bg-card rounded-2xl border border-borderSubtle p-3 sm:p-4">
           <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400">Макс. вес</div>
@@ -260,7 +254,6 @@
         </div>
       </div>
 
-      <!-- График -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4">
         <div id="chartEmptyState" class="hidden py-12 text-center text-sm text-zinc-400">
           Недостаточно данных для графика. Сохрани хотя бы одну тренировку с этим упражнением.
@@ -271,31 +264,91 @@
       </div>
     </section>
 
-    <!-- ==================== ЭКРАН 4: ПРОГРАММА И ДАННЫЕ ==================== -->
+    <!-- ==================== ЭКРАН 4: ОБЪЁМ ==================== -->
+    <section id="tab-volume" class="tab-section hidden space-y-4 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Недельный объём</h2>
+          <p class="text-xs text-zinc-400">Выполненные рабочие подходы по целевым группам мышц</p>
+        </div>
+        <!-- Переключатель недели -->
+        <div class="flex items-center gap-1.5 bg-card border border-borderSubtle rounded-xl p-1 self-start sm:self-auto">
+          <button type="button" id="volPrevWeekBtn" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-300 font-bold text-xs transition">◀</button>
+          <span id="volWeekLabel" class="px-2 text-xs font-extrabold text-white tabular-nums whitespace-nowrap">Эта неделя</span>
+          <button type="button" id="volNextWeekBtn" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-300 font-bold text-xs transition">▶</button>
+        </div>
+      </div>
+
+      <!-- Сетка 8 мышечных групп за выбранную неделю -->
+      <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Подходы за выбранную неделю</span>
+          <span class="text-xs font-extrabold text-[#b8ff3b] tabular-nums">Всего: <span id="volWeekTotalSets">0</span> подх.</span>
+        </div>
+        <div id="volumeMuscleGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- Выбор мышцы для графика по неделям -->
+      <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
+        <label for="volumeMuscleSelect" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Динамика по неделям (мышца)</label>
+        <select id="volumeMuscleSelect" class="w-full bg-[#0c0d10] border border-borderSubtle text-white text-sm font-semibold rounded-xl px-3.5 py-3 focus:outline-none focus:border-[#b8ff3b] transition"></select>
+      </div>
+
+      <!-- KPI по выбранной мышце -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="bg-card rounded-2xl border border-borderSubtle p-3 sm:p-4">
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400">Эта неделя</div>
+          <div id="volStatCurrent" class="text-lg sm:text-2xl font-black text-[#b8ff3b] mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-card rounded-2xl border border-borderSubtle p-3 sm:p-4">
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400">Среднее / нед</div>
+          <div id="volStatAvg" class="text-lg sm:text-2xl font-black text-white mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-card rounded-2xl border border-borderSubtle p-3 sm:p-4">
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400">Макс. / нед</div>
+          <div id="volStatMax" class="text-lg sm:text-2xl font-black text-[#ff6b2b] mt-1 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- График объёма по неделям -->
+      <div class="bg-card rounded-2xl border border-borderSubtle p-4">
+        <div id="volumeChartEmpty" class="hidden py-12 text-center text-sm text-zinc-400">
+          Пока нет сохранённых подходов для выбранной группы мышц.
+        </div>
+        <div id="volumeChartContainer" class="relative h-64 sm:h-72 w-full">
+          <canvas id="volumeChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ЭКРАН 5: ПРОГРАММА И ДАННЫЕ ==================== -->
     <section id="tab-program" class="tab-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-white">Программа и данные</h2>
-          <p class="text-xs text-zinc-400">Настройка шаблона 4 дней и резервное копирование</p>
+          <p class="text-xs text-zinc-400">Настройка дней, упражнений, целевых мышц и бэкап</p>
         </div>
-        <button id="resetProgramBtn" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition self-start sm:self-auto">
-          Сбросить к исходной
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <button type="button" id="programAddDayBtn" class="px-3.5 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-xs font-extrabold transition">
+            + Добавить день
+          </button>
+          <button type="button" id="resetProgramBtn" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition">
+            Сбросить
+          </button>
+        </div>
       </div>
 
-      <!-- Редактор 4 дней -->
-      <div id="programEditorList" class="space-y-4">
-        <!-- Рендерится динамически -->
-      </div>
+      <!-- Редактор дней и упражнений -->
+      <div id="programEditorList" class="space-y-4"></div>
 
       <!-- Экспорт / Импорт -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-3">
         <h3 class="text-base font-extrabold text-white">Резервное копирование (JSON)</h3>
         <p class="text-xs text-zinc-400 leading-relaxed">
-          Все данные хранятся локально на устройстве и доступны без интернета. Раз в пару недель сохраняй JSON-бэкап, чтобы не потерять историю при смене телефона.
+          Все данные (программа, история тренировок и профиль) хранятся локально на устройстве и доступны без интернета.
         </p>
         <div class="flex flex-wrap gap-2.5 pt-1">
-          <button id="exportDataBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black font-extrabold text-xs sm:text-sm transition">
+          <button type="button" id="exportDataBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black font-extrabold text-xs sm:text-sm transition">
             Скачать JSON
           </button>
           <label class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-white font-bold text-xs sm:text-sm text-center cursor-pointer transition">
@@ -307,28 +360,34 @@
     </section>
   </main>
 
-  <!-- Нижняя навигация (мобильная) -->
+  <!-- Нижняя мобильная навигация (5 вкладок) -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-borderSubtle pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-4 h-16">
-      <button data-tab="workout" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+    <div class="grid grid-cols-5 h-16">
+      <button type="button" data-tab="workout" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11m-11 11h11M4 10h2v4H4v-4zm14 0h2v4h-2v-4zM6 8h2v8H6V8zm10 0h2v8h-2V8zM8 11h8v2H8v-2z"></path>
         </svg>
-        <span>Тренировка</span>
+        <span>Треня</span>
       </button>
-      <button data-tab="history" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+      <button type="button" data-tab="history" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
         <span>История</span>
       </button>
-      <button data-tab="progress" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+      <button type="button" data-tab="progress" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
         </svg>
         <span>Прогресс</span>
       </button>
-      <button data-tab="program" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+      <button type="button" data-tab="volume" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        <span>Объём</span>
+      </button>
+      <button type="button" data-tab="program" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
           <circle cx="12" cy="12" r="3"></circle>
@@ -338,6 +397,74 @@
     </div>
   </nav>
 
+  <!-- ==================== БОКОВАЯ ПАНЕЛЬ «ПРОФИЛЬ» ==================== -->
+  <div id="profileBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm transition-opacity"></div>
+  <aside id="profileDrawer"
+    class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-sm bg-card border-l border-borderSubtle shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div id="drawerAvatar" class="w-10 h-10 rounded-xl bg-[#b8ff3b] text-black font-black text-lg flex items-center justify-center">
+          ⚡
+        </div>
+        <div>
+          <h2 class="text-base font-extrabold text-white leading-tight">Мой профиль</h2>
+          <p id="drawerSummaryLine" class="text-[11px] text-zinc-400">Заполни свои параметры</p>
+        </div>
+      </div>
+      <button type="button" id="closeProfileBtn" class="p-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-zinc-400 hover:text-white transition">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Форма данных профиля -->
+      <form id="profileForm" class="space-y-3.5">
+        <div>
+          <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
+          <input type="text" id="profName" placeholder="Например, Артём"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="profHeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Рост (см)</label>
+            <input type="number" min="100" max="240" id="profHeight" placeholder="175"
+              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+          </div>
+          <div>
+            <label for="profWeight" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Вес (кг)</label>
+            <input type="text" inputmode="decimal" id="profWeight" placeholder="70"
+              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+          </div>
+          <div>
+            <label for="profAge" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Возраст</label>
+            <input type="number" min="10" max="100" id="profAge" placeholder="20"
+              class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2.5 text-sm font-bold text-white text-center tabular-nums focus:outline-none transition" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm transition">
+          Сохранить профиль
+        </button>
+      </form>
+
+      <!-- Расчётные показатели и статистика -->
+      <div class="space-y-2.5 pt-3 border-t border-borderSubtle">
+        <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Сводка</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-3">
+            <div class="text-[10px] font-bold uppercase text-zinc-400">ИМТ (BMI)</div>
+            <div id="profBmiValue" class="text-lg font-black text-[#b8ff3b] mt-0.5 tabular-nums">—</div>
+          </div>
+          <div class="bg-[#0c0d10] rounded-xl border border-borderSubtle p-3">
+            <div class="text-[10px] font-bold uppercase text-zinc-400">Тренировок</div>
+            <div id="profWorkoutsCount" class="text-lg font-black text-white mt-0.5 tabular-nums">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <!-- Выдвижной виджет таймера отдыха -->
   <div id="timerWidget" class="hidden fixed right-3 left-3 sm:left-auto sm:right-6 sm:w-80 z-50 glass-panel rounded-2xl border border-[#b8ff3b]/40 shadow-[0_12px_40px_rgba(0,0,0,0.7)] p-4 animate-fade-in" style="bottom: calc(5rem + env(safe-area-inset-bottom));">
     <div class="flex items-center justify-between mb-3">
@@ -345,7 +472,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#b8ff3b] animate-pulse"></span>
         <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Таймер отдыха</span>
       </div>
-      <button id="closeTimerWidget" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
+      <button type="button" id="closeTimerWidget" class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
@@ -356,19 +483,17 @@
       <div id="timerDisplay" class="text-5xl font-black tracking-tight text-white tabular-nums">01:30</div>
     </div>
 
-    <!-- Пресеты -->
     <div class="grid grid-cols-4 gap-1.5 my-3">
-      <button data-preset="60" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">60с</button>
-      <button data-preset="90" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">90с</button>
-      <button data-preset="120" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">120с</button>
-      <button data-preset="180" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">180с</button>
+      <button type="button" data-preset="60" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">60с</button>
+      <button type="button" data-preset="90" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">90с</button>
+      <button type="button" data-preset="120" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">120с</button>
+      <button type="button" data-preset="180" class="timer-preset-btn py-1.5 rounded-lg bg-[#0c0d10] hover:bg-cardHover border border-borderSubtle text-xs font-bold text-zinc-200 transition">180с</button>
     </div>
 
-    <!-- Управление -->
     <div class="grid grid-cols-4 gap-1.5">
-      <button id="timerMinus15" class="py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs font-bold text-zinc-300 hover:text-white transition">-15с</button>
-      <button id="timerToggleBtn" class="col-span-2 py-2 rounded-xl bg-[#b8ff3b] text-black text-xs font-extrabold hover:bg-[#c8ff66] transition">Старт</button>
-      <button id="timerPlus15" class="py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs font-bold text-zinc-300 hover:text-white transition">+15с</button>
+      <button type="button" id="timerMinus15" class="py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs font-bold text-zinc-300 hover:text-white transition">-15с</button>
+      <button type="button" id="timerToggleBtn" class="col-span-2 py-2 rounded-xl bg-[#b8ff3b] text-black text-xs font-extrabold hover:bg-[#c8ff66] transition">Старт</button>
+      <button type="button" id="timerPlus15" class="py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs font-bold text-zinc-300 hover:text-white transition">+15с</button>
     </div>
 
     <div class="mt-3 pt-2.5 border-t border-borderSubtle flex items-center justify-between">
@@ -376,18 +501,69 @@
         <input type="checkbox" id="autoStartTimerCheckbox" class="accent-[#b8ff3b] w-4 h-4 rounded" />
         <span>Автостарт после подхода</span>
       </label>
-      <button id="timerResetBtn" class="text-xs font-bold text-zinc-400 hover:text-white transition">Сброс</button>
+      <button type="button" id="timerResetBtn" class="text-xs font-bold text-zinc-400 hover:text-white transition">Сброс</button>
     </div>
   </div>
 
-  <!-- Кастомное модальное окно подтверждения -->
+  <!-- Модальное окно: Добавить / Переименовать день -->
+  <div id="dayModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="dayModalForm" class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+      <h3 id="dayModalHeading" class="text-lg font-extrabold text-white">Новый день</h3>
+      <div class="space-y-3">
+        <div>
+          <label for="dayModalTitle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название дня</label>
+          <input type="text" id="dayModalTitle" required placeholder="Например: Ноги / Верх тяжёлый"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
+        </div>
+        <div>
+          <label for="dayModalMuscles" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Описание / группы мышц</label>
+          <input type="text" id="dayModalMuscles" placeholder="Например: Квадрицепсы, икры, пресс"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="dayModalCancel" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-sm font-bold text-zinc-300 hover:text-white transition">Отмена</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-sm font-extrabold transition">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Модальное окно: Добавить упражнение с выбором целевой мышцы -->
+  <div id="exerciseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="exerciseModalForm" class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+      <h3 class="text-lg font-extrabold text-white">Новое упражнение</h3>
+      <div class="space-y-3">
+        <div>
+          <label for="exModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название упражнения</label>
+          <input type="text" id="exModalName" required placeholder="Например: Приседания со штангой"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
+        </div>
+        <div>
+          <label for="exModalMuscle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Целевая мышца</label>
+          <select id="exModalMuscle" required
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none"></select>
+        </div>
+        <div>
+          <label for="exModalSets" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Подходов по умолчанию</label>
+          <input type="number" id="exModalSets" min="1" max="20" value="3" required
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#b8ff3b] focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="exModalCancel" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-sm font-bold text-zinc-300 hover:text-white transition">Отмена</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-sm font-extrabold transition">Добавить</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Модальное окно подтверждения -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
       <h3 id="confirmModalTitle" class="text-lg font-extrabold text-white">Подтверждение</h3>
       <p id="confirmModalMessage" class="text-sm text-zinc-300 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="confirmModalCancel" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-sm font-bold text-zinc-300 hover:text-white transition">Отмена</button>
-        <button id="confirmModalOk" class="px-4 py-2 rounded-xl bg-[#ff6b2b] hover:bg-orange-500 text-white text-sm font-extrabold transition">Подтвердить</button>
+        <button type="button" id="confirmModalCancel" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-sm font-bold text-zinc-300 hover:text-white transition">Отмена</button>
+        <button type="button" id="confirmModalOk" class="px-4 py-2 rounded-xl bg-[#ff6b2b] hover:bg-orange-500 text-white text-sm font-extrabold transition">Подтвердить</button>
       </div>
     </div>
   </div>
@@ -402,23 +578,35 @@
   <script>
     /**
      * =========================================================================
-     * IRON LOG — PWA Дневник силовых тренировок
+     * IRON LOG — PWA Дневник силовых тренировок (v3)
      * =========================================================================
      */
 
-    // Исходная 4-дневная программа тренировок
+    // 8 целевых групп мышц
+    const MUSCLE_GROUPS = [
+      'Грудь',
+      'Спина',
+      'Ноги',
+      'Плечи',
+      'Бицепс',
+      'Трицепс',
+      'Предплечья',
+      'Икры'
+    ];
+
+    // Исходная 4-дневная программа тренировок с привязкой к целевым мышцам
     const DEFAULT_PROGRAM = [
       {
         day: 1,
         title: 'День 1',
         muscles: 'Грудь, плечи, трицепс',
         exercises: [
-          { name: 'Жим на плечи', defaultSets: 4 },
-          { name: 'Бабочка', defaultSets: 3 },
-          { name: 'Махи', defaultSets: 4 },
-          { name: 'Хаммер', defaultSets: 2 },
-          { name: 'Сгибание трицепса', defaultSets: 4 },
-          { name: 'Сгибание из-за головы', defaultSets: 3 }
+          { name: 'Жим на плечи', defaultSets: 4, muscle: 'Плечи' },
+          { name: 'Бабочка', defaultSets: 3, muscle: 'Грудь' },
+          { name: 'Махи', defaultSets: 4, muscle: 'Плечи' },
+          { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
+          { name: 'Сгибание трицепса', defaultSets: 4, muscle: 'Трицепс' },
+          { name: 'Сгибание из-за головы', defaultSets: 3, muscle: 'Трицепс' }
         ]
       },
       {
@@ -426,12 +614,12 @@
         title: 'День 2',
         muscles: 'Спина, бицепс, задняя дельта',
         exercises: [
-          { name: 'Тяга узким хватом', defaultSets: 4 },
-          { name: 'Т-гриф', defaultSets: 4 },
-          { name: 'Тяга к спине', defaultSets: 3 },
-          { name: 'Бицепс с Z-грифом', defaultSets: 3 },
-          { name: 'Бицепс на скамье', defaultSets: 4 },
-          { name: 'Задняя дельта', defaultSets: 4 }
+          { name: 'Тяга узким хватом', defaultSets: 4, muscle: 'Спина' },
+          { name: 'Т-гриф', defaultSets: 4, muscle: 'Спина' },
+          { name: 'Тяга к спине', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Бицепс с Z-грифом', defaultSets: 3, muscle: 'Бицепс' },
+          { name: 'Бицепс на скамье', defaultSets: 4, muscle: 'Бицепс' },
+          { name: 'Задняя дельта', defaultSets: 4, muscle: 'Плечи' }
         ]
       },
       {
@@ -439,12 +627,12 @@
         title: 'День 3',
         muscles: 'Грудь, плечи, трицепс',
         exercises: [
-          { name: 'Жим гантелей', defaultSets: 4 },
-          { name: 'Бабочка', defaultSets: 4 },
-          { name: 'Хаммер', defaultSets: 2 },
-          { name: 'Жим на плечи', defaultSets: 2 },
-          { name: 'Трицепс из-за головы', defaultSets: 4 },
-          { name: 'Махи', defaultSets: 2 }
+          { name: 'Жим гантелей', defaultSets: 4, muscle: 'Грудь' },
+          { name: 'Бабочка', defaultSets: 4, muscle: 'Грудь' },
+          { name: 'Хаммер', defaultSets: 2, muscle: 'Грудь' },
+          { name: 'Жим на плечи', defaultSets: 2, muscle: 'Плечи' },
+          { name: 'Трицепс из-за головы', defaultSets: 4, muscle: 'Трицепс' },
+          { name: 'Махи', defaultSets: 2, muscle: 'Плечи' }
         ]
       },
       {
@@ -452,21 +640,21 @@
         title: 'День 4',
         muscles: 'Спина, бицепс, дельта',
         exercises: [
-          { name: 'Подтягивания', defaultSets: 2 },
-          { name: 'Вертикальная тяга к спине', defaultSets: 3 },
-          { name: 'Пуловер', defaultSets: 2 },
-          { name: 'Бицепс с грифом', defaultSets: 4 },
-          { name: 'Бицепс на скамье', defaultSets: 3 }
+          { name: 'Подтягивания', defaultSets: 2, muscle: 'Спина' },
+          { name: 'Вертикальная тяга к спине', defaultSets: 3, muscle: 'Спина' },
+          { name: 'Пуловер', defaultSets: 2, muscle: 'Спина' },
+          { name: 'Бицепс с грифом', defaultSets: 4, muscle: 'Бицепс' },
+          { name: 'Бицепс на скамье', defaultSets: 3, muscle: 'Бицепс' }
         ]
       }
     ];
 
-    // Ключи localStorage (сохранены для совместимости с прошлыми записями)
     const STORAGE_KEYS = {
       PROGRAM: 'ironlog_program_v1',
       HISTORY: 'ironlog_history_v1',
       DRAFT: 'ironlog_draft_v1',
-      SETTINGS: 'ironlog_settings_v1'
+      SETTINGS: 'ironlog_settings_v1',
+      PROFILE: 'ironlog_profile_v1'
     };
 
     let state = {
@@ -474,17 +662,22 @@
       program: [],
       history: [],
       drafts: {},
+      profile: { name: '', height: '', weight: '', age: '' },
       activeDay: 1,
       editingWorkoutId: null,
       historyFilter: 'all',
       progressMetric: 'maxWeight',
+      volumeWeekOffset: 0, // 0 = текущая неделя, -1 = прошлая и т.д.
+      volumeMuscle: 'all',
       settings: {
         autoStartTimer: false,
         defaultRestSeconds: 90
       }
     };
 
-    // Таймер отдыха на основе системного времени (не засыпает при блокировке iPhone)
+    let dayModalContext = { mode: 'add', dayId: null };
+    let exerciseModalDayId = null;
+
     let timerState = {
       secondsLeft: 90,
       defaultSeconds: 90,
@@ -494,6 +687,7 @@
     };
 
     let progressChartInstance = null;
+    let volumeChartInstance = null;
     let toastTimeout = null;
 
     // =========================================================================
@@ -508,18 +702,15 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Тёмный фон (iOS сам применяет скругление иконки)
         ctx.fillStyle = '#0c0d10';
         ctx.fillRect(0, 0, 180, 180);
 
-        // Мягкое свечение
         const grad = ctx.createRadialGradient(90, 90, 12, 90, 90, 84);
         grad.addColorStop(0, 'rgba(184, 255, 59, 0.28)');
         grad.addColorStop(1, 'rgba(184, 255, 59, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
 
-        // Скруглённый неоновый квадрат
         const x = 32, y = 32, w = 116, h = 116, r = 28;
         ctx.fillStyle = '#b8ff3b';
         ctx.beginPath();
@@ -535,7 +726,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Знак молнии
         ctx.fillStyle = '#0c0d10';
         ctx.beginPath();
         ctx.moveTo(98, 48);
@@ -549,19 +739,13 @@
 
         const link = document.getElementById('appleTouchIcon');
         if (link) link.href = canvas.toDataURL('image/png');
-      } catch (e) {
-        console.warn('Не удалось сгенерировать PNG-иконку:', e);
-      }
+      } catch (_) {}
     }
 
     function updateOnlineStatus() {
       const badge = document.getElementById('offlineBadge');
       if (!badge) return;
-      if (navigator.onLine) {
-        badge.classList.add('hidden');
-      } else {
-        badge.classList.remove('hidden');
-      }
+      badge.classList.toggle('hidden', navigator.onLine);
     }
 
     function initPWA() {
@@ -571,32 +755,63 @@
       window.addEventListener('offline', updateOnlineStatus);
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
-          console.warn('Service Worker не зарегистрирован:', err);
-        });
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
       }
     }
 
     // =========================================================================
-    // УТИЛИТЫ
+    // УТИЛИТЫ И ДАТЫ
     // =========================================================================
 
+    function formatISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODateLocal(isoDate) {
+      if (!isoDate) return new Date();
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return new Date();
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
     function getTodayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+      return formatISODate(new Date());
     }
 
     function formatDateRU(isoDate) {
       if (!isoDate) return '';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const d = parseISODateLocal(isoDate);
       return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // Возвращает дату понедельника (локальную) для переданной даты
+    function getWeekMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diff = (d.getDay() + 6) % 7; // Пн = 0, Вс = 6
+      d.setDate(d.getDate() - diff);
+      return d;
+    }
+
+    function getWeekKeyFromISO(isoDate) {
+      return formatISODate(getWeekMonday(parseISODateLocal(isoDate)));
+    }
+
+    function formatWeekRangeShort(mondayDate) {
+      const sun = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + 6);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(mondayDate.getDate())}.${pad(mondayDate.getMonth() + 1)}–${pad(sun.getDate())}.${pad(sun.getMonth() + 1)}`;
+    }
+
+    function formatWeekRangeText(mondayDate) {
+      const sun = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + 6);
+      const opts = { day: 'numeric', month: 'short' };
+      return `${mondayDate.toLocaleDateString('ru-RU', opts)} – ${sun.toLocaleDateString('ru-RU', opts)}`;
     }
 
     function parseWeight(val) {
@@ -620,9 +835,7 @@
     }
 
     function calcExerciseStats(sets) {
-      let tonnage = 0;
-      let best1RM = 0;
-      let maxWeight = 0;
+      let tonnage = 0, best1RM = 0, maxWeight = 0;
       sets.forEach(s => {
         const w = parseWeight(s.weight);
         const r = parseReps(s.reps);
@@ -640,12 +853,36 @@
       };
     }
 
+    // Определение целевой мышцы для старых записей без поля muscle
+    function inferMuscleForExercise(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('икр') || n.includes('голен') || n.includes('носк')) return 'Икры';
+      if (n.includes('предплеч') || n.includes('кист') || n.includes('запяст')) return 'Предплечья';
+      if (n.includes('присед') || n.includes('ног') || n.includes('выпад') || n.includes('квадр') || n.includes('румын')) return 'Ноги';
+      if (n.includes('бицепс') || n.includes('молот')) return 'Бицепс';
+      if (n.includes('трицепс') || n.includes('из-за головы') || n.includes('из за головы') || n.includes('француз')) return 'Трицепс';
+      if (n.includes('плеч') || n.includes('мах') || n.includes('дельт') || n.includes('армейск')) return 'Плечи';
+      if (n.includes('тяг') || n.includes('т-гриф') || n.includes('т гриф') || n.includes('подтяг') || n.includes('пуловер') || n.includes('спин')) return 'Спина';
+      if (n.includes('жим') || n.includes('бабоч') || n.includes('хаммер') || n.includes('груд') || n.includes('брусь') || n.includes('отжим')) return 'Грудь';
+      return 'Грудь';
+    }
+
+    function getExerciseMuscle(ex) {
+      if (ex.muscle && MUSCLE_GROUPS.includes(ex.muscle)) return ex.muscle;
+      const lower = String(ex.name || '').trim().toLowerCase();
+      for (const d of state.program) {
+        const match = d.exercises.find(e => e.name.trim().toLowerCase() === lower && MUSCLE_GROUPS.includes(e.muscle));
+        if (match) return match.muscle;
+      }
+      return inferMuscleForExercise(ex.name);
+    }
+
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function showToast(message, type = 'success') {
@@ -683,16 +920,32 @@
         cancelBtn.onclick = null;
       };
 
-      okBtn.onclick = () => {
-        cleanup();
-        onConfirm();
-      };
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
       cancelBtn.onclick = cleanup;
     }
 
     // =========================================================================
     // ХРАНИЛИЩЕ (LOCALSTORAGE)
     // =========================================================================
+
+    function ensureProgramIntegrity() {
+      if (!Array.isArray(state.program) || state.program.length === 0) {
+        state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
+      }
+      state.program.forEach((d, idx) => {
+        if (d.day === undefined || d.day === null) d.day = idx + 1;
+        if (!Array.isArray(d.exercises)) d.exercises = [];
+        d.exercises.forEach(ex => {
+          if (!ex.muscle || !MUSCLE_GROUPS.includes(ex.muscle)) {
+            ex.muscle = inferMuscleForExercise(ex.name);
+          }
+          ex.defaultSets = Math.max(1, parseInt(ex.defaultSets, 10) || 3);
+        });
+      });
+      if (!state.program.some(d => String(d.day) === String(state.activeDay))) {
+        state.activeDay = state.program[0].day;
+      }
+    }
 
     function loadState() {
       try {
@@ -706,15 +959,17 @@
         state.drafts = savedDrafts ? JSON.parse(savedDrafts) : {};
 
         const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        if (savedSettings) {
-          state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
-        }
-      } catch (e) {
-        console.error('Ошибка чтения localStorage:', e);
+        if (savedSettings) state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+
+        const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        if (savedProfile) state.profile = { ...state.profile, ...JSON.parse(savedProfile) };
+      } catch (_) {
         state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
         state.history = [];
         state.drafts = {};
       }
+      ensureProgramIntegrity();
+      saveProgram();
     }
 
     function saveProgram() {
@@ -733,13 +988,23 @@
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
     }
 
-    function getOrCreateDraft(dayNum) {
-      if (!state.drafts[dayNum]) {
-        const dayTemplate = state.program.find(d => d.day === dayNum) || state.program[0];
-        state.drafts[dayNum] = {
+    function saveProfile() {
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
+    }
+
+    function getDayById(dayId) {
+      return state.program.find(d => String(d.day) === String(dayId)) || state.program[0];
+    }
+
+    function getOrCreateDraft(dayId) {
+      const key = String(dayId);
+      const dayTemplate = getDayById(dayId);
+      if (!state.drafts[key]) {
+        state.drafts[key] = {
           date: getTodayISO(),
           exercises: dayTemplate.exercises.map(ex => ({
             name: ex.name,
+            muscle: getExerciseMuscle(ex),
             note: '',
             sets: Array.from({ length: ex.defaultSets }, () => ({
               weight: '',
@@ -749,8 +1014,62 @@
           }))
         };
         saveDrafts();
+      } else {
+        // Гарантируем наличие поля muscle у старых черновиков
+        state.drafts[key].exercises.forEach(ex => {
+          if (!ex.muscle || !MUSCLE_GROUPS.includes(ex.muscle)) {
+            ex.muscle = getExerciseMuscle(ex);
+          }
+        });
       }
-      return state.drafts[dayNum];
+      return state.drafts[key];
+    }
+
+    // Синхронизация черновика при изменении шаблона программы (сохраняет уже введённые веса)
+    function syncDraftWithProgram(dayId) {
+      const key = String(dayId);
+      if (state.editingWorkoutId && String(state.activeDay) === key) return;
+      const existingDraft = state.drafts[key];
+      if (!existingDraft) return;
+
+      const dayTemplate = getDayById(dayId);
+      if (!dayTemplate) {
+        delete state.drafts[key];
+        saveDrafts();
+        return;
+      }
+
+      const hasInput = existingDraft.exercises.some(ex =>
+        ex.sets.some(s => s.weight !== '' || s.reps !== '' || s.done) || ex.note
+      );
+
+      if (!hasInput) {
+        delete state.drafts[key];
+        saveDrafts();
+        return;
+      }
+
+      // Бережно переносим заполненные упражнения по индексу/имени
+      const oldByName = new Map();
+      existingDraft.exercises.forEach(ex => oldByName.set(ex.name.trim().toLowerCase(), ex));
+
+      existingDraft.exercises = dayTemplate.exercises.map(ex => {
+        const match = oldByName.get(ex.name.trim().toLowerCase());
+        if (match) {
+          return {
+            ...match,
+            name: ex.name,
+            muscle: getExerciseMuscle(ex)
+          };
+        }
+        return {
+          name: ex.name,
+          muscle: getExerciseMuscle(ex),
+          note: '',
+          sets: Array.from({ length: ex.defaultSets }, () => ({ weight: '', reps: '', done: false }))
+        };
+      });
+      saveDrafts();
     }
 
     function getLastExerciseHistory(exerciseName, excludeWorkoutId = null) {
@@ -766,7 +1085,132 @@
     }
 
     // =========================================================================
-    // ТАЙМЕР ОТДЫХА + WEB AUDIO API
+    // ПРОФИЛЬ (БОКОВАЯ ПАНЕЛЬ)
+    // =========================================================================
+
+    function updateProfileUI() {
+      const p = state.profile;
+      const name = (p.name || '').trim();
+      const weight = parseWeight(p.weight);
+      const height = parseInt(p.height, 10) || 0;
+      const age = parseInt(p.age, 10) || 0;
+
+      const initial = name ? name[0].toUpperCase() : '👤';
+      document.getElementById('headerProfileAvatar').textContent = initial;
+      document.getElementById('headerProfileName').textContent = name || 'Профиль';
+      document.getElementById('drawerAvatar').textContent = name ? name[0].toUpperCase() : '⚡';
+
+      const parts = [
+        weight > 0 ? `${weight} кг` : null,
+        height > 0 ? `${height} см` : null,
+        age > 0 ? `${age} лет` : null
+      ].filter(Boolean);
+
+      document.getElementById('headerSubtext').textContent = name
+        ? `${name}${parts.length ? ' • ' + parts.join(' • ') : ''}`
+        : 'ДНЕВНИК СИЛОВЫХ';
+
+      document.getElementById('drawerSummaryLine').textContent = parts.length
+        ? parts.join(' • ')
+        : 'Заполни свои параметры';
+
+      document.getElementById('profName').value = p.name || '';
+      document.getElementById('profHeight').value = p.height || '';
+      document.getElementById('profWeight').value = p.weight || '';
+      document.getElementById('profAge').value = p.age || '';
+
+      const bmiEl = document.getElementById('profBmiValue');
+      if (weight > 0 && height > 0) {
+        const bmi = weight / Math.pow(height / 100, 2);
+        bmiEl.textContent = bmi.toFixed(1);
+      } else {
+        bmiEl.textContent = '—';
+      }
+
+      document.getElementById('profWorkoutsCount').textContent = state.history.length;
+    }
+
+    function openProfileDrawer() {
+      updateProfileUI();
+      document.getElementById('profileBackdrop').classList.remove('hidden');
+      document.getElementById('profileDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeProfileDrawer() {
+      document.getElementById('profileBackdrop').classList.add('hidden');
+      document.getElementById('profileDrawer').classList.add('translate-x-full');
+    }
+
+    // =========================================================================
+    // МОДАЛКИ: ДЕНЬ И УПРАЖНЕНИЕ
+    // =========================================================================
+
+    function openDayModal(mode = 'add', dayId = null) {
+      dayModalContext = { mode, dayId };
+      const heading = document.getElementById('dayModalHeading');
+      const titleInput = document.getElementById('dayModalTitle');
+      const musclesInput = document.getElementById('dayModalMuscles');
+
+      if (mode === 'edit' && dayId !== null) {
+        const d = getDayById(dayId);
+        heading.textContent = 'Редактировать день';
+        titleInput.value = d ? d.title : '';
+        musclesInput.value = d ? (d.muscles || '') : '';
+      } else {
+        heading.textContent = 'Новый тренировочный день';
+        titleInput.value = `День ${state.program.length + 1}`;
+        musclesInput.value = '';
+      }
+
+      document.getElementById('dayModal').classList.remove('hidden');
+      setTimeout(() => titleInput.focus(), 50);
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayModal').classList.add('hidden');
+    }
+
+    function deleteDayById(dayId) {
+      if (state.program.length <= 1) {
+        showToast('Должен остаться хотя бы один день', 'error');
+        return;
+      }
+      const d = getDayById(dayId);
+      if (!d) return;
+
+      showConfirmModal(
+        `Удалить «${d.title}»?`,
+        'День будет убран из программы. Уже сохранённые тренировки в истории останутся.',
+        () => {
+          state.program = state.program.filter(item => String(item.day) !== String(dayId));
+          delete state.drafts[String(dayId)];
+          if (String(state.activeDay) === String(dayId)) {
+            state.activeDay = state.program[0].day;
+          }
+          saveProgram();
+          saveDrafts();
+          renderActiveTab();
+          showToast('День удалён', 'info');
+        }
+      );
+    }
+
+    function openExerciseModal(dayId) {
+      exerciseModalDayId = dayId;
+      const select = document.getElementById('exModalMuscle');
+      select.innerHTML = MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      document.getElementById('exModalName').value = '';
+      document.getElementById('exModalSets').value = '3';
+      document.getElementById('exerciseModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('exModalName').focus(), 50);
+    }
+
+    function closeExerciseModal() {
+      document.getElementById('exerciseModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ТАЙМЕР ОТДЫХА
     // =========================================================================
 
     function playBeepSound() {
@@ -775,7 +1219,6 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-
         [0, 0.22, 0.44].forEach((offset, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -788,9 +1231,7 @@
           osc.start(now + offset);
           osc.stop(now + offset + 0.19);
         });
-      } catch (e) {
-        console.warn('Web Audio API недоступен:', e);
-      }
+      } catch (_) {}
     }
 
     function formatTimer(sec) {
@@ -802,8 +1243,7 @@
     function updateTimerUI() {
       const formatted = formatTimer(timerState.secondsLeft);
       document.getElementById('timerDisplay').textContent = formatted;
-      const headerText = document.getElementById('headerTimerText');
-      headerText.textContent = timerState.running ? formatted : 'Таймер';
+      document.getElementById('headerTimerText').textContent = timerState.running ? formatted : 'Таймер';
       document.getElementById('timerToggleBtn').textContent = timerState.running ? 'Пауза' : 'Старт';
     }
 
@@ -826,14 +1266,11 @@
         timerState.secondsLeft = seconds;
         timerState.defaultSeconds = seconds;
       }
-      if (timerState.secondsLeft <= 0) {
-        timerState.secondsLeft = timerState.defaultSeconds;
-      }
+      if (timerState.secondsLeft <= 0) timerState.secondsLeft = timerState.defaultSeconds;
       clearInterval(timerState.intervalId);
       timerState.running = true;
       timerState.endTime = Date.now() + timerState.secondsLeft * 1000;
       updateTimerUI();
-
       timerState.intervalId = setInterval(syncTimerTick, 500);
     }
 
@@ -845,8 +1282,16 @@
     }
 
     // =========================================================================
-    // РЕНДЕР: НАВИГАЦИЯ
+    // НАВИГАЦИЯ
     // =========================================================================
+
+    function renderActiveTab() {
+      if (state.activeTab === 'workout') renderWorkoutScreen();
+      if (state.activeTab === 'history') renderHistoryScreen();
+      if (state.activeTab === 'progress') renderProgressScreen();
+      if (state.activeTab === 'volume') renderVolumeScreen();
+      if (state.activeTab === 'program') renderProgramScreen();
+    }
 
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -856,28 +1301,26 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'nav-btn px-4 py-2 rounded-lg text-sm font-extrabold bg-[#b8ff3b] text-black transition-all'
-          : 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition-all';
+          ? 'nav-btn px-3 py-2 rounded-lg text-sm font-extrabold bg-[#b8ff3b] text-black transition-all'
+          : 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition-all';
       });
 
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-extrabold text-[#b8ff3b] transition'
-          : 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-zinc-500 hover:text-zinc-300 transition';
+          ? 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-extrabold text-[#b8ff3b] transition'
+          : 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-zinc-500 hover:text-zinc-300 transition';
       });
 
-      if (tabName === 'workout') renderWorkoutScreen();
-      if (tabName === 'history') renderHistoryScreen();
-      if (tabName === 'progress') renderProgressScreen();
-      if (tabName === 'program') renderProgramScreen();
+      renderActiveTab();
     }
 
     // =========================================================================
-    // РЕНДЕР: ЭКРАН «ТРЕНИРОВКА»
+    // ЭКРАН 1: ТРЕНИРОВКА
     // =========================================================================
 
     function renderWorkoutScreen() {
+      ensureProgramIntegrity();
       const draft = getOrCreateDraft(state.activeDay);
 
       const editBanner = document.getElementById('editModeBanner');
@@ -890,29 +1333,71 @@
         saveBtnText.textContent = 'Сохранить тренировку';
       }
 
-      const daySelector = document.getElementById('daySelector');
-      daySelector.innerHTML = state.program.map(d => {
-        const isActive = d.day === state.activeDay;
+      // Переключатель дней с кнопками переименования, удаления и добавления
+      const dayCardsHtml = state.program.map(d => {
+        const isActive = String(d.day) === String(state.activeDay);
         return `
-          <button onclick="selectWorkoutDay(${d.day})"
-            class="text-left p-3 rounded-2xl border transition-all active:scale-[0.98] ${
+          <div data-action="select-day" data-day-id="${escapeHtml(d.day)}"
+            class="group relative cursor-pointer text-left p-3 rounded-2xl border transition-all active:scale-[0.98] ${
               isActive
                 ? 'bg-[#b8ff3b] text-black border-[#b8ff3b] shadow-[0_0_24px_rgba(184,255,59,0.22)]'
                 : 'bg-card text-white border-borderSubtle hover:border-zinc-600'
             }">
-            <div class="font-black text-sm leading-tight">${escapeHtml(d.title)}</div>
-            <div class="text-[11px] mt-0.5 line-clamp-1 ${isActive ? 'text-black/75 font-semibold' : 'text-zinc-400'}">${escapeHtml(d.muscles)}</div>
-          </button>
+            <div class="flex items-start justify-between gap-1">
+              <div class="font-black text-sm leading-tight truncate pr-1">${escapeHtml(d.title)}</div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="edit-day" data-day-id="${escapeHtml(d.day)}" title="Переименовать день"
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition ${
+                    isActive ? 'bg-black/15 hover:bg-black/25 text-black' : 'bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white'
+                  }">✎</button>
+                ${state.program.length > 1 ? `
+                  <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
+                    class="w-6 h-6 rounded-lg flex items-center justify-center text-xs transition ${
+                      isActive ? 'bg-black/15 hover:bg-red-600 hover:text-white text-black' : 'bg-white/5 hover:bg-red-500/25 text-zinc-400 hover:text-red-400'
+                    }">✕</button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="text-[11px] mt-1 line-clamp-1 ${isActive ? 'text-black/75 font-semibold' : 'text-zinc-400'}">
+              ${escapeHtml(d.muscles || `${d.exercises.length} упр.`)}
+            </div>
+          </div>
         `;
       }).join('');
 
-      const dateInput = document.getElementById('workoutDate');
-      dateInput.value = draft.date || getTodayISO();
+      const addDayCardHtml = `
+        <button type="button" data-action="add-day"
+          class="min-h-[64px] p-3 rounded-2xl border border-dashed border-borderSubtle hover:border-[#b8ff3b]/60 bg-card/40 hover:bg-card text-zinc-400 hover:text-[#b8ff3b] flex items-center justify-center gap-1.5 text-xs font-extrabold transition active:scale-[0.98]">
+          <span class="text-base leading-none">+</span>
+          <span>Добавить день</span>
+        </button>
+      `;
+
+      document.getElementById('daySelector').innerHTML = dayCardsHtml + addDayCardHtml;
+      document.getElementById('workoutDate').value = draft.date || getTodayISO();
 
       const listEl = document.getElementById('exerciseList');
-      listEl.innerHTML = draft.exercises.map((ex, exIdx) => {
+
+      if (draft.exercises.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card rounded-2xl border border-borderSubtle p-8 text-center space-y-3">
+            <div class="text-3xl">💪</div>
+            <div class="text-sm font-bold text-white">В этом дне пока нет упражнений</div>
+            <div class="text-xs text-zinc-400">Добавь первое упражнение прямо здесь или во вкладке «Программа».</div>
+            <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}"
+              class="px-4 py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-xs font-extrabold transition">
+              + Добавить упражнение
+            </button>
+          </div>
+        `;
+        updateWorkoutSummary();
+        return;
+      }
+
+      const exercisesHtml = draft.exercises.map((ex, exIdx) => {
         const stats = calcExerciseStats(ex.sets);
         const lastEx = getLastExerciseHistory(ex.name, state.editingWorkoutId);
+        const muscleName = getExerciseMuscle(ex);
 
         const setsHtml = ex.sets.map((s, setIdx) => {
           const prevSet = lastEx && lastEx.sets[setIdx] ? lastEx.sets[setIdx] : null;
@@ -932,25 +1417,25 @@
               </div>
               <div class="col-span-3">
                 <input type="text" inputmode="decimal" placeholder="кг"
+                  data-input="weight" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.weight)}"
-                  oninput="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)"
                   class="w-full bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
               </div>
               <div class="col-span-3">
                 <input type="text" inputmode="numeric" placeholder="повт"
+                  data-input="reps" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.reps)}"
-                  oninput="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)"
                   class="w-full bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
               </div>
-              <div class="col-span-2 flex items-center justify-center gap-1">
-                <button onclick="toggleSetDone(${exIdx}, ${setIdx})"
+              <div class="col-span-2 flex items-center justify-center">
+                <button type="button" data-action="toggle-done" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   aria-label="Отметить подход"
                   class="w-10 h-10 rounded-xl flex items-center justify-center border transition-all active:scale-90 ${
                     s.done
                       ? 'bg-[#b8ff3b] border-[#b8ff3b] text-black shadow-[0_0_12px_rgba(184,255,59,0.35)]'
                       : 'bg-card border-borderSubtle text-zinc-500 hover:border-zinc-500'
                   }">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                   </svg>
                 </button>
@@ -961,9 +1446,12 @@
 
         return `
           <div class="bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="font-extrabold text-base sm:text-lg text-white leading-snug">${escapeHtml(ex.name)}</h3>
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-extrabold text-base sm:text-lg text-white leading-snug">${escapeHtml(ex.name)}</h3>
+                  <span class="px-2 py-0.5 rounded-md bg-white/5 border border-borderSubtle text-[10px] font-bold text-zinc-300">${escapeHtml(muscleName)}</span>
+                </div>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] font-semibold text-zinc-400">
                   <span>Подходов: <strong class="text-zinc-200">${ex.sets.length}</strong></span>
                   <span>Тоннаж: <strong class="text-zinc-200 tabular-nums" id="exTonnage-${exIdx}">${stats.tonnage} кг</strong></span>
@@ -971,14 +1459,16 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${ex.sets.length > 1 ? `
-                  <button onclick="removeSet(${exIdx})" title="Удалить последний подход"
-                    class="px-2.5 py-1.5 rounded-xl bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle hover:border-red-500/30 text-zinc-400 hover:text-red-400 text-xs font-bold transition">
-                    −
-                  </button>
-                ` : ''}
-                <button onclick="addSet(${exIdx})"
-                  class="px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition active:scale-95">
+                <button type="button" data-action="remove-set" data-ex-idx="${exIdx}" title="Убрать последний подход"
+                  class="min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
+                    ex.sets.length > 1
+                      ? 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-400'
+                      : 'bg-[#0c0d10] border-borderSubtle text-zinc-600'
+                  }">
+                  − подход
+                </button>
+                <button type="button" data-action="add-set" data-ex-idx="${exIdx}"
+                  class="min-h-[34px] px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition active:scale-95">
                   + подход
                 </button>
               </div>
@@ -992,32 +1482,34 @@
               <div class="col-span-2">Готово</div>
             </div>
 
-            <div class="space-y-2">
-              ${setsHtml}
-            </div>
+            <div class="space-y-2">${setsHtml}</div>
 
             <input type="text" placeholder="Заметка к упражнению (техника, запас повторений...)"
+              data-input="note" data-ex-idx="${exIdx}"
               value="${escapeHtml(ex.note || '')}"
-              oninput="updateExerciseNote(${exIdx}, this.value)"
               class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b]/60 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition" />
           </div>
         `;
       }).join('');
 
+      const addExFooterBtn = !state.editingWorkoutId ? `
+        <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}"
+          class="w-full py-3 rounded-2xl border border-dashed border-borderSubtle hover:border-[#b8ff3b]/60 bg-card/40 hover:bg-card text-zinc-400 hover:text-[#b8ff3b] text-xs font-extrabold transition">
+          + Добавить упражнение в этот день
+        </button>
+      ` : '';
+
+      listEl.innerHTML = exercisesHtml + addExFooterBtn;
       updateWorkoutSummary();
     }
 
     function updateWorkoutSummary() {
       const draft = getOrCreateDraft(state.activeDay);
-      let doneSets = 0;
-      let totalSets = 0;
-      let totalTonnage = 0;
+      let doneSets = 0, totalSets = 0, totalTonnage = 0;
 
       draft.exercises.forEach((ex, exIdx) => {
         totalSets += ex.sets.length;
-        ex.sets.forEach(s => {
-          if (s.done) doneSets++;
-        });
+        ex.sets.forEach(s => { if (s.done) doneSets++; });
         const stats = calcExerciseStats(ex.sets);
         totalTonnage += stats.tonnage;
 
@@ -1030,42 +1522,13 @@
       document.getElementById('statSetsDone').textContent = doneSets;
       document.getElementById('statSetsTotal').textContent = totalSets;
       document.getElementById('statTonnage').textContent = Math.round(totalTonnage).toLocaleString('ru-RU');
-
       const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
       document.getElementById('workoutProgressBar').style.width = `${pct}%`;
     }
 
-    window.selectWorkoutDay = function(dayNum) {
-      if (state.editingWorkoutId) {
-        showToast('Сначала завершите или отмените редактирование записи', 'info');
-        return;
-      }
-      state.activeDay = dayNum;
-      renderWorkoutScreen();
-    };
-
-    window.updateSetField = function(exIdx, setIdx, field, value) {
+    function addSet(exIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      draft.exercises[exIdx].sets[setIdx][field] = value;
-      saveDrafts();
-      updateWorkoutSummary();
-    };
-
-    window.toggleSetDone = function(exIdx, setIdx) {
-      const draft = getOrCreateDraft(state.activeDay);
-      const current = draft.exercises[exIdx].sets[setIdx];
-      current.done = !current.done;
-      saveDrafts();
-      renderWorkoutScreen();
-
-      if (current.done && state.settings.autoStartTimer) {
-        document.getElementById('timerWidget').classList.remove('hidden');
-        startTimer(state.settings.defaultRestSeconds);
-      }
-    };
-
-    window.addSet = function(exIdx) {
-      const draft = getOrCreateDraft(state.activeDay);
+      if (!draft.exercises[exIdx]) return;
       const sets = draft.exercises[exIdx].sets;
       const last = sets[sets.length - 1];
       sets.push({
@@ -1075,22 +1538,33 @@
       });
       saveDrafts();
       renderWorkoutScreen();
-    };
+    }
 
-    window.removeSet = function(exIdx) {
+    function removeSet(exIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      if (draft.exercises[exIdx].sets.length > 1) {
-        draft.exercises[exIdx].sets.pop();
-        saveDrafts();
-        renderWorkoutScreen();
+      if (!draft.exercises[exIdx]) return;
+      if (draft.exercises[exIdx].sets.length <= 1) {
+        showToast('В упражнении должен остаться минимум 1 подход', 'info');
+        return;
       }
-    };
-
-    window.updateExerciseNote = function(exIdx, value) {
-      const draft = getOrCreateDraft(state.activeDay);
-      draft.exercises[exIdx].note = value;
+      draft.exercises[exIdx].sets.pop();
       saveDrafts();
-    };
+      renderWorkoutScreen();
+    }
+
+    function toggleSetDone(exIdx, setIdx) {
+      const draft = getOrCreateDraft(state.activeDay);
+      if (!draft.exercises[exIdx] || !draft.exercises[exIdx].sets[setIdx]) return;
+      const current = draft.exercises[exIdx].sets[setIdx];
+      current.done = !current.done;
+      saveDrafts();
+      renderWorkoutScreen();
+
+      if (current.done && state.settings.autoStartTimer) {
+        document.getElementById('timerWidget').classList.remove('hidden');
+        startTimer(state.settings.defaultRestSeconds);
+      }
+    }
 
     function saveCurrentWorkout() {
       const draft = getOrCreateDraft(state.activeDay);
@@ -1103,9 +1577,8 @@
         return;
       }
 
-      const dayTemplate = state.program.find(d => d.day === state.activeDay);
-      let totalTonnage = 0;
-      let totalSets = 0;
+      const dayTemplate = getDayById(state.activeDay);
+      let totalTonnage = 0, totalSets = 0;
 
       const exercisesCopy = draft.exercises.map(ex => {
         const stats = calcExerciseStats(ex.sets);
@@ -1113,6 +1586,7 @@
         totalSets += ex.sets.filter(s => s.done || s.weight !== '' || s.reps !== '').length;
         return {
           name: ex.name,
+          muscle: getExerciseMuscle(ex),
           note: ex.note || '',
           sets: ex.sets.map(s => ({ ...s }))
         };
@@ -1133,9 +1607,10 @@
           };
         }
         state.editingWorkoutId = null;
-        delete state.drafts[state.activeDay];
+        delete state.drafts[String(state.activeDay)];
         saveHistory();
         saveDrafts();
+        updateProfileUI();
         showToast('Тренировка обновлена!');
         renderWorkoutScreen();
       } else {
@@ -1151,25 +1626,44 @@
           exercises: exercisesCopy
         };
         state.history.unshift(newWorkout);
-        delete state.drafts[state.activeDay];
+        delete state.drafts[String(state.activeDay)];
         saveHistory();
         saveDrafts();
+        updateProfileUI();
         showToast('Тренировка сохранена! 🔥');
         renderWorkoutScreen();
       }
     }
 
     // =========================================================================
-    // РЕНДЕР: ЭКРАН «ИСТОРИЯ»
+    // ЭКРАН 2: ИСТОРИЯ
     // =========================================================================
 
     function renderHistoryScreen() {
-      document.querySelectorAll('.history-filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === String(state.historyFilter);
-        btn.className = active
-          ? 'history-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#b8ff3b] text-black border border-[#b8ff3b] transition shrink-0'
-          : 'history-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-card text-zinc-400 border border-borderSubtle hover:text-white transition shrink-0';
-      });
+      // Динамическая панель фильтров по актуальным дням
+      const filterBar = document.getElementById('historyFilterBar');
+      if (state.historyFilter !== 'all' && !state.program.some(d => String(d.day) === String(state.historyFilter))) {
+        state.historyFilter = 'all';
+      }
+
+      const filters = [
+        { id: 'all', label: 'Все' },
+        ...state.program.map(d => ({ id: String(d.day), label: d.title }))
+      ];
+
+      filterBar.innerHTML = filters.map(f => {
+        const active = String(state.historyFilter) === f.id;
+        return `
+          <button type="button" data-filter="${escapeHtml(f.id)}"
+            class="history-filter-btn px-3 py-1.5 rounded-xl text-xs border transition shrink-0 ${
+              active
+                ? 'font-extrabold bg-[#b8ff3b] text-black border-[#b8ff3b]'
+                : 'font-bold bg-card text-zinc-400 border-borderSubtle hover:text-white'
+            }">
+            ${escapeHtml(f.label)}
+          </button>
+        `;
+      }).join('');
 
       const filtered = state.history
         .filter(w => state.historyFilter === 'all' || String(w.day) === String(state.historyFilter))
@@ -1191,12 +1685,14 @@
         const detailsHtml = w.exercises.map(ex => {
           const filledSets = ex.sets
             .map(s => (s.weight || s.reps) ? `<span class="inline-block px-2 py-1 rounded-lg bg-[#0c0d10] border border-borderSubtle text-xs font-semibold text-zinc-200 tabular-nums">${escapeHtml(s.weight || 0)}×${escapeHtml(s.reps || 0)}</span>` : '')
-            .filter(Boolean)
-            .join(' ');
+            .filter(Boolean).join(' ');
           if (!filledSets && !ex.note) return '';
           return `
             <div class="pt-2.5 border-t border-borderSubtle/60 first:border-t-0 first:pt-0">
-              <div class="text-xs font-bold text-white mb-1.5">${escapeHtml(ex.name)}</div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-bold text-white">${escapeHtml(ex.name)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-semibold text-zinc-400">${escapeHtml(getExerciseMuscle(ex))}</span>
+              </div>
               <div class="flex flex-wrap gap-1.5">${filledSets || '<span class="text-xs text-zinc-500">Нет данных</span>'}</div>
               ${ex.note ? `<div class="mt-1.5 text-[11px] text-zinc-400 italic">«${escapeHtml(ex.note)}»</div>` : ''}
             </div>
@@ -1205,29 +1701,24 @@
 
         return `
           <div class="bg-card rounded-2xl border border-borderSubtle overflow-hidden transition">
-            <button onclick="toggleHistoryCard('${w.id}')" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-cardHover/50 transition">
+            <button type="button" data-action="toggle-history" data-id="${escapeHtml(w.id)}" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-cardHover/50 transition">
               <div class="space-y-1">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 rounded-md bg-[#b8ff3b]/15 text-[#b8ff3b] text-[11px] font-extrabold">${escapeHtml(w.dayTitle)}</span>
                   <span class="text-xs font-semibold text-zinc-400">${formatDateRU(w.date)}</span>
                 </div>
-                <div class="text-sm font-bold text-white">${escapeHtml(w.muscles)}</div>
+                <div class="text-sm font-bold text-white">${escapeHtml(w.muscles || '')}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="text-sm font-black text-white tabular-nums">${(w.totalTonnage || 0).toLocaleString('ru-RU')} <span class="text-xs font-medium text-zinc-400">кг</span></div>
                 <div class="text-[11px] font-semibold text-zinc-400">${w.totalSets || 0} подх.</div>
               </div>
             </button>
-
-            <div id="hist-body-${w.id}" class="hidden px-4 pb-4 space-y-3 border-t border-borderSubtle/70 pt-3">
+            <div id="hist-body-${escapeHtml(w.id)}" class="hidden px-4 pb-4 space-y-3 border-t border-borderSubtle/70 pt-3">
               <div class="space-y-2.5">${detailsHtml}</div>
               <div class="flex items-center justify-end gap-2 pt-3 border-t border-borderSubtle/70">
-                <button onclick="editWorkoutFromHistory('${w.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-xs font-bold text-zinc-200 transition">
-                  Редактировать
-                </button>
-                <button onclick="deleteWorkoutFromHistory('${w.id}')" class="px-3.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400 transition">
-                  Удалить
-                </button>
+                <button type="button" data-action="edit-history" data-id="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-xs font-bold text-zinc-200 transition">Редактировать</button>
+                <button type="button" data-action="delete-history" data-id="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400 transition">Удалить</button>
               </div>
             </div>
           </div>
@@ -1235,43 +1726,8 @@
       }).join('');
     }
 
-    window.toggleHistoryCard = function(id) {
-      const el = document.getElementById(`hist-body-${id}`);
-      if (el) el.classList.toggle('hidden');
-    };
-
-    window.editWorkoutFromHistory = function(id) {
-      const workout = state.history.find(w => w.id === id);
-      if (!workout) return;
-      state.editingWorkoutId = workout.id;
-      state.activeDay = workout.day;
-      state.drafts[workout.day] = {
-        date: workout.date,
-        exercises: workout.exercises.map(ex => ({
-          name: ex.name,
-          note: ex.note || '',
-          sets: ex.sets.map(s => ({ ...s }))
-        }))
-      };
-      saveDrafts();
-      switchTab('workout');
-    };
-
-    window.deleteWorkoutFromHistory = function(id) {
-      showConfirmModal(
-        'Удалить тренировку?',
-        'Эта запись будет безвозвратно удалена из истории.',
-        () => {
-          state.history = state.history.filter(w => w.id !== id);
-          saveHistory();
-          renderHistoryScreen();
-          showToast('Запись удалена', 'info');
-        }
-      );
-    };
-
     // =========================================================================
-    // РЕНДЕР: ЭКРАН «ПРОГРЕСС»
+    // ЭКРАН 3: ПРОГРЕСС
     // =========================================================================
 
     function getAllExerciseNames() {
@@ -1287,9 +1743,7 @@
       const prevVal = select.value;
 
       select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      if (prevVal && names.includes(prevVal)) {
-        select.value = prevVal;
-      }
+      if (prevVal && names.includes(prevVal)) select.value = prevVal;
 
       document.querySelectorAll('.metric-btn').forEach(btn => {
         const active = btn.dataset.metric === state.progressMetric;
@@ -1306,9 +1760,7 @@
       if (!exName) return;
 
       const points = [];
-      let prMaxWeight = 0;
-      let prBest1RM = 0;
-      let prMaxTonnage = 0;
+      let prMaxWeight = 0, prBest1RM = 0, prMaxTonnage = 0;
 
       const sorted = [...state.history].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
       sorted.forEach(w => {
@@ -1338,7 +1790,7 @@
 
       if (points.length === 0 || typeof Chart === 'undefined') {
         emptyEl.textContent = typeof Chart === 'undefined'
-          ? 'График станет доступен после первого запуска с интернетом (для кэширования Chart.js).'
+          ? 'График станет доступен после первого запуска с интернетом.'
           : 'Недостаточно данных для графика. Сохрани хотя бы одну тренировку с этим упражнением.';
         emptyEl.classList.remove('hidden');
         chartCont.classList.add('hidden');
@@ -1350,17 +1802,11 @@
 
       const labels = points.map(p => p.date);
       const data = points.map(p => p[state.progressMetric]);
-      const metricLabels = {
-        maxWeight: 'Макс. вес (кг)',
-        best1RM: 'Расчётный 1ПМ (кг)',
-        tonnage: 'Тоннаж (кг)'
-      };
+      const metricLabels = { maxWeight: 'Макс. вес (кг)', best1RM: 'Расчётный 1ПМ (кг)', tonnage: 'Тоннаж (кг)' };
       const lineColor = state.progressMetric === 'best1RM' ? '#ff6b2b' : '#b8ff3b';
 
       const ctx = document.getElementById('progressChart').getContext('2d');
-      if (progressChartInstance) {
-        progressChartInstance.destroy();
-      }
+      if (progressChartInstance) progressChartInstance.destroy();
 
       progressChartInstance = new Chart(ctx, {
         type: 'line',
@@ -1397,14 +1843,176 @@
             }
           },
           scales: {
-            x: {
-              grid: { color: 'rgba(255,255,255,0.04)' },
-              ticks: { color: '#9ca3af', font: { size: 11 } }
-            },
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9ca3af', font: { size: 11 } } },
+            y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ
+    // =========================================================================
+
+    function aggregateWeeklyVolume() {
+      // { [weekKey]: { total: N, byMuscle: { [muscle]: N } } }
+      const map = {};
+      state.history.forEach(w => {
+        if (!w.date) return;
+        const wk = getWeekKeyFromISO(w.date);
+        if (!map[wk]) {
+          map[wk] = { total: 0, byMuscle: {} };
+          MUSCLE_GROUPS.forEach(m => { map[wk].byMuscle[m] = 0; });
+        }
+        (w.exercises || []).forEach(ex => {
+          const muscle = getExerciseMuscle(ex);
+          const count = (ex.sets || []).filter(s => s.done || s.weight !== '' || s.reps !== '').length;
+          if (count > 0) {
+            map[wk].byMuscle[muscle] = (map[wk].byMuscle[muscle] || 0) + count;
+            map[wk].total += count;
+          }
+        });
+      });
+      return map;
+    }
+
+    function renderVolumeScreen() {
+      const weeklyMap = aggregateWeeklyVolume();
+
+      // Текущая выбранная неделя (Пн–Вс)
+      const currentMonday = getWeekMonday(new Date());
+      const viewedMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() + state.volumeWeekOffset * 7);
+      const viewedKey = formatISODate(viewedMonday);
+
+      document.getElementById('volWeekLabel').textContent = state.volumeWeekOffset === 0
+        ? `Эта нед. (${formatWeekRangeShort(viewedMonday)})`
+        : formatWeekRangeText(viewedMonday);
+
+      const nextBtn = document.getElementById('volNextWeekBtn');
+      nextBtn.disabled = state.volumeWeekOffset >= 0;
+      nextBtn.classList.toggle('opacity-30', state.volumeWeekOffset >= 0);
+
+      const viewedData = weeklyMap[viewedKey] || { total: 0, byMuscle: {} };
+      document.getElementById('volWeekTotalSets').textContent = viewedData.total || 0;
+
+      // Сетка 8 мышц за выбранную неделю
+      const maxInWeek = Math.max(12, ...MUSCLE_GROUPS.map(m => viewedData.byMuscle[m] || 0));
+      document.getElementById('volumeMuscleGrid').innerHTML = MUSCLE_GROUPS.map(m => {
+        const sets = viewedData.byMuscle[m] || 0;
+        const pct = Math.min(100, Math.round((sets / maxInWeek) * 100));
+        const selected = state.volumeMuscle === m;
+        return `
+          <button type="button" data-action="select-volume-muscle" data-muscle="${escapeHtml(m)}"
+            class="text-left p-3 rounded-xl border transition-all active:scale-[0.98] ${
+              selected
+                ? 'bg-[#b8ff3b]/15 border-[#b8ff3b]'
+                : 'bg-[#0c0d10] border-borderSubtle hover:border-zinc-600'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${selected ? 'text-[#b8ff3b]' : 'text-zinc-300'} truncate">${escapeHtml(m)}</span>
+              <span class="text-sm font-black tabular-nums ${sets > 0 ? 'text-white' : 'text-zinc-600'}">${sets}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full bg-card rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ${selected ? 'bg-[#b8ff3b]' : 'bg-[#b8ff3b]/75'}" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Выпадающий список мышц
+      const select = document.getElementById('volumeMuscleSelect');
+      select.innerHTML = [
+        `<option value="all">Все мышцы (суммарно)</option>`,
+        ...MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+      ].join('');
+      select.value = state.volumeMuscle;
+
+      // Строим последние 8 недель (включая текущую)
+      const weeks = [];
+      for (let i = 7; i >= 0; i--) {
+        const mon = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - i * 7);
+        const key = formatISODate(mon);
+        const wData = weeklyMap[key];
+        const val = !wData ? 0 : (state.volumeMuscle === 'all' ? wData.total : (wData.byMuscle[state.volumeMuscle] || 0));
+        weeks.push({ key, label: formatWeekRangeShort(mon), value: val });
+      }
+
+      // KPI по всей истории для выбранной мышцы
+      const allWeekKeys = Object.keys(weeklyMap);
+      const currentKey = formatISODate(currentMonday);
+      const curVal = weeklyMap[currentKey]
+        ? (state.volumeMuscle === 'all' ? weeklyMap[currentKey].total : (weeklyMap[currentKey].byMuscle[state.volumeMuscle] || 0))
+        : 0;
+
+      const activeWeekValues = allWeekKeys
+        .map(k => state.volumeMuscle === 'all' ? weeklyMap[k].total : (weeklyMap[k].byMuscle[state.volumeMuscle] || 0))
+        .filter(v => v > 0);
+
+      const avgVal = activeWeekValues.length > 0
+        ? Math.round((activeWeekValues.reduce((a, b) => a + b, 0) / activeWeekValues.length) * 10) / 10
+        : 0;
+      const maxVal = activeWeekValues.length > 0 ? Math.max(...activeWeekValues) : 0;
+
+      document.getElementById('volStatCurrent').textContent = `${curVal} подх.`;
+      document.getElementById('volStatAvg').textContent = `${avgVal}`;
+      document.getElementById('volStatMax').textContent = `${maxVal}`;
+
+      const emptyEl = document.getElementById('volumeChartEmpty');
+      const chartCont = document.getElementById('volumeChartContainer');
+
+      if (activeWeekValues.length === 0 || typeof Chart === 'undefined') {
+        emptyEl.textContent = typeof Chart === 'undefined'
+          ? 'График станет доступен после первого запуска с интернетом.'
+          : 'Пока нет сохранённых подходов для выбранной группы мышц.';
+        emptyEl.classList.remove('hidden');
+        chartCont.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      chartCont.classList.remove('hidden');
+
+      const ctx = document.getElementById('volumeChart').getContext('2d');
+      if (volumeChartInstance) volumeChartInstance.destroy();
+
+      volumeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: weeks.map(w => w.label),
+          datasets: [{
+            label: state.volumeMuscle === 'all' ? 'Всего подходов' : `Подходы: ${state.volumeMuscle}`,
+            data: weeks.map(w => w.value),
+            backgroundColor: weeks.map(w => w.key === viewedKey ? '#b8ff3b' : 'rgba(184, 255, 59, 0.35)'),
+            borderColor: '#b8ff3b',
+            borderWidth: 1.5,
+            borderRadius: 8,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#16181f',
+              borderColor: '#262934',
+              borderWidth: 1,
+              titleColor: '#a1a1aa',
+              bodyColor: '#ffffff',
+              bodyFont: { weight: 'bold', size: 13 },
+              padding: 10,
+              callbacks: {
+                label: (ctx) => `${ctx.parsed.y} подх.`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } },
             y: {
-              beginAtZero: false,
+              beginAtZero: true,
               grid: { color: 'rgba(255,255,255,0.06)' },
-              ticks: { color: '#9ca3af', font: { size: 11 } }
+              ticks: { color: '#9ca3af', font: { size: 11 }, stepSize: 2 }
             }
           }
         }
@@ -1412,35 +2020,50 @@
     }
 
     // =========================================================================
-    // РЕНДЕР: ЭКРАН «ПРОГРАММА И ДАННЫЕ»
+    // ЭКРАН 5: ПРОГРАММА И ДАННЫЕ
     // =========================================================================
 
     function renderProgramScreen() {
       const container = document.getElementById('programEditorList');
       container.innerHTML = state.program.map((d, dIdx) => `
         <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="font-extrabold text-base text-white">${escapeHtml(d.title)}</h3>
-              <p class="text-xs text-zinc-400">${escapeHtml(d.muscles)}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-extrabold text-base text-white truncate">${escapeHtml(d.title)}</h3>
+                <button type="button" data-action="edit-day" data-day-id="${escapeHtml(d.day)}" title="Переименовать день"
+                  class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-zinc-400 hover:text-white text-xs transition">✎</button>
+                ${state.program.length > 1 ? `
+                  <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
+                    class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs transition">✕</button>
+                ` : ''}
+              </div>
+              <p class="text-xs text-zinc-400">${escapeHtml(d.muscles || 'Без описания')}</p>
             </div>
-            <button onclick="addProgramExercise(${dIdx})" class="px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition">
+            <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(d.day)}"
+              class="px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition">
               + Упражнение
             </button>
           </div>
 
           <div class="space-y-2">
-            ${d.exercises.map((ex, eIdx) => `
-              <div class="flex items-center gap-2">
+            ${d.exercises.length === 0 ? `
+              <div class="text-xs text-zinc-500 py-2">Пока нет упражнений. Нажми «+ Упражнение», чтобы добавить.</div>
+            ` : d.exercises.map((ex, eIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
                 <input type="text" value="${escapeHtml(ex.name)}"
-                  onchange="updateProgramExercise(${dIdx}, ${eIdx}, 'name', this.value)"
-                  class="flex-1 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none" />
+                  data-prog-field="name" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
+                  class="col-span-12 sm:col-span-5 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none" />
+                <select data-prog-field="muscle" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
+                  class="col-span-6 sm:col-span-4 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2 text-xs font-semibold text-zinc-200 focus:outline-none">
+                  ${MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}" ${getExerciseMuscle(ex) === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                </select>
                 <input type="number" min="1" max="20" value="${ex.defaultSets}"
-                  onchange="updateProgramExercise(${dIdx}, ${eIdx}, 'defaultSets', this.value)"
+                  data-prog-field="defaultSets" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
                   title="Подходов по умолчанию"
-                  class="w-16 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2 text-center text-xs sm:text-sm font-bold text-[#b8ff3b] focus:outline-none" />
-                <button onclick="removeProgramExercise(${dIdx}, ${eIdx})" title="Удалить"
-                  class="p-2 rounded-xl bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 transition">
+                  class="col-span-4 sm:col-span-2 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2 text-center text-xs sm:text-sm font-bold text-[#b8ff3b] focus:outline-none" />
+                <button type="button" data-action="remove-program-exercise" data-day-idx="${dIdx}" data-ex-idx="${eIdx}" title="Удалить упражнение"
+                  class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs font-bold transition">
                   ✕
                 </button>
               </div>
@@ -1450,49 +2073,109 @@
       `).join('');
     }
 
-    window.updateProgramExercise = function(dIdx, eIdx, field, value) {
-      if (field === 'defaultSets') {
-        const n = Math.max(1, Math.min(20, parseInt(value, 10) || 1));
-        state.program[dIdx].exercises[eIdx].defaultSets = n;
-      } else {
-        state.program[dIdx].exercises[eIdx].name = value.trim() || 'Упражнение';
-      }
-      saveProgram();
-      delete state.drafts[state.program[dIdx].day];
-      saveDrafts();
-      showToast('Программа обновлена');
-    };
-
-    window.addProgramExercise = function(dIdx) {
-      state.program[dIdx].exercises.push({ name: 'Новое упражнение', defaultSets: 3 });
-      saveProgram();
-      delete state.drafts[state.program[dIdx].day];
-      saveDrafts();
-      renderProgramScreen();
-    };
-
-    window.removeProgramExercise = function(dIdx, eIdx) {
-      if (state.program[dIdx].exercises.length <= 1) {
-        showToast('В дне должно остаться хотя бы одно упражнение', 'error');
-        return;
-      }
-      state.program[dIdx].exercises.splice(eIdx, 1);
-      saveProgram();
-      delete state.drafts[state.program[dIdx].day];
-      saveDrafts();
-      renderProgramScreen();
-    };
-
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+    // ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ (ДЕЛЕГАЦИЯ)
     // =========================================================================
 
     function initApp() {
       initPWA();
       loadState();
+      updateProfileUI();
 
+      // Навигация
       document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Боковой профиль
+      document.getElementById('openProfileBtn').addEventListener('click', openProfileDrawer);
+      document.getElementById('sideProfileTab').addEventListener('click', openProfileDrawer);
+      document.getElementById('closeProfileBtn').addEventListener('click', closeProfileDrawer);
+      document.getElementById('profileBackdrop').addEventListener('click', closeProfileDrawer);
+
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.profile = {
+          name: document.getElementById('profName').value.trim(),
+          height: document.getElementById('profHeight').value.trim(),
+          weight: document.getElementById('profWeight').value.trim(),
+          age: document.getElementById('profAge').value.trim()
+        };
+        saveProfile();
+        updateProfileUI();
+        showToast('Профиль сохранён!');
+      });
+
+      // Экран 1: Переключатель дней (делегация)
+      document.getElementById('daySelector').addEventListener('click', (e) => {
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+        const dayId = actionEl.dataset.dayId;
+
+        if (action === 'add-day') {
+          if (state.editingWorkoutId) {
+            showToast('Сначала завершите редактирование записи', 'info');
+            return;
+          }
+          openDayModal('add');
+        } else if (action === 'edit-day') {
+          e.stopPropagation();
+          openDayModal('edit', dayId);
+        } else if (action === 'delete-day') {
+          e.stopPropagation();
+          if (state.editingWorkoutId) {
+            showToast('Сначала завершите редактирование записи', 'info');
+            return;
+          }
+          deleteDayById(dayId);
+        } else if (action === 'select-day') {
+          if (state.editingWorkoutId) {
+            showToast('Сначала завершите или отмените редактирование записи', 'info');
+            return;
+          }
+          const targetDay = getDayById(dayId);
+          if (targetDay) {
+            state.activeDay = targetDay.day;
+            renderWorkoutScreen();
+          }
+        }
+      });
+
+      // Экран 1: Упражнения и подходы (делегация кликов и ввода)
+      const exerciseListEl = document.getElementById('exerciseList');
+      exerciseListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const exIdx = parseInt(btn.dataset.exIdx, 10);
+        const setIdx = parseInt(btn.dataset.setIdx, 10);
+
+        if (action === 'add-set') addSet(exIdx);
+        else if (action === 'remove-set') removeSet(exIdx);
+        else if (action === 'toggle-done') toggleSetDone(exIdx, setIdx);
+        else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
+      });
+
+      exerciseListEl.addEventListener('input', (e) => {
+        const input = e.target;
+        const field = input.dataset.input;
+        if (!field) return;
+        const exIdx = parseInt(input.dataset.exIdx, 10);
+        const draft = getOrCreateDraft(state.activeDay);
+        if (!draft.exercises[exIdx]) return;
+
+        if (field === 'note') {
+          draft.exercises[exIdx].note = input.value;
+          saveDrafts();
+        } else if (field === 'weight' || field === 'reps') {
+          const setIdx = parseInt(input.dataset.setIdx, 10);
+          if (draft.exercises[exIdx].sets[setIdx]) {
+            draft.exercises[exIdx].sets[setIdx][field] = input.value;
+            saveDrafts();
+            updateWorkoutSummary();
+          }
+        }
       });
 
       document.getElementById('workoutDate').addEventListener('change', (e) => {
@@ -1505,19 +2188,65 @@
 
       document.getElementById('cancelEditBtn').addEventListener('click', () => {
         state.editingWorkoutId = null;
-        delete state.drafts[state.activeDay];
+        delete state.drafts[String(state.activeDay)];
         saveDrafts();
         renderWorkoutScreen();
         showToast('Редактирование отменено', 'info');
       });
 
-      document.querySelectorAll('.history-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.historyFilter = btn.dataset.filter;
-          renderHistoryScreen();
-        });
+      // Экран 2: История (делегация)
+      document.getElementById('historyFilterBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        state.historyFilter = btn.dataset.filter;
+        renderHistoryScreen();
       });
 
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'toggle-history') {
+          const body = document.getElementById(`hist-body-${id}`);
+          if (body) body.classList.toggle('hidden');
+        } else if (action === 'edit-history') {
+          const workout = state.history.find(w => w.id === id);
+          if (!workout) return;
+          state.editingWorkoutId = workout.id;
+          // Если день был удалён, временно привязываем к первому дню для редактирования
+          const targetDay = state.program.some(d => String(d.day) === String(workout.day))
+            ? workout.day
+            : state.program[0].day;
+          state.activeDay = targetDay;
+          state.drafts[String(targetDay)] = {
+            date: workout.date,
+            exercises: workout.exercises.map(ex => ({
+              name: ex.name,
+              muscle: getExerciseMuscle(ex),
+              note: ex.note || '',
+              sets: ex.sets.map(s => ({ ...s }))
+            }))
+          };
+          saveDrafts();
+          switchTab('workout');
+        } else if (action === 'delete-history') {
+          showConfirmModal(
+            'Удалить тренировку?',
+            'Эта запись будет безвозвратно удалена из истории.',
+            () => {
+              state.history = state.history.filter(w => w.id !== id);
+              saveHistory();
+              updateProfileUI();
+              renderHistoryScreen();
+              showToast('Запись удалена', 'info');
+            }
+          );
+        }
+      });
+
+      // Экран 3: Прогресс
       document.getElementById('progressExerciseSelect').addEventListener('change', updateProgressChartAndPRs);
       document.querySelectorAll('.metric-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1526,12 +2255,138 @@
         });
       });
 
+      // Экран 4: Объём
+      document.getElementById('volPrevWeekBtn').addEventListener('click', () => {
+        state.volumeWeekOffset -= 1;
+        renderVolumeScreen();
+      });
+      document.getElementById('volNextWeekBtn').addEventListener('click', () => {
+        if (state.volumeWeekOffset < 0) {
+          state.volumeWeekOffset += 1;
+          renderVolumeScreen();
+        }
+      });
+      document.getElementById('volumeMuscleGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="select-volume-muscle"]');
+        if (!btn) return;
+        const m = btn.dataset.muscle;
+        state.volumeMuscle = state.volumeMuscle === m ? 'all' : m;
+        renderVolumeScreen();
+      });
+      document.getElementById('volumeMuscleSelect').addEventListener('change', (e) => {
+        state.volumeMuscle = e.target.value;
+        renderVolumeScreen();
+      });
+
+      // Экран 5: Программа (делегация)
+      document.getElementById('programAddDayBtn').addEventListener('click', () => openDayModal('add'));
+
+      const progEditor = document.getElementById('programEditorList');
+      progEditor.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+
+        if (action === 'edit-day') {
+          openDayModal('edit', btn.dataset.dayId);
+        } else if (action === 'delete-day') {
+          deleteDayById(btn.dataset.dayId);
+        } else if (action === 'open-add-exercise') {
+          openExerciseModal(btn.dataset.dayId);
+        } else if (action === 'remove-program-exercise') {
+          const dIdx = parseInt(btn.dataset.dayIdx, 10);
+          const eIdx = parseInt(btn.dataset.exIdx, 10);
+          if (!state.program[dIdx]) return;
+          state.program[dIdx].exercises.splice(eIdx, 1);
+          saveProgram();
+          syncDraftWithProgram(state.program[dIdx].day);
+          renderProgramScreen();
+          showToast('Упражнение удалено', 'info');
+        }
+      });
+
+      progEditor.addEventListener('change', (e) => {
+        const el = e.target;
+        const field = el.dataset.progField;
+        if (!field) return;
+        const dIdx = parseInt(el.dataset.dayIdx, 10);
+        const eIdx = parseInt(el.dataset.exIdx, 10);
+        if (!state.program[dIdx] || !state.program[dIdx].exercises[eIdx]) return;
+
+        if (field === 'defaultSets') {
+          const n = Math.max(1, Math.min(20, parseInt(el.value, 10) || 1));
+          state.program[dIdx].exercises[eIdx].defaultSets = n;
+          el.value = n;
+        } else if (field === 'muscle') {
+          state.program[dIdx].exercises[eIdx].muscle = el.value;
+        } else if (field === 'name') {
+          state.program[dIdx].exercises[eIdx].name = el.value.trim() || 'Упражнение';
+        }
+        saveProgram();
+        syncDraftWithProgram(state.program[dIdx].day);
+        showToast('Программа обновлена');
+      });
+
+      // Модалка Дня
+      document.getElementById('dayModalCancel').addEventListener('click', closeDayModal);
+      document.getElementById('dayModalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('dayModalTitle').value.trim();
+        const muscles = document.getElementById('dayModalMuscles').value.trim();
+        if (!title) return;
+
+        if (dayModalContext.mode === 'edit' && dayModalContext.dayId !== null) {
+          const d = getDayById(dayModalContext.dayId);
+          if (d) {
+            d.title = title;
+            d.muscles = muscles;
+          }
+          showToast('День обновлён');
+        } else {
+          const newId = Date.now();
+          state.program.push({
+            day: newId,
+            title,
+            muscles,
+            exercises: []
+          });
+          state.activeDay = newId;
+          showToast(`День «${title}» добавлен!`);
+        }
+
+        saveProgram();
+        closeDayModal();
+        renderActiveTab();
+      });
+
+      // Модалка Упражнения
+      document.getElementById('exModalCancel').addEventListener('click', closeExerciseModal);
+      document.getElementById('exerciseModalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('exModalName').value.trim();
+        const muscle = document.getElementById('exModalMuscle').value;
+        const defaultSets = Math.max(1, Math.min(20, parseInt(document.getElementById('exModalSets').value, 10) || 3));
+        if (!name) return;
+
+        const targetDay = getDayById(exerciseModalDayId);
+        if (!targetDay) return;
+
+        targetDay.exercises.push({ name, muscle, defaultSets });
+        saveProgram();
+        syncDraftWithProgram(targetDay.day);
+        closeExerciseModal();
+        renderActiveTab();
+        showToast(`Добавлено: ${name} (${muscle})`);
+      });
+
+      // Сброс программы и JSON
       document.getElementById('resetProgramBtn').addEventListener('click', () => {
         showConfirmModal(
           'Сбросить программу?',
-          'Шаблон 4 тренировочных дней вернётся к исходному. История тренировок не пострадает.',
+          'Шаблон дней вернётся к исходным 4 дням. История тренировок и профиль не пострадают.',
           () => {
             state.program = JSON.parse(JSON.stringify(DEFAULT_PROGRAM));
+            state.activeDay = state.program[0].day;
             state.drafts = {};
             saveProgram();
             saveDrafts();
@@ -1544,6 +2399,7 @@
       document.getElementById('exportDataBtn').addEventListener('click', () => {
         const payload = {
           exportedAt: new Date().toISOString(),
+          profile: state.profile,
           program: state.program,
           history: state.history
         };
@@ -1564,18 +2420,20 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (!Array.isArray(parsed.program) || !Array.isArray(parsed.history)) {
-              throw new Error('Неверный формат файла');
-            }
+            if (!Array.isArray(parsed.program) || !Array.isArray(parsed.history)) throw new Error();
             state.program = parsed.program;
             state.history = parsed.history;
+            if (parsed.profile) state.profile = { ...state.profile, ...parsed.profile };
             state.drafts = {};
+            ensureProgramIntegrity();
             saveProgram();
             saveHistory();
             saveDrafts();
+            saveProfile();
+            updateProfileUI();
             renderProgramScreen();
             showToast('Данные успешно импортированы!');
-          } catch (err) {
+          } catch (_) {
             showToast('Ошибка импорта: неверный JSON-файл', 'error');
           }
           e.target.value = '';
@@ -1585,12 +2443,8 @@
 
       // Таймер отдыха
       const timerWidget = document.getElementById('timerWidget');
-      document.getElementById('headerTimerBtn').addEventListener('click', () => {
-        timerWidget.classList.toggle('hidden');
-      });
-      document.getElementById('closeTimerWidget').addEventListener('click', () => {
-        timerWidget.classList.add('hidden');
-      });
+      document.getElementById('headerTimerBtn').addEventListener('click', () => timerWidget.classList.toggle('hidden'));
+      document.getElementById('closeTimerWidget').addEventListener('click', () => timerWidget.classList.add('hidden'));
       document.querySelectorAll('.timer-preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sec = parseInt(btn.dataset.preset, 10);
@@ -1600,14 +2454,11 @@
         });
       });
       document.getElementById('timerToggleBtn').addEventListener('click', () => {
-        if (timerState.running) stopTimer();
-        else startTimer();
+        if (timerState.running) stopTimer(); else startTimer();
       });
       document.getElementById('timerPlus15').addEventListener('click', () => {
         timerState.secondsLeft += 15;
-        if (timerState.running && timerState.endTime) {
-          timerState.endTime += 15000;
-        }
+        if (timerState.running && timerState.endTime) timerState.endTime += 15000;
         updateTimerUI();
       });
       document.getElementById('timerMinus15').addEventListener('click', () => {
