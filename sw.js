@@ -1,14 +1,34 @@
-const CACHE_NAME = 'ironlog-pwa-v5';
+const CACHE_NAME = 'ironlog-pwa-v7';
 
+// После любого изменения файлов увеличивайте номер версии в CACHE_NAME
 const LOCAL_ASSETS = [
   './',
   './index.html',
+  './styles.css',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './tailwind.css',
+  './js/templates.js',
+  './js/state.js',
+  './js/pwa.js',
+  './js/utils.js',
+  './js/storage.js',
+  './js/screens/templates-catalog.js',
+  './js/screens/profile.js',
+  './js/screens/modals.js',
+  './js/timers.js',
+  './js/navigation.js',
+  './js/screens/workout.js',
+  './js/screens/history.js',
+  './js/screens/progress.js',
+  './js/screens/volume.js',
+  './js/screens/program.js',
+  './js/app.js'
 ];
 
 const CDN_ASSETS = [
-  'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
 ];
@@ -16,7 +36,8 @@ const CDN_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(LOCAL_ASSETS);
+      // cache: 'reload' берёт свежие файлы, минуя HTTP-кэш браузера
+      await cache.addAll(LOCAL_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
       await Promise.allSettled(
         CDN_ASSETS.map(async (url) => {
           try {
@@ -40,7 +61,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.filter((key) => key.startsWith('ironlog-') && key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
@@ -53,6 +74,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(req);
+
+      // Свои файлы отдаём из кэша как единый набор, чтобы версии не смешивались
+      if (cached && new URL(req.url).origin === self.location.origin) return cached;
 
       const networkPromise = fetch(req)
         .then((networkRes) => {
