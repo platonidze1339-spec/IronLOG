@@ -94,6 +94,14 @@
       background: linear-gradient(90deg, rgba(184, 255, 59, 0.12) 0%, rgba(184, 255, 59, 0.04) 100%);
       border-color: rgba(184, 255, 59, 0.35) !important;
     }
+    .set-row-warmup {
+      background: linear-gradient(90deg, rgba(255, 107, 43, 0.08) 0%, rgba(12, 13, 16, 0.85) 100%);
+      border-color: rgba(255, 107, 43, 0.25) !important;
+    }
+    .set-row-warmup.set-row-done {
+      background: linear-gradient(90deg, rgba(255, 107, 43, 0.18) 0%, rgba(255, 107, 43, 0.06) 100%);
+      border-color: rgba(255, 107, 43, 0.45) !important;
+    }
     .glass-panel {
       background: rgba(22, 24, 31, 0.9);
       backdrop-filter: blur(14px);
@@ -128,7 +136,7 @@
         <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
       </nav>
 
-      <!-- Таймер + кнопка бокового профиля -->
+      <!-- Таймер отдыха + кнопка профиля -->
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="headerTimerBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-card border border-borderSubtle hover:border-[#b8ff3b]/50 transition-all text-xs sm:text-sm font-semibold">
           <svg class="w-4 h-4 text-[#b8ff3b]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -149,7 +157,7 @@
     </div>
   </header>
 
-  <!-- Боковой ярлык профиля на правом краю (быстрый доступ сбоку) -->
+  <!-- Боковой ярлык профиля на правом краю -->
   <button type="button" id="sideProfileTab" aria-label="Открыть профиль"
     class="fixed right-0 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center justify-center gap-1 py-3 px-1.5 rounded-l-xl bg-card/95 border border-r-0 border-borderSubtle hover:border-[#b8ff3b]/60 shadow-lg text-zinc-300 hover:text-[#b8ff3b] transition-all">
     <svg class="w-4 h-4 text-[#b8ff3b]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -175,20 +183,31 @@
       <!-- Переключатель дней + добавление/редактирование/удаление дней -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector"></div>
 
-      <!-- Панель даты и прогресса тренировки -->
+      <!-- Панель даты, прогресса и таймера длительности -->
       <div class="sticky z-30 glass-panel rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <input type="date" id="workoutDate" class="bg-[#0c0d10] border border-borderSubtle text-white text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-[#b8ff3b] transition" />
-            <div class="flex items-center gap-3 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <input type="date" id="workoutDate" class="bg-[#0c0d10] border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#b8ff3b] transition" />
+            <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
               <div>
-                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Подходы</div>
+                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Рабочие</div>
                 <div class="font-extrabold text-white tabular-nums"><span id="statSetsDone" class="text-[#b8ff3b]">0</span> / <span id="statSetsTotal">0</span></div>
               </div>
               <div class="h-6 w-px bg-borderSubtle"></div>
               <div>
                 <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Тоннаж</div>
                 <div class="font-extrabold text-white tabular-nums"><span id="statTonnage">0</span> <span class="text-zinc-400 font-medium text-xs">кг</span></div>
+              </div>
+              <div class="h-6 w-px bg-borderSubtle"></div>
+              <div class="flex items-center gap-1">
+                <button type="button" id="sessionTimerToggle" title="Нажми, чтобы запустить или сбросить время сессии" class="text-left group">
+                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1">
+                    <span id="sessionTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#b8ff3b] animate-pulse"></span>
+                    <span>Время</span>
+                  </div>
+                  <div id="statDuration" class="font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition">00:00</div>
+                </button>
+                <button type="button" id="sessionTimerReset" title="Сбросить таймер тренировки" class="hidden ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white text-[10px] leading-none transition">↺</button>
               </div>
             </div>
           </div>
@@ -212,10 +231,36 @@
 
     <!-- ==================== ЭКРАН 2: ИСТОРИЯ ==================== -->
     <section id="tab-history" class="tab-section hidden space-y-4 animate-fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Карта активности (GitHub-style) -->
+      <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Карта активности</h3>
+            <p id="heatmapStatsLine" class="text-[11px] text-zinc-400">За последние 18 недель</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+            <span>Меньше</span>
+            <span class="w-3 h-3 rounded-[3px] bg-[#0c0d10] border border-borderSubtle/70"></span>
+            <span class="w-3 h-3 rounded-[3px] bg-[#b8ff3b]/30 border border-[#b8ff3b]/40"></span>
+            <span class="w-3 h-3 rounded-[3px] bg-[#b8ff3b]/65 border border-[#b8ff3b]/70"></span>
+            <span class="w-3 h-3 rounded-[3px] bg-[#b8ff3b] border border-[#b8ff3b]"></span>
+            <span>Больше</span>
+          </div>
+        </div>
+
+        <div id="heatmapScrollContainer" class="overflow-x-auto pb-1">
+          <div id="heatmapGridWrapper" class="inline-block min-w-max"></div>
+        </div>
+
+        <div id="heatmapDayDetail" class="rounded-xl bg-[#0c0d10] border border-borderSubtle px-3 py-2 text-xs text-zinc-300 flex items-center justify-between gap-2">
+          <span>Нажми на любой квадрат, чтобы посмотреть день</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
           <h2 class="text-xl font-extrabold text-white">История тренировок</h2>
-          <p class="text-xs text-zinc-400">Все сохранённые сессии с детализацией по подходам</p>
+          <p class="text-xs text-zinc-400">Все сохранённые сессии с детализацией по подходам, RIR и времени</p>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="historyFilterBar"></div>
       </div>
@@ -226,7 +271,7 @@
     <section id="tab-progress" class="tab-section hidden space-y-4 animate-fade-in">
       <div>
         <h2 class="text-xl font-extrabold text-white">Прогресс и рекорды</h2>
-        <p class="text-xs text-zinc-400">Отслеживай рост рабочих весов, 1ПМ и тоннажа</p>
+        <p class="text-xs text-zinc-400">Учитываются только рабочие подходы (разминка исключена)</p>
       </div>
 
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
@@ -256,7 +301,7 @@
 
       <div class="bg-card rounded-2xl border border-borderSubtle p-4">
         <div id="chartEmptyState" class="hidden py-12 text-center text-sm text-zinc-400">
-          Недостаточно данных для графика. Сохрани хотя бы одну тренировку с этим упражнением.
+          Недостаточно данных для графика. Сохрани хотя бы одну тренировку с рабочими подходами в этом упражнении.
         </div>
         <div id="chartContainer" class="relative h-64 sm:h-72 w-full">
           <canvas id="progressChart"></canvas>
@@ -269,9 +314,8 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold text-white">Недельный объём</h2>
-          <p class="text-xs text-zinc-400">Выполненные рабочие подходы по целевым группам мышц</p>
+          <p class="text-xs text-zinc-400">Рабочие подходы по целевым группам мышц (разминка не засчитывается)</p>
         </div>
-        <!-- Переключатель недели -->
         <div class="flex items-center gap-1.5 bg-card border border-borderSubtle rounded-xl p-1 self-start sm:self-auto">
           <button type="button" id="volPrevWeekBtn" class="px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-300 font-bold text-xs transition">◀</button>
           <span id="volWeekLabel" class="px-2 text-xs font-extrabold text-white tabular-nums whitespace-nowrap">Эта неделя</span>
@@ -279,22 +323,19 @@
         </div>
       </div>
 
-      <!-- Сетка 8 мышечных групп за выбранную неделю -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Подходы за выбранную неделю</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Рабочие подходы за неделю</span>
           <span class="text-xs font-extrabold text-[#b8ff3b] tabular-nums">Всего: <span id="volWeekTotalSets">0</span> подх.</span>
         </div>
         <div id="volumeMuscleGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
-      <!-- Выбор мышцы для графика по неделям -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
         <label for="volumeMuscleSelect" class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Динамика по неделям (мышца)</label>
         <select id="volumeMuscleSelect" class="w-full bg-[#0c0d10] border border-borderSubtle text-white text-sm font-semibold rounded-xl px-3.5 py-3 focus:outline-none focus:border-[#b8ff3b] transition"></select>
       </div>
 
-      <!-- KPI по выбранной мышце -->
       <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
         <div class="bg-card rounded-2xl border border-borderSubtle p-3 sm:p-4">
           <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400">Эта неделя</div>
@@ -310,10 +351,9 @@
         </div>
       </div>
 
-      <!-- График объёма по неделям -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4">
         <div id="volumeChartEmpty" class="hidden py-12 text-center text-sm text-zinc-400">
-          Пока нет сохранённых подходов для выбранной группы мышц.
+          Пока нет сохранённых рабочих подходов для выбранной группы мышц.
         </div>
         <div id="volumeChartContainer" class="relative h-64 sm:h-72 w-full">
           <canvas id="volumeChart"></canvas>
@@ -338,10 +378,8 @@
         </div>
       </div>
 
-      <!-- Редактор дней и упражнений -->
       <div id="programEditorList" class="space-y-4"></div>
 
-      <!-- Экспорт / Импорт -->
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-3">
         <h3 class="text-base font-extrabold text-white">Резервное копирование (JSON)</h3>
         <p class="text-xs text-zinc-400 leading-relaxed">
@@ -360,7 +398,7 @@
     </section>
   </main>
 
-  <!-- Нижняя мобильная навигация (5 вкладок) -->
+  <!-- Нижняя мобильная навигация -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-borderSubtle pb-[env(safe-area-inset-bottom)]">
     <div class="grid grid-cols-5 h-16">
       <button type="button" data-tab="workout" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
@@ -417,7 +455,6 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-5">
-      <!-- Форма данных профиля -->
       <form id="profileForm" class="space-y-3.5">
         <div>
           <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
@@ -448,7 +485,6 @@
         </button>
       </form>
 
-      <!-- Расчётные показатели и статистика -->
       <div class="space-y-2.5 pt-3 border-t border-borderSubtle">
         <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Сводка</div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -528,7 +564,7 @@
     </form>
   </div>
 
-  <!-- Модальное окно: Добавить упражнение с выбором целевой мышцы -->
+  <!-- Модальное окно: Добавить упражнение -->
   <div id="exerciseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="exerciseModalForm" class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
       <h3 class="text-lg font-extrabold text-white">Новое упражнение</h3>
@@ -556,6 +592,37 @@
     </form>
   </div>
 
+  <!-- Модальное окно: Замена упражнения на ходу (только для текущей тренировки) -->
+  <div id="swapModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="swapModalForm" class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
+      <div>
+        <h3 class="text-lg font-extrabold text-white">Замена на сегодня</h3>
+        <p id="swapModalSubtitle" class="text-xs text-zinc-400 mt-0.5">Шаблон программы останется без изменений</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="swapQuickSelect" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Выбрать из твоих упражнений</label>
+          <select id="swapQuickSelect"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-zinc-200 focus:outline-none"></select>
+        </div>
+        <div>
+          <label for="swapModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Или введи аналог вручную</label>
+          <input type="text" id="swapModalName" required placeholder="Например: Жим в Смите"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
+        </div>
+        <div>
+          <label for="swapModalMuscle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Целевая мышца</label>
+          <select id="swapModalMuscle" required
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none"></select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="swapModalCancel" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-sm font-bold text-zinc-300 hover:text-white transition">Отмена</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] text-black text-sm font-extrabold transition">Заменить</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Модальное окно подтверждения -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-card border border-borderSubtle rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-fade-in">
@@ -578,11 +645,10 @@
   <script>
     /**
      * =========================================================================
-     * IRON LOG — PWA Дневник силовых тренировок (v3)
+     * IRON LOG — PWA Дневник силовых тренировок (v4)
      * =========================================================================
      */
 
-    // 8 целевых групп мышц
     const MUSCLE_GROUPS = [
       'Грудь',
       'Спина',
@@ -594,7 +660,6 @@
       'Икры'
     ];
 
-    // Исходная 4-дневная программа тренировок с привязкой к целевым мышцам
     const DEFAULT_PROGRAM = [
       {
         day: 1,
@@ -667,8 +732,9 @@
       editingWorkoutId: null,
       historyFilter: 'all',
       progressMetric: 'maxWeight',
-      volumeWeekOffset: 0, // 0 = текущая неделя, -1 = прошлая и т.д.
+      volumeWeekOffset: 0,
       volumeMuscle: 'all',
+      selectedHeatmapDate: null,
       settings: {
         autoStartTimer: false,
         defaultRestSeconds: 90
@@ -677,6 +743,7 @@
 
     let dayModalContext = { mode: 'add', dayId: null };
     let exerciseModalDayId = null;
+    let swapExerciseIdx = null;
 
     let timerState = {
       secondsLeft: 90,
@@ -686,6 +753,7 @@
       intervalId: null
     };
 
+    let sessionTimerInterval = null;
     let progressChartInstance = null;
     let volumeChartInstance = null;
     let toastTimeout = null;
@@ -744,8 +812,7 @@
 
     function updateOnlineStatus() {
       const badge = document.getElementById('offlineBadge');
-      if (!badge) return;
-      badge.classList.toggle('hidden', navigator.onLine);
+      if (badge) badge.classList.toggle('hidden', navigator.onLine);
     }
 
     function initPWA() {
@@ -763,7 +830,7 @@
     }
 
     // =========================================================================
-    // УТИЛИТЫ И ДАТЫ
+    // УТИЛИТЫ, ДАТЫ И ФОРМАТИРОВАНИЕ
     // =========================================================================
 
     function formatISODate(dateObj) {
@@ -790,10 +857,9 @@
       return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
     }
 
-    // Возвращает дату понедельника (локальную) для переданной даты
     function getWeekMonday(dateObj) {
       const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const diff = (d.getDay() + 6) % 7; // Пн = 0, Вс = 6
+      const diff = (d.getDay() + 6) % 7;
       d.setDate(d.getDate() - diff);
       return d;
     }
@@ -812,6 +878,28 @@
       const sun = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + 6);
       const opts = { day: 'numeric', month: 'short' };
       return `${mondayDate.toLocaleDateString('ru-RU', opts)} – ${sun.toLocaleDateString('ru-RU', opts)}`;
+    }
+
+    function formatDurationClock(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function formatDurationShort(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec || 0));
+      if (s <= 0) return '';
+      if (s < 60) return '<1 мин';
+      const mins = Math.round(s / 60);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0) return m > 0 ? `${h}ч ${m}м` : `${h}ч`;
+      return `${m} мин`;
     }
 
     function parseWeight(val) {
@@ -834,9 +922,12 @@
       return Math.round(w * (1 + r / 30) * 10) / 10;
     }
 
+    // Статистика упражнения: учитывает ТОЛЬКО рабочие подходы (isWarmup !== true)
     function calcExerciseStats(sets) {
-      let tonnage = 0, best1RM = 0, maxWeight = 0;
-      sets.forEach(s => {
+      let tonnage = 0, best1RM = 0, maxWeight = 0, workingCount = 0;
+      (sets || []).forEach(s => {
+        if (s.isWarmup) return;
+        workingCount++;
         const w = parseWeight(s.weight);
         const r = parseReps(s.reps);
         if (w > 0 && r > 0) {
@@ -849,11 +940,11 @@
       return {
         tonnage: Math.round(tonnage * 10) / 10,
         best1RM: Math.round(best1RM * 10) / 10,
-        maxWeight: Math.round(maxWeight * 10) / 10
+        maxWeight: Math.round(maxWeight * 10) / 10,
+        workingCount
       };
     }
 
-    // Определение целевой мышцы для старых записей без поля muscle
     function inferMuscleForExercise(name) {
       const n = String(name || '').toLowerCase();
       if (n.includes('икр') || n.includes('голен') || n.includes('носк')) return 'Икры';
@@ -1002,30 +1093,37 @@
       if (!state.drafts[key]) {
         state.drafts[key] = {
           date: getTodayISO(),
+          startedAt: null,
           exercises: dayTemplate.exercises.map(ex => ({
             name: ex.name,
             muscle: getExerciseMuscle(ex),
             note: '',
+            swappedFrom: null,
             sets: Array.from({ length: ex.defaultSets }, () => ({
               weight: '',
               reps: '',
-              done: false
+              rir: '',
+              done: false,
+              isWarmup: false
             }))
           }))
         };
         saveDrafts();
       } else {
-        // Гарантируем наличие поля muscle у старых черновиков
+        if (state.drafts[key].startedAt === undefined) state.drafts[key].startedAt = null;
         state.drafts[key].exercises.forEach(ex => {
           if (!ex.muscle || !MUSCLE_GROUPS.includes(ex.muscle)) {
             ex.muscle = getExerciseMuscle(ex);
           }
+          (ex.sets || []).forEach(s => {
+            if (s.rir === undefined) s.rir = '';
+            if (s.isWarmup === undefined) s.isWarmup = false;
+          });
         });
       }
       return state.drafts[key];
     }
 
-    // Синхронизация черновика при изменении шаблона программы (сохраняет уже введённые веса)
     function syncDraftWithProgram(dayId) {
       const key = String(dayId);
       if (state.editingWorkoutId && String(state.activeDay) === key) return;
@@ -1039,8 +1137,8 @@
         return;
       }
 
-      const hasInput = existingDraft.exercises.some(ex =>
-        ex.sets.some(s => s.weight !== '' || s.reps !== '' || s.done) || ex.note
+      const hasInput = existingDraft.startedAt || existingDraft.exercises.some(ex =>
+        ex.swappedFrom || ex.sets.some(s => s.weight !== '' || s.reps !== '' || s.rir !== '' || s.done) || ex.note
       );
 
       if (!hasInput) {
@@ -1049,24 +1147,22 @@
         return;
       }
 
-      // Бережно переносим заполненные упражнения по индексу/имени
       const oldByName = new Map();
       existingDraft.exercises.forEach(ex => oldByName.set(ex.name.trim().toLowerCase(), ex));
 
       existingDraft.exercises = dayTemplate.exercises.map(ex => {
         const match = oldByName.get(ex.name.trim().toLowerCase());
         if (match) {
-          return {
-            ...match,
-            name: ex.name,
-            muscle: getExerciseMuscle(ex)
-          };
+          return { ...match, name: ex.name, muscle: getExerciseMuscle(ex) };
         }
         return {
           name: ex.name,
           muscle: getExerciseMuscle(ex),
           note: '',
-          sets: Array.from({ length: ex.defaultSets }, () => ({ weight: '', reps: '', done: false }))
+          swappedFrom: null,
+          sets: Array.from({ length: ex.defaultSets }, () => ({
+            weight: '', reps: '', rir: '', done: false, isWarmup: false
+          }))
         };
       });
       saveDrafts();
@@ -1084,6 +1180,20 @@
       return null;
     }
 
+    // Сопоставляет прошлый подход с учётом типа (рабочий к рабочему, разминка к разминке)
+    function getMatchingPrevSet(lastEx, currentSets, setIdx) {
+      if (!lastEx || !Array.isArray(lastEx.sets)) return null;
+      const curr = currentSets[setIdx];
+      if (!curr) return null;
+      const isWarmup = Boolean(curr.isWarmup);
+      let rank = 0;
+      for (let i = 0; i < setIdx; i++) {
+        if (Boolean(currentSets[i].isWarmup) === isWarmup) rank++;
+      }
+      const prevPool = lastEx.sets.filter(s => Boolean(s.isWarmup) === isWarmup);
+      return prevPool[rank] || null;
+    }
+
     // =========================================================================
     // ПРОФИЛЬ (БОКОВАЯ ПАНЕЛЬ)
     // =========================================================================
@@ -1095,8 +1205,7 @@
       const height = parseInt(p.height, 10) || 0;
       const age = parseInt(p.age, 10) || 0;
 
-      const initial = name ? name[0].toUpperCase() : '👤';
-      document.getElementById('headerProfileAvatar').textContent = initial;
+      document.getElementById('headerProfileAvatar').textContent = name ? name[0].toUpperCase() : '👤';
       document.getElementById('headerProfileName').textContent = name || 'Профиль';
       document.getElementById('drawerAvatar').textContent = name ? name[0].toUpperCase() : '⚡';
 
@@ -1121,12 +1230,10 @@
 
       const bmiEl = document.getElementById('profBmiValue');
       if (weight > 0 && height > 0) {
-        const bmi = weight / Math.pow(height / 100, 2);
-        bmiEl.textContent = bmi.toFixed(1);
+        bmiEl.textContent = (weight / Math.pow(height / 100, 2)).toFixed(1);
       } else {
         bmiEl.textContent = '—';
       }
-
       document.getElementById('profWorkoutsCount').textContent = state.history.length;
     }
 
@@ -1142,7 +1249,7 @@
     }
 
     // =========================================================================
-    // МОДАЛКИ: ДЕНЬ И УПРАЖНЕНИЕ
+    // МОДАЛКИ: ДЕНЬ, УПРАЖНЕНИЕ, ЗАМЕНА НА ХОДУ
     // =========================================================================
 
     function openDayModal(mode = 'add', dayId = null) {
@@ -1161,7 +1268,6 @@
         titleInput.value = `День ${state.program.length + 1}`;
         musclesInput.value = '';
       }
-
       document.getElementById('dayModal').classList.remove('hidden');
       setTimeout(() => titleInput.focus(), 50);
     }
@@ -1197,8 +1303,8 @@
 
     function openExerciseModal(dayId) {
       exerciseModalDayId = dayId;
-      const select = document.getElementById('exModalMuscle');
-      select.innerHTML = MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      document.getElementById('exModalMuscle').innerHTML = MUSCLE_GROUPS
+        .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
       document.getElementById('exModalName').value = '';
       document.getElementById('exModalSets').value = '3';
       document.getElementById('exerciseModal').classList.remove('hidden');
@@ -1207,6 +1313,80 @@
 
     function closeExerciseModal() {
       document.getElementById('exerciseModal').classList.add('hidden');
+    }
+
+    function openSwapModal(exIdx) {
+      const draft = getOrCreateDraft(state.activeDay);
+      const ex = draft.exercises[exIdx];
+      if (!ex) return;
+
+      swapExerciseIdx = exIdx;
+      document.getElementById('swapModalSubtitle').textContent = `Вместо «${ex.name}» (шаблон программы не изменится)`;
+
+      // Собираем уникальные упражнения из программы и истории
+      const catalog = new Map();
+      state.program.forEach(d => d.exercises.forEach(item => {
+        const key = item.name.trim().toLowerCase();
+        if (!catalog.has(key)) catalog.set(key, { name: item.name.trim(), muscle: getExerciseMuscle(item) });
+      }));
+      state.history.forEach(w => w.exercises.forEach(item => {
+        const key = item.name.trim().toLowerCase();
+        if (!catalog.has(key)) catalog.set(key, { name: item.name.trim(), muscle: getExerciseMuscle(item) });
+      }));
+
+      const quickSelect = document.getElementById('swapQuickSelect');
+      const sortedList = Array.from(catalog.values()).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      quickSelect.innerHTML = [
+        `<option value="">— Выбрать из списка —</option>`,
+        ...sortedList.map(item => `<option value="${escapeHtml(item.name)}" data-muscle="${escapeHtml(item.muscle)}">${escapeHtml(item.name)} (${escapeHtml(item.muscle)})</option>`)
+      ].join('');
+
+      const muscleSelect = document.getElementById('swapModalMuscle');
+      muscleSelect.innerHTML = MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      muscleSelect.value = getExerciseMuscle(ex);
+
+      document.getElementById('swapModalName').value = '';
+      document.getElementById('swapModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('swapModalName').focus(), 50);
+    }
+
+    function closeSwapModal() {
+      swapExerciseIdx = null;
+      document.getElementById('swapModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // ТАЙМЕР ДЛИТЕЛЬНОСТИ ТРЕНИРОВКИ (СЕССИИ)
+    // =========================================================================
+
+    function updateSessionTimerUI() {
+      const el = document.getElementById('statDuration');
+      const dot = document.getElementById('sessionTimerDot');
+      const resetBtn = document.getElementById('sessionTimerReset');
+      if (!el) return;
+
+      if (state.editingWorkoutId) {
+        const w = state.history.find(item => item.id === state.editingWorkoutId);
+        el.textContent = w && w.durationSec ? formatDurationClock(w.durationSec) : '—';
+        el.className = 'font-extrabold text-zinc-300 tabular-nums';
+        dot.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        return;
+      }
+
+      const draft = getOrCreateDraft(state.activeDay);
+      if (draft.startedAt) {
+        const elapsed = Math.floor((Date.now() - draft.startedAt) / 1000);
+        el.textContent = formatDurationClock(elapsed);
+        el.className = 'font-extrabold text-[#b8ff3b] tabular-nums';
+        dot.classList.remove('hidden');
+        resetBtn.classList.remove('hidden');
+      } else {
+        el.textContent = '00:00';
+        el.className = 'font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition';
+        dot.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      }
     }
 
     // =========================================================================
@@ -1333,7 +1513,7 @@
         saveBtnText.textContent = 'Сохранить тренировку';
       }
 
-      // Переключатель дней с кнопками переименования, удаления и добавления
+      // Переключатель дней
       const dayCardsHtml = state.program.map(d => {
         const isActive = String(d.day) === String(state.activeDay);
         return `
@@ -1391,48 +1571,71 @@
           </div>
         `;
         updateWorkoutSummary();
+        updateSessionTimerUI();
         return;
       }
 
+      const totalExercises = draft.exercises.length;
       const exercisesHtml = draft.exercises.map((ex, exIdx) => {
         const stats = calcExerciseStats(ex.sets);
         const lastEx = getLastExerciseHistory(ex.name, state.editingWorkoutId);
         const muscleName = getExerciseMuscle(ex);
 
+        let workingIdx = 0;
         const setsHtml = ex.sets.map((s, setIdx) => {
-          const prevSet = lastEx && lastEx.sets[setIdx] ? lastEx.sets[setIdx] : null;
-          const prevText = prevSet && (prevSet.weight || prevSet.reps)
-            ? `${prevSet.weight || 0}×${prevSet.reps || 0}`
-            : '—';
+          const isWarmup = Boolean(s.isWarmup);
+          if (!isWarmup) workingIdx++;
+          const typeLabel = isWarmup ? 'Р' : `W${workingIdx}`;
+
+          const prevSet = getMatchingPrevSet(lastEx, ex.sets, setIdx);
+          let prevLine = '';
+          if (prevSet && (prevSet.weight || prevSet.reps)) {
+            const rirPart = prevSet.rir !== '' && prevSet.rir !== undefined ? ` • RIR ${escapeHtml(prevSet.rir)}` : '';
+            prevLine = `
+              <div class="mt-1.5 flex items-center justify-between text-[11px] text-zinc-400 px-0.5">
+                <span>Прошлый (${isWarmup ? 'разм.' : 'раб.'}): <strong class="text-zinc-300 tabular-nums">${escapeHtml(prevSet.weight || 0)}×${escapeHtml(prevSet.reps || 0)}</strong>${rirPart}</span>
+              </div>
+            `;
+          }
 
           return `
-            <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center p-2 rounded-xl border border-borderSubtle/70 bg-[#0c0d10]/80 transition-all ${s.done ? 'set-row-done' : ''}">
-              <div class="col-span-1 text-center font-extrabold text-xs ${s.done ? 'text-[#b8ff3b]' : 'text-zinc-500'}">
-                ${setIdx + 1}
-              </div>
-              <div class="col-span-3 text-center">
-                <span class="inline-block px-1.5 py-1 rounded-lg bg-white/5 text-[11px] font-semibold text-zinc-400 tabular-nums truncate max-w-full" title="Прошлый результат">
-                  ${escapeHtml(prevText)}
-                </span>
-              </div>
-              <div class="col-span-3">
+            <div class="p-2 rounded-xl border border-borderSubtle/70 bg-[#0c0d10]/80 transition-all ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Переключатель Р / W -->
+                <button type="button" data-action="toggle-warmup" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
+                  title="${isWarmup ? 'Разминочный (нажми для переключения на рабочий)' : 'Рабочий (нажми для переключения на разминочный)'}"
+                  class="w-9 h-10 shrink-0 rounded-xl border font-black text-xs transition active:scale-90 flex items-center justify-center ${
+                    isWarmup
+                      ? 'bg-[#ff6b2b]/20 border-[#ff6b2b]/50 text-[#ff6b2b]'
+                      : (s.done ? 'bg-[#b8ff3b]/20 border-[#b8ff3b]/50 text-[#b8ff3b]' : 'bg-card border-borderSubtle text-zinc-300 hover:border-zinc-500')
+                  }">
+                  ${typeLabel}
+                </button>
+
+                <!-- Вес -->
                 <input type="text" inputmode="decimal" placeholder="кг"
                   data-input="weight" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.weight)}"
-                  class="w-full bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
-              </div>
-              <div class="col-span-3">
+                  class="flex-1 min-w-0 bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
+
+                <!-- Повторения -->
                 <input type="text" inputmode="numeric" placeholder="повт"
                   data-input="reps" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   value="${escapeHtml(s.reps)}"
-                  class="w-full bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
-              </div>
-              <div class="col-span-2 flex items-center justify-center">
+                  class="flex-1 min-w-0 bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
+
+                <!-- RIR (запас повторений) -->
+                <input type="text" inputmode="decimal" maxlength="3" placeholder="RIR"
+                  data-input="rir" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
+                  value="${escapeHtml(s.rir ?? '')}"
+                  class="w-12 sm:w-14 shrink-0 bg-card border border-borderSubtle focus:border-[#ff6b2b] rounded-xl px-1.5 py-2.5 text-center text-sm font-bold text-[#ff6b2b] placeholder-zinc-500 focus:outline-none tabular-nums transition" />
+
+                <!-- Готово -->
                 <button type="button" data-action="toggle-done" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
                   aria-label="Отметить подход"
-                  class="w-10 h-10 rounded-xl flex items-center justify-center border transition-all active:scale-90 ${
+                  class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border transition-all active:scale-90 ${
                     s.done
-                      ? 'bg-[#b8ff3b] border-[#b8ff3b] text-black shadow-[0_0_12px_rgba(184,255,59,0.35)]'
+                      ? (isWarmup ? 'bg-[#ff6b2b] border-[#ff6b2b] text-white' : 'bg-[#b8ff3b] border-[#b8ff3b] text-black shadow-[0_0_12px_rgba(184,255,59,0.35)]')
                       : 'bg-card border-borderSubtle text-zinc-500 hover:border-zinc-500'
                   }">
                   <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -1440,27 +1643,44 @@
                   </svg>
                 </button>
               </div>
+              ${prevLine}
             </div>
           `;
         }).join('');
 
         return `
           <div class="bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
-            <div class="flex flex-wrap items-start justify-between gap-2">
+            <!-- Шапка карточки: название + порядок (▲/▼) и замена (⇄) -->
+            <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <h3 class="font-extrabold text-base sm:text-lg text-white leading-snug">${escapeHtml(ex.name)}</h3>
                   <span class="px-2 py-0.5 rounded-md bg-white/5 border border-borderSubtle text-[10px] font-bold text-zinc-300">${escapeHtml(muscleName)}</span>
+                  ${ex.swappedFrom ? `<span class="px-2 py-0.5 rounded-md bg-[#ff6b2b]/15 border border-[#ff6b2b]/30 text-[10px] font-bold text-[#ff6b2b]">замена</span>` : ''}
                 </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] font-semibold text-zinc-400">
-                  <span>Подходов: <strong class="text-zinc-200">${ex.sets.length}</strong></span>
-                  <span>Тоннаж: <strong class="text-zinc-200 tabular-nums" id="exTonnage-${exIdx}">${stats.tonnage} кг</strong></span>
-                  <span>1ПМ: <strong class="text-[#ff6b2b] tabular-nums" id="ex1RM-${exIdx}">${stats.best1RM > 0 ? stats.best1RM + ' кг' : '—'}</strong></span>
-                </div>
+                ${ex.swappedFrom ? `<div class="text-[11px] text-zinc-500 mt-0.5">Вместо: ${escapeHtml(ex.swappedFrom)}</div>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="move-ex-up" data-ex-idx="${exIdx}" title="Переместить выше"
+                  class="w-7 h-7 rounded-lg bg-[#0c0d10] border border-borderSubtle flex items-center justify-center text-[11px] font-bold transition ${exIdx === 0 ? 'opacity-30 text-zinc-600' : 'text-zinc-300 hover:text-white hover:border-zinc-500'}">▲</button>
+                <button type="button" data-action="move-ex-down" data-ex-idx="${exIdx}" title="Переместить ниже"
+                  class="w-7 h-7 rounded-lg bg-[#0c0d10] border border-borderSubtle flex items-center justify-center text-[11px] font-bold transition ${exIdx === totalExercises - 1 ? 'opacity-30 text-zinc-600' : 'text-zinc-300 hover:text-white hover:border-zinc-500'}">▼</button>
+                <button type="button" data-action="swap-exercise" data-ex-idx="${exIdx}" title="Заменить упражнение только на сегодня"
+                  class="h-7 px-2 rounded-lg bg-[#0c0d10] hover:bg-[#b8ff3b]/15 border border-borderSubtle hover:border-[#b8ff3b]/40 text-zinc-300 hover:text-[#b8ff3b] text-xs font-extrabold transition">⇄</button>
+              </div>
+            </div>
+
+            <!-- Подстрока статистики и кнопок +/- подход -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-zinc-400">
+                <span>Раб: <strong class="text-zinc-200" id="exWorkCount-${exIdx}">${stats.workingCount}</strong></span>
+                <span>Тоннаж: <strong class="text-zinc-200 tabular-nums" id="exTonnage-${exIdx}">${stats.tonnage} кг</strong></span>
+                <span>1ПМ: <strong class="text-[#ff6b2b] tabular-nums" id="ex1RM-${exIdx}">${stats.best1RM > 0 ? stats.best1RM + ' кг' : '—'}</strong></span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-action="remove-set" data-ex-idx="${exIdx}" title="Убрать последний подход"
-                  class="min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
+                  class="min-h-[32px] px-2.5 py-1 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
                     ex.sets.length > 1
                       ? 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-400'
                       : 'bg-[#0c0d10] border-borderSubtle text-zinc-600'
@@ -1468,23 +1688,26 @@
                   − подход
                 </button>
                 <button type="button" data-action="add-set" data-ex-idx="${exIdx}"
-                  class="min-h-[34px] px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition active:scale-95">
+                  class="min-h-[32px] px-2.5 py-1 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition active:scale-95">
                   + подход
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-12 gap-1.5 sm:gap-2 px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 text-center">
-              <div class="col-span-1">#</div>
-              <div class="col-span-3">Прошлый</div>
-              <div class="col-span-3">Вес (кг)</div>
-              <div class="col-span-3">Повт.</div>
-              <div class="col-span-2">Готово</div>
+            <!-- Заголовки колонок -->
+            <div class="flex items-center gap-1.5 sm:gap-2 px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 text-center">
+              <div class="w-9 shrink-0">W/Р</div>
+              <div class="flex-1 min-w-0">Вес (кг)</div>
+              <div class="flex-1 min-w-0">Повт.</div>
+              <div class="w-12 sm:w-14 shrink-0">RIR</div>
+              <div class="w-10 shrink-0">✓</div>
             </div>
 
+            <!-- Строки подходов -->
             <div class="space-y-2">${setsHtml}</div>
 
-            <input type="text" placeholder="Заметка к упражнению (техника, запас повторений...)"
+            <!-- Заметка -->
+            <input type="text" placeholder="Заметка к упражнению (техника, ощущения...)"
               data-input="note" data-ex-idx="${exIdx}"
               value="${escapeHtml(ex.note || '')}"
               class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b]/60 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition" />
@@ -1501,28 +1724,34 @@
 
       listEl.innerHTML = exercisesHtml + addExFooterBtn;
       updateWorkoutSummary();
+      updateSessionTimerUI();
     }
 
     function updateWorkoutSummary() {
       const draft = getOrCreateDraft(state.activeDay);
-      let doneSets = 0, totalSets = 0, totalTonnage = 0;
+      let doneWorking = 0, totalWorking = 0, totalTonnage = 0;
 
       draft.exercises.forEach((ex, exIdx) => {
-        totalSets += ex.sets.length;
-        ex.sets.forEach(s => { if (s.done) doneSets++; });
+        ex.sets.forEach(s => {
+          if (s.isWarmup) return;
+          totalWorking++;
+          if (s.done) doneWorking++;
+        });
         const stats = calcExerciseStats(ex.sets);
         totalTonnage += stats.tonnage;
 
+        const wcEl = document.getElementById(`exWorkCount-${exIdx}`);
         const tonEl = document.getElementById(`exTonnage-${exIdx}`);
         const rmEl = document.getElementById(`ex1RM-${exIdx}`);
+        if (wcEl) wcEl.textContent = stats.workingCount;
         if (tonEl) tonEl.textContent = `${stats.tonnage} кг`;
         if (rmEl) rmEl.textContent = stats.best1RM > 0 ? `${stats.best1RM} кг` : '—';
       });
 
-      document.getElementById('statSetsDone').textContent = doneSets;
-      document.getElementById('statSetsTotal').textContent = totalSets;
+      document.getElementById('statSetsDone').textContent = doneWorking;
+      document.getElementById('statSetsTotal').textContent = totalWorking;
       document.getElementById('statTonnage').textContent = Math.round(totalTonnage).toLocaleString('ru-RU');
-      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+      const pct = totalWorking > 0 ? Math.round((doneWorking / totalWorking) * 100) : 0;
       document.getElementById('workoutProgressBar').style.width = `${pct}%`;
     }
 
@@ -1534,7 +1763,9 @@
       sets.push({
         weight: last ? last.weight : '',
         reps: last ? last.reps : '',
-        done: false
+        rir: last ? (last.rir ?? '') : '',
+        done: false,
+        isWarmup: false
       });
       saveDrafts();
       renderWorkoutScreen();
@@ -1552,11 +1783,26 @@
       renderWorkoutScreen();
     }
 
+    function toggleWarmup(exIdx, setIdx) {
+      const draft = getOrCreateDraft(state.activeDay);
+      const setObj = draft.exercises[exIdx]?.sets[setIdx];
+      if (!setObj) return;
+      setObj.isWarmup = !setObj.isWarmup;
+      saveDrafts();
+      renderWorkoutScreen();
+    }
+
     function toggleSetDone(exIdx, setIdx) {
       const draft = getOrCreateDraft(state.activeDay);
-      if (!draft.exercises[exIdx] || !draft.exercises[exIdx].sets[setIdx]) return;
-      const current = draft.exercises[exIdx].sets[setIdx];
+      const current = draft.exercises[exIdx]?.sets[setIdx];
+      if (!current) return;
       current.done = !current.done;
+
+      // Автостарт таймера длительности тренировки на первом отмеченном подходе
+      if (current.done && !draft.startedAt && !state.editingWorkoutId) {
+        draft.startedAt = Date.now();
+      }
+
       saveDrafts();
       renderWorkoutScreen();
 
@@ -1564,6 +1810,17 @@
         document.getElementById('timerWidget').classList.remove('hidden');
         startTimer(state.settings.defaultRestSeconds);
       }
+    }
+
+    function moveExerciseInDraft(exIdx, delta) {
+      const draft = getOrCreateDraft(state.activeDay);
+      const targetIdx = exIdx + delta;
+      if (targetIdx < 0 || targetIdx >= draft.exercises.length) return;
+      const temp = draft.exercises[exIdx];
+      draft.exercises[exIdx] = draft.exercises[targetIdx];
+      draft.exercises[targetIdx] = temp;
+      saveDrafts();
+      renderWorkoutScreen();
     }
 
     function saveCurrentWorkout() {
@@ -1583,12 +1840,20 @@
       const exercisesCopy = draft.exercises.map(ex => {
         const stats = calcExerciseStats(ex.sets);
         totalTonnage += stats.tonnage;
-        totalSets += ex.sets.filter(s => s.done || s.weight !== '' || s.reps !== '').length;
+        // Считаем только рабочие заполненные/отмеченные подходы
+        totalSets += ex.sets.filter(s => !s.isWarmup && (s.done || s.weight !== '' || s.reps !== '')).length;
         return {
           name: ex.name,
           muscle: getExerciseMuscle(ex),
           note: ex.note || '',
-          sets: ex.sets.map(s => ({ ...s }))
+          swappedFrom: ex.swappedFrom || null,
+          sets: ex.sets.map(s => ({
+            weight: s.weight,
+            reps: s.reps,
+            rir: s.rir ?? '',
+            done: Boolean(s.done),
+            isWarmup: Boolean(s.isWarmup)
+          }))
         };
       });
 
@@ -1614,6 +1879,10 @@
         showToast('Тренировка обновлена!');
         renderWorkoutScreen();
       } else {
+        const durationSec = draft.startedAt
+          ? Math.max(1, Math.round((Date.now() - draft.startedAt) / 1000))
+          : 0;
+
         const newWorkout = {
           id: 'w_' + Date.now(),
           createdAt: Date.now(),
@@ -1623,6 +1892,7 @@
           muscles: dayTemplate ? dayTemplate.muscles : '',
           totalTonnage: Math.round(totalTonnage),
           totalSets,
+          durationSec,
           exercises: exercisesCopy
         };
         state.history.unshift(newWorkout);
@@ -1630,17 +1900,138 @@
         saveHistory();
         saveDrafts();
         updateProfileUI();
-        showToast('Тренировка сохранена! 🔥');
+        showToast(durationSec > 0 ? `Сохранено (${formatDurationShort(durationSec)}) 🔥` : 'Тренировка сохранена! 🔥');
         renderWorkoutScreen();
       }
     }
 
     // =========================================================================
-    // ЭКРАН 2: ИСТОРИЯ
+    // ЭКРАН 2: ИСТОРИЯ + КАРТА АКТИВНОСТИ (GITHUB-STYLE)
     // =========================================================================
 
+    function renderActivityHeatmap() {
+      const WEEKS = 18;
+      const today = new Date();
+      const todayISO = formatISODate(today);
+      const currentMonday = getWeekMonday(today);
+      const startMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - (WEEKS - 1) * 7);
+
+      // Группируем историю по дате ISO
+      const byDate = {};
+      state.history.forEach(w => {
+        if (!w.date) return;
+        if (!byDate[w.date]) byDate[w.date] = { workouts: [], totalSets: 0, totalTonnage: 0, totalDuration: 0 };
+        byDate[w.date].workouts.push(w);
+        byDate[w.date].totalSets += Number(w.totalSets) || 0;
+        byDate[w.date].totalTonnage += Number(w.totalTonnage) || 0;
+        byDate[w.date].totalDuration += Number(w.durationSec) || 0;
+      });
+
+      // Счётчик тренировок за последние 30 дней и за 18 недель
+      const cutoff30 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+      const cutoff30ISO = formatISODate(cutoff30);
+      const startISO = formatISODate(startMonday);
+      let count30 = 0;
+      let countPeriod = 0;
+      state.history.forEach(w => {
+        if (w.date >= cutoff30ISO && w.date <= todayISO) count30++;
+        if (w.date >= startISO && w.date <= todayISO) countPeriod++;
+      });
+
+      document.getElementById('heatmapStatsLine').textContent =
+        `За 30 дней: ${count30} трен. • За 18 нед.: ${countPeriod} трен.`;
+
+      // Месячные подписи сверху колонок
+      const monthNames = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+      let prevMonth = -1;
+      const monthHeaders = [];
+      for (let col = 0; col < WEEKS; col++) {
+        const d = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate() + col * 7);
+        const m = d.getMonth();
+        monthHeaders.push(m !== prevMonth ? monthNames[m] : '');
+        prevMonth = m;
+      }
+
+      const dayLabels = ['Пн', '', 'Ср', '', 'Пт', '', 'Вс'];
+      let colsHtml = '';
+      for (let col = 0; col < WEEKS; col++) {
+        let cells = '';
+        for (let row = 0; row < 7; row++) {
+          const cellDate = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate() + col * 7 + row);
+          const iso = formatISODate(cellDate);
+          const isFuture = iso > todayISO;
+          const info = byDate[iso];
+          const isSelected = state.selectedHeatmapDate === iso;
+
+          let colorClass = 'bg-[#0c0d10] border-borderSubtle/60';
+          if (isFuture) {
+            colorClass = 'bg-transparent border-transparent pointer-events-none';
+          } else if (info) {
+            if (info.totalSets >= 19 || info.workouts.length > 1) {
+              colorClass = 'bg-[#b8ff3b] border-[#b8ff3b]';
+            } else if (info.totalSets >= 11) {
+              colorClass = 'bg-[#b8ff3b]/65 border-[#b8ff3b]/70';
+            } else {
+              colorClass = 'bg-[#b8ff3b]/30 border-[#b8ff3b]/40';
+            }
+          }
+
+          const ring = isSelected ? 'ring-2 ring-white ring-offset-1 ring-offset-card' : '';
+          const todayMark = iso === todayISO && !isSelected ? 'ring-1 ring-[#ff6b2b]/80' : '';
+
+          cells += `
+            <button type="button" data-action="heatmap-day" data-date="${iso}" title="${formatDateRU(iso)}"
+              class="w-3.5 h-3.5 rounded-[3px] border transition ${colorClass} ${ring} ${todayMark}"></button>
+          `;
+        }
+        colsHtml += `
+          <div class="flex flex-col gap-1">
+            <div class="h-3.5 text-[9px] font-bold text-zinc-500 leading-none">${monthHeaders[col]}</div>
+            ${cells}
+          </div>
+        `;
+      }
+
+      const wrapper = document.getElementById('heatmapGridWrapper');
+      wrapper.innerHTML = `
+        <div class="flex items-start gap-1.5">
+          <div class="flex flex-col gap-1 pr-1">
+            <div class="h-3.5"></div>
+            ${dayLabels.map(lbl => `<div class="h-3.5 text-[9px] font-semibold text-zinc-500 flex items-center">${lbl}</div>`).join('')}
+          </div>
+          <div class="flex gap-1">${colsHtml}</div>
+        </div>
+      `;
+
+      // Автопрокрутка к последним неделям справа
+      const scroller = document.getElementById('heatmapScrollContainer');
+      if (scroller && !state.selectedHeatmapDate) {
+        scroller.scrollLeft = scroller.scrollWidth;
+      }
+
+      // Детали выбранного дня
+      const detailEl = document.getElementById('heatmapDayDetail');
+      const targetDate = state.selectedHeatmapDate || (byDate[todayISO] ? todayISO : null);
+      if (!targetDate) {
+        detailEl.innerHTML = `<span class="text-zinc-400">Нажми на любой квадрат, чтобы посмотреть сводку дня</span>`;
+      } else {
+        const info = byDate[targetDate];
+        if (!info) {
+          detailEl.innerHTML = `<span><strong class="text-white">${formatDateRU(targetDate)}</strong> — день отдыха</span>`;
+        } else {
+          const titles = info.workouts.map(w => w.dayTitle).join(', ');
+          const durText = info.totalDuration > 0 ? ` • ⏱ ${formatDurationShort(info.totalDuration)}` : '';
+          detailEl.innerHTML = `
+            <span class="truncate"><strong class="text-[#b8ff3b]">${formatDateRU(targetDate)}</strong> — ${escapeHtml(titles)}</span>
+            <span class="shrink-0 font-bold text-white tabular-nums">${info.totalSets} подх. • ${Math.round(info.totalTonnage).toLocaleString('ru-RU')} кг${durText}</span>
+          `;
+        }
+      }
+    }
+
     function renderHistoryScreen() {
-      // Динамическая панель фильтров по актуальным дням
+      renderActivityHeatmap();
+
       const filterBar = document.getElementById('historyFilterBar');
       if (state.historyFilter !== 'all' && !state.program.some(d => String(d.day) === String(state.historyFilter))) {
         state.historyFilter = 'all';
@@ -1682,16 +2073,27 @@
       }
 
       container.innerHTML = filtered.map(w => {
+        const durBadge = w.durationSec > 0
+          ? `<span class="px-1.5 py-0.5 rounded-md bg-white/5 text-zinc-300 text-[10px] font-bold tabular-nums">⏱ ${formatDurationShort(w.durationSec)}</span>`
+          : '';
+
         const detailsHtml = w.exercises.map(ex => {
           const filledSets = ex.sets
-            .map(s => (s.weight || s.reps) ? `<span class="inline-block px-2 py-1 rounded-lg bg-[#0c0d10] border border-borderSubtle text-xs font-semibold text-zinc-200 tabular-nums">${escapeHtml(s.weight || 0)}×${escapeHtml(s.reps || 0)}</span>` : '')
+            .map(s => {
+              if (!s.weight && !s.reps) return '';
+              const warmupTag = s.isWarmup ? `<span class="text-[#ff6b2b] font-black mr-1">Р</span>` : '';
+              const rirTag = (s.rir !== '' && s.rir !== undefined) ? `<span class="text-zinc-400 text-[10px] ml-1">RIR ${escapeHtml(s.rir)}</span>` : '';
+              const borderClr = s.isWarmup ? 'border-[#ff6b2b]/35 bg-[#ff6b2b]/5' : 'border-borderSubtle bg-[#0c0d10]';
+              return `<span class="inline-flex items-center px-2 py-1 rounded-lg border ${borderClr} text-xs font-semibold text-zinc-200 tabular-nums">${warmupTag}${escapeHtml(s.weight || 0)}×${escapeHtml(s.reps || 0)}${rirTag}</span>`;
+            })
             .filter(Boolean).join(' ');
           if (!filledSets && !ex.note) return '';
           return `
             <div class="pt-2.5 border-t border-borderSubtle/60 first:border-t-0 first:pt-0">
-              <div class="flex items-center gap-2 mb-1.5">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="text-xs font-bold text-white">${escapeHtml(ex.name)}</span>
                 <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-semibold text-zinc-400">${escapeHtml(getExerciseMuscle(ex))}</span>
+                ${ex.swappedFrom ? `<span class="text-[10px] text-[#ff6b2b]">вместо ${escapeHtml(ex.swappedFrom)}</span>` : ''}
               </div>
               <div class="flex flex-wrap gap-1.5">${filledSets || '<span class="text-xs text-zinc-500">Нет данных</span>'}</div>
               ${ex.note ? `<div class="mt-1.5 text-[11px] text-zinc-400 italic">«${escapeHtml(ex.note)}»</div>` : ''}
@@ -1702,16 +2104,17 @@
         return `
           <div class="bg-card rounded-2xl border border-borderSubtle overflow-hidden transition">
             <button type="button" data-action="toggle-history" data-id="${escapeHtml(w.id)}" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-cardHover/50 transition">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md bg-[#b8ff3b]/15 text-[#b8ff3b] text-[11px] font-extrabold">${escapeHtml(w.dayTitle)}</span>
                   <span class="text-xs font-semibold text-zinc-400">${formatDateRU(w.date)}</span>
+                  ${durBadge}
                 </div>
-                <div class="text-sm font-bold text-white">${escapeHtml(w.muscles || '')}</div>
+                <div class="text-sm font-bold text-white truncate">${escapeHtml(w.muscles || '')}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="text-sm font-black text-white tabular-nums">${(w.totalTonnage || 0).toLocaleString('ru-RU')} <span class="text-xs font-medium text-zinc-400">кг</span></div>
-                <div class="text-[11px] font-semibold text-zinc-400">${w.totalSets || 0} подх.</div>
+                <div class="text-[11px] font-semibold text-zinc-400">${w.totalSets || 0} раб. подх.</div>
               </div>
             </button>
             <div id="hist-body-${escapeHtml(w.id)}" class="hidden px-4 pb-4 space-y-3 border-t border-borderSubtle/70 pt-3">
@@ -1727,7 +2130,7 @@
     }
 
     // =========================================================================
-    // ЭКРАН 3: ПРОГРЕСС
+    // ЭКРАН 3: ПРОГРЕСС (ТОЛЬКО РАБОЧИЕ ПОДХОДЫ)
     // =========================================================================
 
     function getAllExerciseNames() {
@@ -1791,7 +2194,7 @@
       if (points.length === 0 || typeof Chart === 'undefined') {
         emptyEl.textContent = typeof Chart === 'undefined'
           ? 'График станет доступен после первого запуска с интернетом.'
-          : 'Недостаточно данных для графика. Сохрани хотя бы одну тренировку с этим упражнением.';
+          : 'Недостаточно данных для графика. Сохрани хотя бы одну тренировку с рабочими подходами в этом упражнении.';
         emptyEl.classList.remove('hidden');
         chartCont.classList.add('hidden');
         return;
@@ -1851,11 +2254,10 @@
     }
 
     // =========================================================================
-    // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ
+    // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ (ТОЛЬКО РАБОЧИЕ ПОДХОДЫ)
     // =========================================================================
 
     function aggregateWeeklyVolume() {
-      // { [weekKey]: { total: N, byMuscle: { [muscle]: N } } }
       const map = {};
       state.history.forEach(w => {
         if (!w.date) return;
@@ -1866,7 +2268,8 @@
         }
         (w.exercises || []).forEach(ex => {
           const muscle = getExerciseMuscle(ex);
-          const count = (ex.sets || []).filter(s => s.done || s.weight !== '' || s.reps !== '').length;
+          // Исключаем разминочные подходы (s.isWarmup)
+          const count = (ex.sets || []).filter(s => !s.isWarmup && (s.done || s.weight !== '' || s.reps !== '')).length;
           if (count > 0) {
             map[wk].byMuscle[muscle] = (map[wk].byMuscle[muscle] || 0) + count;
             map[wk].total += count;
@@ -1878,8 +2281,6 @@
 
     function renderVolumeScreen() {
       const weeklyMap = aggregateWeeklyVolume();
-
-      // Текущая выбранная неделя (Пн–Вс)
       const currentMonday = getWeekMonday(new Date());
       const viewedMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() + state.volumeWeekOffset * 7);
       const viewedKey = formatISODate(viewedMonday);
@@ -1895,7 +2296,6 @@
       const viewedData = weeklyMap[viewedKey] || { total: 0, byMuscle: {} };
       document.getElementById('volWeekTotalSets').textContent = viewedData.total || 0;
 
-      // Сетка 8 мышц за выбранную неделю
       const maxInWeek = Math.max(12, ...MUSCLE_GROUPS.map(m => viewedData.byMuscle[m] || 0));
       document.getElementById('volumeMuscleGrid').innerHTML = MUSCLE_GROUPS.map(m => {
         const sets = viewedData.byMuscle[m] || 0;
@@ -1919,7 +2319,6 @@
         `;
       }).join('');
 
-      // Выпадающий список мышц
       const select = document.getElementById('volumeMuscleSelect');
       select.innerHTML = [
         `<option value="all">Все мышцы (суммарно)</option>`,
@@ -1927,7 +2326,6 @@
       ].join('');
       select.value = state.volumeMuscle;
 
-      // Строим последние 8 недель (включая текущую)
       const weeks = [];
       for (let i = 7; i >= 0; i--) {
         const mon = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - i * 7);
@@ -1937,7 +2335,6 @@
         weeks.push({ key, label: formatWeekRangeShort(mon), value: val });
       }
 
-      // KPI по всей истории для выбранной мышцы
       const allWeekKeys = Object.keys(weeklyMap);
       const currentKey = formatISODate(currentMonday);
       const curVal = weeklyMap[currentKey]
@@ -1963,7 +2360,7 @@
       if (activeWeekValues.length === 0 || typeof Chart === 'undefined') {
         emptyEl.textContent = typeof Chart === 'undefined'
           ? 'График станет доступен после первого запуска с интернетом.'
-          : 'Пока нет сохранённых подходов для выбранной группы мышц.';
+          : 'Пока нет сохранённых рабочих подходов для выбранной группы мышц.';
         emptyEl.classList.remove('hidden');
         chartCont.classList.add('hidden');
         return;
@@ -2002,18 +2399,12 @@
               bodyColor: '#ffffff',
               bodyFont: { weight: 'bold', size: 13 },
               padding: 10,
-              callbacks: {
-                label: (ctx) => `${ctx.parsed.y} подх.`
-              }
+              callbacks: { label: (ctx) => `${ctx.parsed.y} раб. подх.` }
             }
           },
           scales: {
             x: { grid: { display: false }, ticks: { color: '#9ca3af', font: { size: 10 } } },
-            y: {
-              beginAtZero: true,
-              grid: { color: 'rgba(255,255,255,0.06)' },
-              ticks: { color: '#9ca3af', font: { size: 11 }, stepSize: 2 }
-            }
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af', font: { size: 11 }, stepSize: 2 } }
           }
         }
       });
@@ -2074,7 +2465,7 @@
     }
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ (ДЕЛЕГАЦИЯ)
+    // ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
     // =========================================================================
 
     function initApp() {
@@ -2106,7 +2497,30 @@
         showToast('Профиль сохранён!');
       });
 
-      // Экран 1: Переключатель дней (делегация)
+      // Таймер длительности тренировки: ручной старт / сброс
+      document.getElementById('sessionTimerToggle').addEventListener('click', () => {
+        if (state.editingWorkoutId) return;
+        const draft = getOrCreateDraft(state.activeDay);
+        if (!draft.startedAt) {
+          draft.startedAt = Date.now();
+          saveDrafts();
+          updateSessionTimerUI();
+          showToast('Отсчёт тренировки запущен ⏱');
+        }
+      });
+
+      document.getElementById('sessionTimerReset').addEventListener('click', () => {
+        if (state.editingWorkoutId) return;
+        const draft = getOrCreateDraft(state.activeDay);
+        draft.startedAt = null;
+        saveDrafts();
+        updateSessionTimerUI();
+        showToast('Время сессии сброшено', 'info');
+      });
+
+      sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+
+      // Экран 1: Переключатель дней
       document.getElementById('daySelector').addEventListener('click', (e) => {
         const actionEl = e.target.closest('[data-action]');
         if (!actionEl) return;
@@ -2142,7 +2556,7 @@
         }
       });
 
-      // Экран 1: Упражнения и подходы (делегация кликов и ввода)
+      // Экран 1: Упражнения и подходы (делегация)
       const exerciseListEl = document.getElementById('exerciseList');
       exerciseListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
@@ -2154,6 +2568,10 @@
         if (action === 'add-set') addSet(exIdx);
         else if (action === 'remove-set') removeSet(exIdx);
         else if (action === 'toggle-done') toggleSetDone(exIdx, setIdx);
+        else if (action === 'toggle-warmup') toggleWarmup(exIdx, setIdx);
+        else if (action === 'move-ex-up') moveExerciseInDraft(exIdx, -1);
+        else if (action === 'move-ex-down') moveExerciseInDraft(exIdx, 1);
+        else if (action === 'swap-exercise') openSwapModal(exIdx);
         else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
       });
 
@@ -2168,12 +2586,12 @@
         if (field === 'note') {
           draft.exercises[exIdx].note = input.value;
           saveDrafts();
-        } else if (field === 'weight' || field === 'reps') {
+        } else if (field === 'weight' || field === 'reps' || field === 'rir') {
           const setIdx = parseInt(input.dataset.setIdx, 10);
           if (draft.exercises[exIdx].sets[setIdx]) {
             draft.exercises[exIdx].sets[setIdx][field] = input.value;
             saveDrafts();
-            updateWorkoutSummary();
+            if (field !== 'rir') updateWorkoutSummary();
           }
         }
       });
@@ -2194,7 +2612,15 @@
         showToast('Редактирование отменено', 'info');
       });
 
-      // Экран 2: История (делегация)
+      // Экран 2: Карта активности и История
+      document.getElementById('heatmapGridWrapper').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="heatmap-day"]');
+        if (!btn) return;
+        const date = btn.dataset.date;
+        state.selectedHeatmapDate = state.selectedHeatmapDate === date ? null : date;
+        renderActivityHeatmap();
+      });
+
       document.getElementById('historyFilterBar').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-filter]');
         if (!btn) return;
@@ -2215,18 +2641,25 @@
           const workout = state.history.find(w => w.id === id);
           if (!workout) return;
           state.editingWorkoutId = workout.id;
-          // Если день был удалён, временно привязываем к первому дню для редактирования
           const targetDay = state.program.some(d => String(d.day) === String(workout.day))
             ? workout.day
             : state.program[0].day;
           state.activeDay = targetDay;
           state.drafts[String(targetDay)] = {
             date: workout.date,
+            startedAt: null,
             exercises: workout.exercises.map(ex => ({
               name: ex.name,
               muscle: getExerciseMuscle(ex),
               note: ex.note || '',
-              sets: ex.sets.map(s => ({ ...s }))
+              swappedFrom: ex.swappedFrom || null,
+              sets: ex.sets.map(s => ({
+                weight: s.weight ?? '',
+                reps: s.reps ?? '',
+                rir: s.rir ?? '',
+                done: Boolean(s.done),
+                isWarmup: Boolean(s.isWarmup)
+              }))
             }))
           };
           saveDrafts();
@@ -2278,7 +2711,7 @@
         renderVolumeScreen();
       });
 
-      // Экран 5: Программа (делегация)
+      // Экран 5: Программа
       document.getElementById('programAddDayBtn').addEventListener('click', () => openDayModal('add'));
 
       const progEditor = document.getElementById('programEditorList');
@@ -2287,13 +2720,10 @@
         if (!btn) return;
         const action = btn.dataset.action;
 
-        if (action === 'edit-day') {
-          openDayModal('edit', btn.dataset.dayId);
-        } else if (action === 'delete-day') {
-          deleteDayById(btn.dataset.dayId);
-        } else if (action === 'open-add-exercise') {
-          openExerciseModal(btn.dataset.dayId);
-        } else if (action === 'remove-program-exercise') {
+        if (action === 'edit-day') openDayModal('edit', btn.dataset.dayId);
+        else if (action === 'delete-day') deleteDayById(btn.dataset.dayId);
+        else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
+        else if (action === 'remove-program-exercise') {
           const dIdx = parseInt(btn.dataset.dayIdx, 10);
           const eIdx = parseInt(btn.dataset.exIdx, 10);
           if (!state.program[dIdx]) return;
@@ -2337,19 +2767,11 @@
 
         if (dayModalContext.mode === 'edit' && dayModalContext.dayId !== null) {
           const d = getDayById(dayModalContext.dayId);
-          if (d) {
-            d.title = title;
-            d.muscles = muscles;
-          }
+          if (d) { d.title = title; d.muscles = muscles; }
           showToast('День обновлён');
         } else {
           const newId = Date.now();
-          state.program.push({
-            day: newId,
-            title,
-            muscles,
-            exercises: []
-          });
+          state.program.push({ day: newId, title, muscles, exercises: [] });
           state.activeDay = newId;
           showToast(`День «${title}» добавлен!`);
         }
@@ -2377,6 +2799,47 @@
         closeExerciseModal();
         renderActiveTab();
         showToast(`Добавлено: ${name} (${muscle})`);
+      });
+
+      // Модалка Замены на ходу
+      document.getElementById('swapQuickSelect').addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        document.getElementById('swapModalName').value = opt.value;
+        if (opt.dataset.muscle) {
+          document.getElementById('swapModalMuscle').value = opt.dataset.muscle;
+        }
+      });
+
+      document.getElementById('swapModalCancel').addEventListener('click', closeSwapModal);
+      document.getElementById('swapModalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (swapExerciseIdx === null) return;
+        const name = document.getElementById('swapModalName').value.trim();
+        const muscle = document.getElementById('swapModalMuscle').value;
+        if (!name) return;
+
+        const draft = getOrCreateDraft(state.activeDay);
+        const currentEx = draft.exercises[swapExerciseIdx];
+        if (!currentEx) return;
+
+        const originalName = currentEx.swappedFrom || currentEx.name;
+        const setCount = Math.max(1, currentEx.sets.length);
+
+        draft.exercises[swapExerciseIdx] = {
+          name,
+          muscle,
+          note: '',
+          swappedFrom: originalName !== name ? originalName : null,
+          sets: Array.from({ length: setCount }, () => ({
+            weight: '', reps: '', rir: '', done: false, isWarmup: false
+          }))
+        };
+
+        saveDrafts();
+        closeSwapModal();
+        renderWorkoutScreen();
+        showToast(`Заменено на «${name}» (только сегодня)`);
       });
 
       // Сброс программы и JSON
@@ -2475,7 +2938,10 @@
         updateTimerUI();
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) syncTimerTick();
+        if (!document.hidden) {
+          syncTimerTick();
+          updateSessionTimerUI();
+        }
       });
 
       const autoTimerCb = document.getElementById('autoStartTimerCheckbox');
