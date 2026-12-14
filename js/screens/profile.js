@@ -157,8 +157,8 @@ function renderWeightLogUI() {
           }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { color: '#71717a', font: { size: 10 }, maxTicksLimit: 6 } },
-          y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af', font: { size: 10 } } }
+          x: { grid: { display: false }, ticks: { color: chartColor('#71717a','#51594c'), font: { size: 10 }, maxTicksLimit: 6 } },
+          y: { beginAtZero: false, grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 10 } } }
         }
       }
     });
@@ -186,9 +186,11 @@ function switchProfileDrawerTab(tabName) {
   const statsPanel = document.getElementById('profileTabStats');
   statsPanel.parentElement.scrollTop = 0;
   statsPanel.classList.toggle('hidden', tabName !== 'stats');
+  document.getElementById('profileTabSettings').classList.toggle('hidden', tabName !== 'settings');
   state.profileTab = tabName;
   document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
     const active = btn.dataset.profileTab === tabName;
+    if (active) document.getElementById('profileSectionTitle').textContent = btn.textContent.trim();
     btn.className = active
       ? 'profile-drawer-tab py-2 rounded-lg text-xs font-extrabold bg-[#b8ff3b] text-black transition'
       : 'profile-drawer-tab py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
@@ -201,7 +203,7 @@ function switchProfileDrawerTab(tabName) {
     renderWeightLogUI();
   } else if (tabName === 'stats') {
     renderLifetimeStats();
-  } else {
+  } else if (tabName === 'programs') {
     document.getElementById('profileTemplatesList').innerHTML = buildTemplatesCardsHtml('prof');
   }
 }
@@ -234,6 +236,7 @@ function updateProfileUI() {
   document.getElementById('profName').value = p.name || '';
   document.getElementById('profHeight').value = p.height || '';
   document.getElementById('profWeight').value = p.weight || '';
+  document.getElementById('profSex').value=p.sex||'';
   document.getElementById('profAge').value = p.age || '';
 
   const bmiEl = document.getElementById('profBmiValue');

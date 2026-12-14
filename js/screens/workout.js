@@ -129,6 +129,7 @@ function renderWorkoutScreen() {
 
   const listEl = document.getElementById('exerciseList');
 
+  renderSessionRecovery(draft);
   const dayTitle = getDayById(state.activeDay)?.title || 'Тренировка';
   activeAreaEl.classList.toggle('preview-mode',focusedDay === null && !state.editingWorkoutId);
   document.getElementById('sessionName').textContent = dayTitle;
@@ -247,6 +248,7 @@ function renderWorkoutScreen() {
           </div>
         </div>
 
+        ${weightSuggestion(ex)}
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-zinc-400">
             <span>Раб: <strong class="text-zinc-200" id="exWorkCount-${exIdx}">${stats.workingCount}</strong></span>
@@ -436,6 +438,7 @@ function saveCurrentWorkout() {
     // day, dayTitle и muscles не трогаем: запись остаётся за своим днём
     history[idx] = {
       ...state.history[idx],
+      recovery: draft.recovery ?? state.history[idx].recovery,
       date: draft.date || state.history[idx].date,
       totalTonnage: totals.tonnage,
       totalSets: totals.sets,
@@ -460,6 +463,7 @@ function saveCurrentWorkout() {
       totalTonnage: totals.tonnage,
       totalSets: totals.sets,
       durationSec,
+      recovery: draft.recovery,
       exercises: exercisesCopy
     };
     const drafts = { ...state.drafts };

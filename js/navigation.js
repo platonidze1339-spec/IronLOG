@@ -3,6 +3,9 @@
 // =========================================================================
 
 function renderActiveTab() {
+  if (state.activeTab==='strength') renderStrength();
+  if (state.activeTab==='awards') renderAwards();
+  if (state.activeTab === 'recovery') renderRecoveryScreen();
   if (state.activeTab === 'workout') renderWorkoutScreen();
   if (state.activeTab === 'history') renderHistoryScreen();
   if (state.activeTab === 'progress') renderProgressScreen();
@@ -14,6 +17,7 @@ let lastMainTab = 'workout';
 let returnScroll = 0;
 
 function switchTab(tabName) {
+  if (!tabAvailable(tabName)) tabName='workout';
   const openingHelp = tabName === 'faq';
   const restore = state.activeTab === 'faq' && tabName === lastMainTab;
   if (openingHelp && state.activeTab !== 'faq') returnScroll = window.scrollY;
@@ -28,7 +32,7 @@ function switchTab(tabName) {
   help.setAttribute('aria-label', openingHelp ? 'Закрыть FAQ и вернуться' : 'Открыть FAQ');
   document.querySelectorAll('.glass-tabs').forEach(bar => {
     bar.classList.toggle('showing-help', openingHelp);
-    bar.querySelectorAll('[data-tab]').forEach((btn, index) => {
+    visibleTabs(bar).forEach((btn, index) => {
       const active = btn.dataset.tab === tabName;
       btn.setAttribute('aria-current', active ? 'page' : 'false');
       if (active) {
@@ -43,7 +47,7 @@ function switchTab(tabName) {
 
 // Во время жеста меняется только положение линзы. Переход — при отпускании.
 function enableGlassDrag(bar) {
-  const tabs = Array.from(bar.querySelectorAll('[data-tab]'));
+  let tabs = Array.from(bar.querySelectorAll('[data-tab]'));
   let gesture = null;
   let suppressClick = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,6 +93,7 @@ function enableGlassDrag(bar) {
     if (gesture || !event.isPrimary || event.button !== 0) return;
     suppressClick = false;
     const button = event.target.closest('[data-tab]');
+    tabs = visibleTabs(bar);
     const index = tabs.indexOf(button);
     if (index < 0) return;
     const rect = bar.getBoundingClientRect();
@@ -136,7 +141,7 @@ function initGlassMotion(bar) {
     const center = (left.x + right.x) / 2;
     const spread = Math.max(-.075,Math.min(.33,right.x - left.x));
     const scale = .88 + spread;
-    const pos = Math.min(tabs.length - .5 - scale/2, Math.max((scale-1)/2, center));
+    const pos = Math.min(visibleTabs(bar).length - .5 - scale/2, Math.max((scale-1)/2, center));
     bar.style.setProperty('--fluid-x', pos.toFixed(4));
     bar.style.setProperty('--fluid-width', scale.toFixed(4));
     bar.style.setProperty('--fluid-height', (1-spread*.34).toFixed(4));
@@ -212,6 +217,43 @@ function initCompactDock() {
   }
   window.addEventListener('scroll',scroll,{passive:true});
   window.addEventListener('resize',reset);
-  document.getElementById('winterToggle').addEventListener('change',reset);
+  document.getElementById('themePicker').addEventListener('change',reset);
   dock.addEventListener('focusin',e=>{ if(e.target.matches(':focus-visible')) reset(); });
+}
+
+function initSideMenu() {
+  const menu = document.getElementById('sideMenu');
+  const tabs = document.getElementById('menuTabs');
+  const mobile = window.matchMedia('(max-width:767px)');
+  const toggle = document.getElementById('sideToggle');
+  toggle.onchange = () => {
+    const next = {...state.settings, sideMenu:toggle.checked};
+    if (writeKey(STORAGE_KEYS.SETTINGS,next)) state.settings = next;
+    applySeason();
+    if (state.activeTab==='history') renderHistoryScreen();
+    if (state.activeTab==='workout' && (state.editingWorkoutId || focusedDay!==null)) renderWorkoutScreen();
+  };
+  document.querySelectorAll('.phone-tabs button[data-tab]').forEach(source => {
+    const button = document.createElement('button');
+    button.dataset.route = source.dataset.tab;
+    button.append(source.querySelector('svg').cloneNode(true),
+      source.dataset.tab === 'recovery' ? 'Восстановление' : source.dataset.tab === 'workout' ? 'Тренировка' : source.textContent.trim());
+    button.hidden=!tabAvailable(source.dataset.tab);
+    tabs.append(button);
+  });
+  document.getElementById('menuOpen').onclick = () => {
+    menu.querySelectorAll('[data-route]').forEach(btn =>
+      btn.setAttribute('aria-current',btn.dataset.route === state.activeTab ? 'page' : 'false'));
+    menu.showModal();
+  };
+  document.getElementById('menuClose').onclick = () => menu.close();
+  menu.onclick = e => {
+    if (e.target === menu && e.clientX >= menu.getBoundingClientRect().right) return menu.close();
+    const item = e.target.closest('[data-route],[data-panel]');
+    if (!item) return;
+    menu.close();
+    if (item.dataset.panel) openProfileDrawer(item.dataset.panel);
+    else if (item.dataset.route !== state.activeTab) switchTab(item.dataset.route);
+  };
+  mobile.addEventListener('change',()=>{ if (!mobile.matches && menu.open) menu.close(); });
 }

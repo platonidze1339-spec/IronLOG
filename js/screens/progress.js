@@ -149,8 +149,8 @@ function updateProgressChartAndPRs() {
         }
       },
       scales: {
-        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9ca3af', font: { size: 11 } } },
-        y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9ca3af', font: { size: 11 } } }
+        x: { grid: { color: chartColor('rgba(255,255,255,0.04)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 11 } } },
+        y: { beginAtZero: false, grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 11 } } }
       }
     }
   });

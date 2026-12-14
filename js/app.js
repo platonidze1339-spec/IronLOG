@@ -6,6 +6,8 @@ function initApp() {
   initPWA();
   loadState();
   initHelp();
+  initSideMenu();
+  initTrainingOptions();
   initWinterBanner();
   document.getElementById('sessionBack').onclick = leaveSession;
   document.getElementById('sessionRest').onclick = () => document.getElementById('headerTimerBtn').click();
@@ -67,6 +69,7 @@ function initApp() {
     const prevWeight = state.profile.weight;
     const newWeight = document.getElementById('profWeight').value.trim();
     state.profile = {
+      sex: document.getElementById("profSex").value,
       name: document.getElementById('profName').value.trim(),
       height: document.getElementById('profHeight').value.trim(),
       weight: newWeight,
@@ -78,6 +81,7 @@ function initApp() {
     }
     updateProfileUI();
     renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
     showToast('Профиль сохранён!');
   });
 
@@ -94,6 +98,7 @@ function initApp() {
     document.getElementById('weightLogInput').value = '';
     updateProfileUI();
     renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
     showToast('Взвешивание записано ⚖️');
   });
 
@@ -109,6 +114,7 @@ function initApp() {
     }
     updateProfileUI();
     renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
     showToast('Запись удалена', 'info');
   });
 
@@ -237,6 +243,7 @@ function initApp() {
     showToast('Редактирование отменено', 'info');
   });
 
+  initCalendar();
   // Экран 2: Карта активности и История
   document.getElementById('heatmapGridWrapper').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action="heatmap-day"]');
@@ -270,6 +277,7 @@ function initApp() {
       state.activeDay = workout.day;
       state.editDraft = {
         date: workout.date,
+        recovery: workout.recovery,
         startedAt: null,
         exercises: sanitizeExercises(workout.exercises)
       };

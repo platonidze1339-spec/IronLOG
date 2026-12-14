@@ -1,14 +1,46 @@
 function applySeason() {
-  const active = state.settings.winterTheme === true;
-  document.documentElement.classList.toggle('winter',active);
-  document.getElementById('winterToggle').checked = active;
-  document.querySelector('meta[name="theme-color"]').content = active ? '#081627' : '#0c0d10';
+  syncTrainingOptions();
+  const side = state.settings.sideMenu === true;
+  document.documentElement.classList.toggle('side-mode',side);
+  document.getElementById('sideToggle').checked = side;
+  const {theme,winterTheme} = state.settings;
+  const choice = ['default','white','winter'].includes(theme) ? theme : winterTheme ? 'winter' : 'default';
+  const root = document.documentElement;
+  root.dataset.theme = choice;
+  root.classList.toggle('winter',choice==='winter');
+  root.classList.toggle('dark',choice !== 'white');
+  document.querySelector('#themePicker input[value="'+choice+'"]').checked = true;
+  document.querySelector('meta[name="theme-color"]').content =
+    {white:'#f8f9f8',winter:'#081627',default:'#0c0d10'}[choice];
 }
 
 function initHelp() {
   applySeason();
-  document.getElementById('winterToggle').onchange = e => {
-    const next = {...state.settings,winterTheme:e.target.checked};
+  const picker = document.getElementById('themePicker');
+  const choices = picker.querySelectorAll('input');
+  let drag;
+  picker.onpointerdown = e => {
+    if (e.isPrimary && e.button===0) drag={id:e.pointerId,x:e.clientX};
+  };
+  picker.onpointermove = e => {
+    if (drag?.id!==e.pointerId || (!drag.moving && Math.abs(e.clientX-drag.x)<6)) return;
+    if (!drag.moving) picker.setPointerCapture(e.pointerId);
+    drag.moving=true;
+    const rect=picker.getBoundingClientRect();
+    drag.index=Math.max(0,Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width)));
+    picker.style.setProperty('--position',drag.index);
+  };
+  function finishDrag(e) {
+    if (drag?.id!==e.pointerId) return;
+    const index=drag.index;
+    drag=null;
+    picker.style.removeProperty('--position');
+    if (index!==undefined && e.type==='pointerup') choices[index].click();
+  }
+  picker.onpointercancel=picker.onpointerup=picker.onlostpointercapture=finishDrag;
+  picker.onchange = e => {
+    const theme = e.target.value;
+    const next = {...state.settings,theme,winterTheme:theme==='winter'};
     if (writeKey(STORAGE_KEYS.SETTINGS,next)) state.settings = next;
     applySeason();
     if (state.profileTab === 'info') renderWeightLogUI();

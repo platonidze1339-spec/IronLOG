@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    try {
+      const prefs = JSON.parse(localStorage.getItem('ironlog_settings_v1') || '{}');
+      const theme = prefs.theme || (prefs.winterTheme ? 'winter' : 'default');
+      document.documentElement.classList.toggle('winter', theme==='winter');
+      if (['white','winter'].includes(theme)) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
   <title>IRON LOG — Дневник силовых тренировок</title>
 
   <!-- PWA и полноэкранный режим iOS / Android -->
@@ -29,6 +37,7 @@
   <header class="sticky top-0 z-40 app-header border-b border-borderSubtle pt-[env(safe-area-inset-top)]">
     <div class="max-w-4xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="menuOpen" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="sideMenu"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h14M3 18h18"/></svg></button>
         <button id="faqShortcut" type="button" data-tab="faq" aria-label="Открыть FAQ" aria-controls="tab-faq">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M7 19H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-5l-6 3z"/>
@@ -53,6 +62,9 @@
         <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
         <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Объём</button>
         <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
+        <button type="button" class="nav-btn" data-tab="recovery" aria-label="Восстановление">Восст.</button>
+        <button class="nav-btn" data-tab="strength">Сила</button>
+        <button class="nav-btn" data-tab="awards">Достижения</button>
       </nav>
 
       <!-- Таймер отдыха + кнопка профиля -->
@@ -203,13 +215,17 @@
           </div>
         </div>
 
+        <div id="sessionRecovery"></div>
         <div id="exerciseList" class="space-y-3.5"></div>
       </div>
     </section>
 
     <!-- ==================== ЭКРАН 2: ИСТОРИЯ ==================== -->
     <section id="tab-history" class="tab-section hidden space-y-4 animate-fade-in">
-      <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
+      <section id="activityCalendar" class="bg-card rounded-2xl border border-borderSubtle">
+        <header><h2>Активность</h2><div class="cal-switch"><button data-view="month" aria-pressed="true">Месяц</button><button data-view="map" aria-pressed="false">18 недель</button></div></header>
+        <div id="monthPanel"></div>
+        <div id="mapPanel" hidden>      <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-white">Карта активности</h3>
@@ -234,6 +250,8 @@
         </div>
       </div>
 
+        </div>
+      </section>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
           <h2 class="text-xl font-extrabold text-white">История тренировок</h2>
@@ -340,6 +358,13 @@
     </section>
 
     <!-- ==================== ЭКРАН 5: ПРОГРАММА И ДАННЫЕ ==================== -->
+    <section id="tab-strength" class="tab-section hidden lab"></section>
+    <section id="tab-awards" class="tab-section hidden lab"></section>
+    <section id="tab-recovery" class="tab-section hidden space-y-4 animate-fade-in">
+      <header><h2 class="text-xl font-extrabold">Восстановление</h2><p class="rec-note">Состояние до и после тренировки</p></header>
+      <div id="recOverview"></div>
+      <article class="rec-box"><h3>Дневник тренировок</h3><div id="recoveryHistory"></div></article>
+    </section>
     <section id="tab-program" class="tab-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -403,17 +428,52 @@
           <details><summary>Чем отличаются «Прогресс» и «Объём»?</summary><p>В «Прогрессе» выбери упражнение и сравни результаты по датам, включая максимальный вес, расчётный 1ПМ и тоннаж. «Объём» показывает число рабочих подходов по группам мышц за выбранную неделю.</p></details>
         </section>
         <section>
+          <h3>Настройки и навигация</h3>
+          <details><summary>Как включить боковое меню?</summary><p>Открой профиль → Настройки → Навигация. Включи «Боковая панель». На телефоне нажми ☰ слева вверху для перехода между разделами. Чтобы вернуть нижние вкладки, открой ☰ → Настройки и отключи панель.</p></details>
+          <details><summary>Почему в настройках нет экспериментальных функций?</summary><p>В разделе «Навигация» включи «Боковая панель». Под переключателем появятся «Достижения», «Сила», «Восстановление» и «Рейтинг тренировки». Выбери нужные функции. На телефоне открой новые разделы через ☰. Рейтинг показывается в истории и в восстановлении.</p></details>
+          <details><summary>Что произойдёт, если выключить боковую панель?</summary><p>На телефоне вернутся нижние вкладки. Экспериментальные функции скроются, а их настройки сохранятся. Включи панель снова, чтобы вернуть выбранные функции. Подсказки и отметки роста веса работают независимо от панели.</p></details>
+          <details><summary>Как сменить тему?</summary><p>Открой «Настройки» → «Оформление». Нажми на название или перетащи ползунок. Доступны три темы — обычная, белая и новогодняя. Выбор сохраняется на устройстве.</p></details>
+        </section>
+        <section>
+          <h3>Рабочий вес и подсказки</h3>
+          <details><summary>Когда появляется подсказка по рабочему весу?</summary><p>Включи «Подсказки по рабочему весу» в настройках тренировок. IronLog сравнит два последних занятия с этим упражнением в разные дни. На каждом должно быть одинаковое число рабочих подходов, минимум два. Во всех подходах укажи один и тот же вес и одинаковое число повторений от 5 до 12. Поставь галочки и заполни RIR от 3 до 5. Разминка не учитывается.</p></details>
+          <details><summary>Должен ли RIR расти от занятия к занятию?</summary><p>Нет. Важен самый низкий RIR за оба занятия. При минимуме 3 прибавка составляет до 2,5%, при 4 или 5 — до 5%. Приложение округляет вес вниз до 0,5 кг. Например, если оба раза ты сделал три подхода по 60 кг × 8 с RIR 3, при следующем открытии упражнения увидишь подсказку «61,5 кг × 8». Вес в полях не меняется автоматически.</p></details>
+          <details><summary>Почему подсказки нет, хотя я повторил тренировку?</summary><p>Проверь галочки и RIR во всех рабочих подходах. Если хотя бы один RIR пропущен или ниже 3, подсказки не будет. Она также не появится при редактировании записи, при повторе упражнения дважды за одно занятие или если после округления вес останется прежним.</p></details>
+          <details><summary>Чем стрелка роста веса отличается от подсказки?</summary><p>Подсказка предлагает вес для следующего занятия. Стрелка в истории отмечает уже выполненный подход. Включи «Рост рабочего веса» в разделе «Тренировки». Если прошлый максимум был 60 кг × 8, то 62,5 кг × 8 получит стрелку, а 62,5 кг × 7 — нет. При нескольких подходах с максимальным весом берётся наибольшее число повторений. RIR для стрелки не нужен.</p></details>
+        </section>
+        <section>
+          <h3>История и календарь</h3>
+          <details><summary>Как читать календарь?</summary><p>В «Истории» выбери месяц стрелками или свайпом. Чем ярче дата, тем больше рабочих подходов. Две точки означают несколько занятий. Нажми на дату и выбери тренировку, чтобы раскрыть её в истории. В режиме «18 недель» доступна карта активности.</p></details>
+          <details><summary>Как отметить отдых, пропуск или болезнь?</summary><p>В календаре выбери день без тренировки и нажми «Отдых», «Пропуск» или «Болезнь». Повторное нажатие снимает отметку. Если за этот день есть тренировка, календарь показывает её.</p></details>
+          <details><summary>Как исправить прошлую тренировку?</summary><p>Открой «Историю», выбери запись для редактирования, внеси изменения и нажми «Обновить запись». В календаре активности можно выбрать конкретный день.</p></details>
+        </section>
+        <section>
+          <h3>Сила и достижения</h3>
+          <details><summary>Как сравнить результат одного упражнения?</summary><p>Включи «Сила» в экспериментальных функциях. Укажи в профиле пол, возраст и вес тела. В разделе «Сила» выбери упражнение, введи вес в килограммах и число повторений от 1 до 10. Для гантелей укажи вес одной гантели. Для подтягиваний, отжиманий от пола и на брусьях введи максимум повторений без дополнительного веса.</p></details>
+          <details><summary>Откуда берутся упражнения и цифры в «Силе»?</summary><p>Сначала идут упражнения выбранной программы, затем «База и классика». Совпадающие упражнения показаны один раз. Если есть подходящая запись в истории, приложение подставит лучший результат. Значения можно изменить для разового сравнения. История останется прежней.</p></details>
+          <details><summary>Что означает «выше среднего уровня»?</summary><p>Ориентир рассчитан по таблицам Strength Level для уровня Intermediate с учётом пола, веса и возраста. Для нескольких повторений используется формула Эпли. Если ориентир на 8 повторений равен 50 кг, а ты ввёл 55 кг, разница составит 10%. Эта цифра показывает разницу в весе, а не долю людей, которых ты опередил.</p></details>
+          <details><summary>Почему нет сравнения для моего упражнения?</summary><p>Проверь данные профиля. У таблиц есть ограничения по возрасту и весу. Для некоторых упражнений программы, в том числе с собственными названиями, в приложении нет норматива. Записывать их в дневник можно по-прежнему.</p></details>
+          <details><summary>Как получить достижения и найти ближайшую цель?</summary><p>Открой «Достижения» → «Ближайшие». Здесь показана следующая цель в каждой незавершённой категории. Всего 50 целей в 10 категориях, по пять уровней в каждой. Например, «Первая тонна» открывается при суммарном тоннаже 1 000 кг. Вкладка «Получены» показывает уже открытые награды.</p></details>
+          <details><summary>Учитываются ли тренировки до включения достижений?</summary><p>Да, учитывается вся сохранённая история. В зачёт идут занятия с рабочими подходами. Активные недели и месяцы могут идти с перерывами. После изменения или удаления записи прогресс пересчитывается.</p></details>
+        </section>
+        <section>
+          <h3>Восстановление и рейтинг</h3>
+          <details><summary>Как оценить восстановление?</summary><p>В настройках включи «Боковая панель», затем «Восстановление». Оцени сон, питание, стресс, заряд и самочувствие до и после занятия по шкале от 1 до 5. Для стресса 5 означает очень высокий уровень. Кофеин отмечай отдельно. Старые оценки 1–2 отображаются как 1, 3–4 как 2 и так далее. На вкладке «Восст.» можно посмотреть динамику и дополнить прошлые записи. Оценки не влияют на расчёт веса.</p></details>
+          <details><summary>Где посмотреть динамику восстановления?</summary><p>Открой «Восстановление» и нажми на карточку показателя. График охватывает последние семь тренировок. В дневнике можно выбрать прошлое занятие и дополнить оценки.</p></details>
+          <details><summary>Почему в истории нет рейтинга тренировки?</summary><p>Включи «Рейтинг тренировки» в экспериментальных функциях. «Восстановление» включится автоматически. Для конкретного занятия нужны все шесть оценок. Если выключить восстановление, рейтинг тоже отключится.</p></details>
+          <details><summary>Как считается рейтинг тренировки?</summary><p>В «Восстановлении» выбери «Все показатели». Стресс учитывается как 6 минус оценка. Из среднего шести оценок вычитаем 1 и умножаем на 1,25 для шкалы 0–5. Кофеин не влияет. Пока заполнены не все оценки, рейтинг не присваивается.</p></details>
+        </section>
+        <section>
           <h3>Профиль и данные</h3>
           <details><summary>Где посмотреть итоги и любимые мышцы?</summary><p>Нажми на аватар вверху и открой «Итоги». Здесь собраны тренировки за всё время, тоннаж и два лидера — по подходам и по поднятому весу. Среднее время считается только по тренировкам с записанной длительностью.</p></details>
           <details><summary>Что означают ИМТ и средний вес за 7 дней?</summary><p>ИМТ — индекс массы тела. Для расчёта вес в килограммах делится на квадрат роста в метрах. В журнале веса линия среднего показывает среднее по доступным измерениям за семь дней. Пропущенные дни не считаются нулями.</p></details>
-          <details><summary>Как исправить прошлую тренировку?</summary><p>Открой «Историю», выбери запись для редактирования, внеси изменения и нажми «Обновить запись». В календаре активности можно выбрать конкретный день.</p></details>
           <details><summary>Как перенести данные на другой телефон?</summary><p>Записи хранятся в этом браузере на устройстве. В разделе «Программа» нажми «Скачать JSON» и сохрани файл отдельно. На новом устройстве выбери «Загрузить JSON». Импорт заменяет текущие данные, поэтому сначала сделай их копию. Автоматической синхронизации нет.</p></details>
-          <details><summary>Как вернуть классический стиль v14?</summary><p>Нажми на аватар и в разделе «Профиль и вес» выключи переключатель «Новогодняя тема». Включи его снова, чтобы вернуть зимние цвета и украшения. Выбор сохраняется на устройстве.</p></details>
         </section>
       </div>
       <div id="helpNews" hidden>
         <h3>История обновлений</h3>
         <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+        <article><b>Ранее</b><div><h4>До v18 · Интерфейс и тренировки</h4><ul><li>Выбери день, посмотри список упражнений и нажми «Начать тренировку». Таймер запустится автоматически. Кнопка «К плану» оставит таймер включённым.</li><li>В обеих темах нижняя панель на телефоне сдвинута на 4 пикселя вниз.</li><li>В обычной теме выбранный показатель и главные кнопки программы выделены лаймовым. Карточки рекордов подсвечены в цвет значений.</li><li>При первом запуске открывается обычная тема. Новогоднюю можно включить в профиле. Приложение запомнит твой выбор.</li><li>В обычной теме выбранный день и группа мышц подсвечены лаймовым. Галочка в списке показывает, какие упражнения уже добавлены в этот день.</li><li>В обычной теме у левого края карточки упражнения появилось мягкое свечение в цвет группы мышц.</li><li>В обычной теме тоннаж подсвечен голубым, время — янтарным, а у меток мышц появились мягкие оттенки.</li><li>При запуске и сбросе таймера дата и показатели тренировки остаются на месте.</li><li>В зимней теме над ёлками появилось северное сияние. Разминка выделена янтарным, а выполненные рабочие подходы — мятным.</li><li>У каждой группы мышц теперь свой цвет. Ищи его в обеих темах на тренировке, в программе и на шкалах объёма.</li><li>Зимняя панель стала ниже. Тонкий иней, мягкая подсветка и плавное движение линзы оставляют больше места для тренировки.</li><li>Выбранный день отмечен голубой точкой. Кнопки и поля подходов стали крупнее, а успешное сохранение подтверждает галочка.</li><li>С 1 декабря по 7 января на баннере зажигается гирлянда. В остальное время остаётся зимний пейзаж.</li><li>FAQ теперь на месте молнии слева вверху. Нажми ещё раз, чтобы вернуться к предыдущему разделу.</li><li>Панель из пяти вкладок на ПК теперь расположена по центру окна.</li><li>В зимней теме активная вкладка голубая, в обычной — лаймовая.</li><li>В классической теме панель стала графитовой. Лаймовая подсветка тянется за пальцем, а соседние значки слегка смещаются.</li><li>В обычной теме листай вниз, чтобы свернуть подписи вкладок, и вверх, чтобы вернуть их. Под последней карточкой теперь больше свободного места.</li><li>Веди подсветку пальцем или мышью. Отпусти её над нужной вкладкой, чтобы перейти в раздел. Обычное нажатие тоже работает.</li><li>Убрали размытие в шапке и закреплённой сводке тренировки. Если в системе включено уменьшение движения, вкладки переключаются без анимации.</li></ul></div></article>
         <article><b>v15</b><div><h4>Зимний выпуск</h4><ul><li>На всех экранах появилась новогодняя тема с тёмно-синим фоном и северным сиянием.</li><li>В шапке появились гирлянда и новогодняя шапочка на логотипе. На экране тренировки — баннер с ёлкой, горами и падающим снегом.</li><li>Если на устройстве включено уменьшение движения, снег на баннере не движется.</li><li>В разделе «Профиль и вес» можно выключить новогоднюю тему и вернуть классическую. Приложение запоминает выбор.</li><li>В зимней теме кнопки, таймер, календарь и графики получили сине-голубые оттенки.</li><li>В классической теме кнопки на всех вкладках теперь графитовые, со светлым текстом и тонкой рамкой, как в FAQ.</li><li>Активная вкладка и выбранный день снова выделены цветом — салатовым в классической теме и голубым в зимней.</li><li>На тренировке ярче выделены кнопка «+ подход» и галочка выполненного рабочего подхода.</li><li>У поля RIR появились подпись «В запасе», лавандовый фон и подсветка рамки при вводе.</li><li>В навигации появилась шестая вкладка FAQ. В разделе «Как пользоваться» можно искать ответы по 14 вопросам о тренировках, показателях и сохранении данных.</li><li>В разделе FAQ «Что нового» собрана история обновлений начиная с v9.</li><li>При первом запуске каждой новой сборки открывается сводка. Кнопка «Все обновления» ведёт в историю версий.</li></ul></div></article>
         <article><b>v14</b><div><h4>Удобнее на телефоне</h4><p>Счётчик подходов переехал под название упражнения. В программе можно редактировать один день или весь план.</p></div></article>
         <article><b>v13</b><div><h4>Больше вариантов замены</h4><p>Можно изменить целевую мышцу или ввести свой аналог упражнения.</p></div></article>
@@ -426,6 +486,17 @@
   </main>
 
   <!-- Нижняя мобильная навигация -->
+  <dialog id="sideMenu" aria-label="Меню">
+    <header><strong>IRON <span>LOG</span></strong><button id="menuClose" aria-label="Закрыть меню">×</button></header>
+    <nav id="menuTabs" aria-label="Разделы"></nav>
+    <nav aria-label="Личное">
+      <button data-panel="info">Профиль и вес</button>
+      <button data-panel="stats">Итоги</button>
+      <button data-panel="programs">Программы</button>
+      <button data-panel="settings">Настройки</button>
+      <button data-route="faq">FAQ и обновления</button>
+    </nav>
+  </dialog>
   <nav class="mobile-dock" aria-label="Разделы">
     <div class="phone-tabs glass-tabs">
         <span class="tab-frost" aria-hidden="true"></span>
@@ -460,6 +531,12 @@
         </svg>
         <span>Программа</span>
       </button>
+      <button type="button" data-tab="recovery" aria-label="Восстановление" class="nav-btn-mobile flex flex-col items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14a9 9 0 0 1-10-11A9 9 0 1 0 20 14Z M18 3v6m-3-3h6"/></svg>
+        <span>Восст.</span>
+      </button>
+      <button class="nav-btn-mobile flex flex-col items-center justify-center" aria-label="Сила" data-tab="strength"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12"/></svg><span>Сила</span></button>
+      <button class="nav-btn-mobile flex flex-col items-center justify-center" aria-label="Достижения" data-tab="awards"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3q0 7 5 6m9-6h4q0 7-5 6M12 14v6m-5 1h10"/></svg><span>Достижения</span></button>
     </div>
   </nav>
 
@@ -473,18 +550,18 @@
           ⚡
         </div>
         <div class="min-w-0">
-          <h2 class="text-base font-extrabold text-white leading-tight">Мой профиль</h2>
+          <h2 class="text-base font-extrabold text-white leading-tight"><span id="profileDefaultTitle">Мой профиль</span><span id="profileSectionTitle"></span></h2>
           <p id="drawerSummaryLine" class="text-[11px] text-zinc-400 truncate">Заполни свои параметры</p>
         </div>
       </div>
-      <button type="button" id="closeProfileBtn" class="p-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-zinc-400 hover:text-white transition shrink-0">
+      <button type="button" id="closeProfileBtn" aria-label="Закрыть раздел" class="p-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-zinc-400 hover:text-white transition shrink-0">
         ✕
       </button>
     </div>
 
     <!-- Вкладки внутри профиля: Профиль и вес | Итоги | Программы -->
-    <div class="px-4 sm:px-5 pt-3 pb-2 border-b border-borderSubtle/70">
-      <div class="grid grid-cols-3 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+    <div id="profileTabs" class="px-4 sm:px-5 pt-3 pb-2 border-b border-borderSubtle/70">
+      <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
         <button type="button" data-profile-tab="info" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
           Профиль и вес
         </button>
@@ -494,14 +571,38 @@
         <button type="button" data-profile-tab="programs" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
           Программы
         </button>
+        <button type="button" data-profile-tab="settings" class="profile-drawer-tab">Настройки</button>
       </div>
     </div>
 
     <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
 
       <!-- ПОДВКЛАДКА 1: ПРОФИЛЬ И ЖУРНАЛ ВЕСА -->
+      <section id="profileTabSettings" class="hidden space-y-3">
+        <h3>Оформление</h3>
+        <div id="themePicker" role="radiogroup" aria-label="Тема оформления">
+          <label><input type="radio" name="theme" value="default"><span>Обычная</span></label>
+          <label><input type="radio" name="theme" value="white"><span>Белая</span></label>
+          <label><input type="radio" name="theme" value="winter"><span>Новогодняя</span></label>
+        </div>
+        <h3>Тренировки</h3>
+        <label class="season-switch">Подсказки по рабочему весу<input type="checkbox" role="switch" id="weightHints"></label>
+        <p class="rec-note">После двух одинаковых тренировок с RIR от 3 приложение предложит небольшой шаг вверх. Вес меняешь только ты. Подробнее в FAQ.</p>
+        <label class="season-switch">Рост рабочего веса<input id="gainsEnabled" type="checkbox" role="switch"></label>
+        <p class="rec-note">Отмечать в истории больший вес при том же или большем числе повторений.</p>
+        <h3>Навигация</h3>
+        <label class="season-switch"><span>Боковая панель</span><input id="sideToggle" type="checkbox" role="switch" aria-controls="sideOptions" aria-describedby="sideHint"></label>
+        <p id="sideHint">Включи панель, чтобы открыть экспериментальные функции. На телефоне меню ☰ заменит нижние вкладки.</p>
+        <div id="sideOptions" class="space-y-3" hidden>
+          <h3>Экспериментальные функции</h3>
+          <label class="season-switch">Достижения<input type="checkbox" role="switch" id="awardsEnabled"></label>
+          <label class="season-switch">Сила<input type="checkbox" role="switch" id="strengthEnabled"></label>
+          <label class="season-switch">Восстановление<input type="checkbox" role="switch" id="recoveryEnabled"></label>
+          <label class="season-switch">Рейтинг тренировки<input id="ratingEnabled" type="checkbox" role="switch"></label>
+          <p class="rec-note">Открывает «Восстановление». Заполни все шесть оценок, чтобы увидеть рейтинг в истории.</p>
+        </div>
+      </section>
       <div id="profileTabInfo" class="space-y-5">
-        <label class="season-switch"><span>❄　Новогодняя тема</span><input id="winterToggle" type="checkbox" role="switch"></label>
         <form id="profileForm" class="space-y-3">
           <div>
             <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
@@ -527,6 +628,7 @@
             </div>
           </div>
 
+          <label class="season-switch">Пол для сравнения<select id="profSex"><option value="">Не указан</option><option value="m">Мужской</option><option value="f">Женский</option></select></label>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-xs sm:text-sm transition">
             Сохранить параметры
           </button>
@@ -764,6 +866,9 @@
   <script src="./js/screens/modals.js"></script>
   <script src="./js/timers.js"></script>
   <script src="./js/navigation.js"></script>
+  <script src="./js/standards.js"></script>
+  <script src="./js/screens/labs.js"></script>
+  <script src="./js/screens/recovery.js"></script>
   <script src="./js/screens/workout.js"></script>
   <script src="./js/screens/history.js"></script>
   <script src="./js/screens/progress.js"></script>

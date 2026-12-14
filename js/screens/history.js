@@ -66,11 +66,12 @@ function renderActivityHeatmap() {
         }
       }
 
+      const reason=!info && !isFuture && dayReason(iso);
       const ring = isSelected ? 'ring-2 ring-white ring-offset-1 ring-offset-card' : '';
       const todayMark = iso === todayISO && !isSelected ? 'ring-1 ring-[#ff6b2b]/80' : '';
 
       cells += `
-        <button type="button" data-action="heatmap-day" data-date="${iso}" title="${formatDateRU(iso)}"
+        <button type="button" data-rest="${reason||0}" data-action="heatmap-day" data-date="${iso}" title="${formatDateRU(iso)} ${reasonNames[reason]||''}"
           class="w-3.5 h-3.5 rounded-[3px] border transition ${colorClass} ${ring} ${todayMark}"></button>
       `;
     }
@@ -102,7 +103,7 @@ function renderActivityHeatmap() {
   } else {
     const info = byDate[targetDate];
     if (!info) {
-      detailEl.innerHTML = `<span><strong class="text-white">${formatDateRU(targetDate)}</strong> — день отдыха</span>`;
+      detailEl.innerHTML = `<span><strong class="text-white">${formatDateRU(targetDate)}</strong> — ${reasonNames[dayReason(targetDate)]||'нет записи'}</span>`;
     } else {
       const titles = info.workouts.map(w => w.dayTitle).join(', ');
       const durText = info.totalDuration > 0 ? ` • ⏱ ${formatDurationShort(info.totalDuration)}` : '';
@@ -115,6 +116,7 @@ function renderActivityHeatmap() {
 }
 
 function renderHistoryScreen() {
+  renderCalendar();
   renderActivityHeatmap();
 
   const filterBar = document.getElementById('historyFilterBar');
@@ -157,7 +159,9 @@ function renderHistoryScreen() {
     return;
   }
 
+  const gains = state.settings.gainsEnabled ? historyGains(state.history) : new Map();
   container.innerHTML = filtered.map(w => {
+    const improvements=gains.get(w);
     const totals = workoutTotals(w);
     const onlyDone = usesChecks(w.exercises);
     const durBadge = w.durationSec > 0
@@ -181,6 +185,7 @@ function renderHistoryScreen() {
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
             <span class="text-xs font-bold text-white">${escapeHtml(ex.name)}</span>
             <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-semibold text-zinc-400">${escapeHtml(getExerciseMuscle(ex))}</span>
+            ${improvements?.has(ex)?`<span class="gain-chip">${improvements.get(ex)}</span>`:''}
             ${ex.swappedFrom ? `<span class="text-[10px] text-[#ff6b2b]">вместо ${escapeHtml(ex.swappedFrom)}</span>` : ''}
           </div>
           <div class="flex flex-wrap gap-1.5">${filledSets || '<span class="text-xs text-zinc-500">Нет данных</span>'}</div>
@@ -197,6 +202,8 @@ function renderHistoryScreen() {
               <span class="px-2 py-0.5 rounded-md bg-[#b8ff3b]/15 text-[#b8ff3b] text-[11px] font-extrabold">${escapeHtml(w.dayTitle)}</span>
               <span class="text-xs font-semibold text-zinc-400">${formatDateRU(w.date)}</span>
               ${durBadge}
+              ${experimentEnabled('rating') && workoutRating(w.recovery)!==null?`<span class="rating-chip">${ratingLabel(w.recovery)}</span>`:''}
+              ${improvements?.size?`<span class="gain-chip">↗ Рост веса · ${improvements.size}</span>`:''}
             </div>
             <div class="text-sm font-bold text-white truncate">${escapeHtml(w.muscles || '')}</div>
           </div>
@@ -215,4 +222,147 @@ function renderHistoryScreen() {
       </div>
     `;
   }).join('');
+}
+
+function historyGains(history) {
+  const previous=new Map(), results=new Map();
+  const number=x=>Number(String(x).replace(',','.'));
+  const fmt=x=>x.toLocaleString('ru-RU');
+  for (const w of [...history].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)) {
+    const checked=usesChecks(w.exercises), best=new Map(), gains=new Map();
+    for (const ex of w.exercises) {
+      const key=normName(ex.name);
+      for (const s of ex.sets) {
+        if (s.isWarmup || (checked && !s.done)) continue;
+        const kg=number(s.weight), reps=number(s.reps);
+        if (!Number.isFinite(kg)||kg<=0||!Number.isInteger(reps)||reps<=0) continue;
+        const top=best.get(key);
+        if (!top || kg>top.kg || (kg===top.kg && reps>top.reps)) best.set(key,{kg,reps});
+        const prev=previous.get(key);
+        if (prev && kg>prev.kg && reps>=prev.reps && kg>(gains.get(ex)?.kg||0)) {
+          gains.set(ex,{kg,label:`↗ +${fmt(kg-prev.kg)} кг · ${fmt(prev.kg)} × ${prev.reps} → ${fmt(kg)} × ${reps}`});
+        }
+      }
+    }
+    for (const [k,v] of best) previous.set(k,v);
+    if (gains.size) results.set(w,new Map([...gains].map(([ex,v])=>[ex,v.label])));
+  }
+  return results;
+}
+
+let calendarDate = null;
+function monthData(iso) {
+  const d=parseISODateLocal(iso), y=d.getFullYear(), m=d.getMonth();
+  const first=new Date(y,m,1), length=new Date(y,m+1,0).getDate();
+  const prefix=formatISODate(first).slice(0,7);
+  const days=new Map();
+  let count=0, sets=0, kg=0, seconds=0;
+  for (const w of state.history) {
+    if (!w.date.startsWith(prefix+'-')) continue;
+    const totals=workoutTotals(w);
+    const day=days.get(w.date)||{sessions:[],sets:0};
+    day.sessions.push({w,totals});
+    day.sets+=totals.sets;
+    days.set(w.date,day);
+    count++; sets+=totals.sets; kg+=totals.tonnage; seconds+=Number(w.durationSec)||0;
+  }
+  return {first,length,prefix,days,count,sets,kg,seconds};
+}
+function moveMonth(delta) {
+  const d=parseISODateLocal(calendarDate||getTodayISO());
+  const target=formatISODate(new Date(d.getFullYear(),d.getMonth()+delta,1));
+  if (target>getTodayISO()) return;
+  const dates=[...monthData(target).days.keys()].sort();
+  calendarDate=dates.pop() || (target.slice(0,7)===getTodayISO().slice(0,7)?getTodayISO():target);
+  renderCalendar();
+}
+function renderCalendar() {
+  const today=getTodayISO();
+  if (!calendarDate) calendarDate=state.history.map(w=>w.date).filter(d=>d<=today && d.slice(0,7)===today.slice(0,7)).sort().pop()||today;
+  const {first,length,prefix,days,count,sets,kg,seconds}=monthData(calendarDate);
+  const month=first.toLocaleDateString('ru-RU',{month:'long'});
+  const offset=(first.getDay()+6)%7;
+  const cells=Array.from({length:Math.ceil((offset+length)/7)*7},(_,i)=>{
+    const n=i-offset+1;
+    if(n<1||n>length) return '<span></span>';
+    const date=prefix+'-'+String(n).padStart(2,'0');
+    const info=days.get(date), amount=info?.sessions.length||0;
+    const level=!info?0:info.sets>=19?3:info.sets>=11?2:1;
+    const reason=!amount && date<=today && dayReason(date);
+    return `<button data-rest="${reason||0}" data-iso="${date}" data-level="${level}" aria-label="${formatDateRU(date)}, тренировок: ${amount} ${reasonNames[reason]||''}" aria-pressed="${date===calendarDate}" ${date===today?'aria-current="date"':''} ${date>today&&!amount?'disabled':''}>${n}<i>${amount>1?'••':amount?'•':reason?'•':''}</i></button>`;
+  }).join('');
+  const absenceCounts=Object.entries(reasonNames).map(([key,title])=>{
+    const n=Object.keys(state.settings.absences||{}).filter(date=>date.startsWith(prefix+'-')&&!days.has(date)&&dayReason(date)===key).length;
+    return `<span data-rest="${key}">${title} · ${n}</span>`;
+  }).join('');
+  const sessions=days.get(calendarDate)?.sessions||[];
+  const items=sessions.map(({w,totals},i)=>{
+    const rating=experimentEnabled('rating')&&workoutRating(w.recovery)!==null?ratingLabel(w.recovery):'';
+    return `<button class="cal-event" data-session="${escapeHtml(w.id)}"><strong>${escapeHtml(w.dayTitle)} ${rating?`<em>${rating}</em>`:''}</strong>
+    <small>${totals.sets} подх. · ${totals.tonnage.toLocaleString('ru-RU')} кг${w.durationSec?' · '+formatDurationShort(w.durationSec):''}</small></button>`;
+  }).join('');
+  document.getElementById('monthPanel').innerHTML=`
+    <div class="cal-toolbar"><h3 aria-live="polite">${month[0].toUpperCase()+month.slice(1)} <span>${first.getFullYear()}</span></h3>
+      <button data-move="today">Сегодня</button><button data-move="-1" aria-label="Предыдущий месяц">‹</button><button data-move="1" aria-label="Следующий месяц" ${prefix>=today.slice(0,7)?'disabled':''}>›</button></div>
+    <div class="cal-stats"><div>Тренировки<b>${count}</b></div><div>Подходы<b>${sets}</b></div><div>Тоннаж, кг<b>${kg.toLocaleString('ru-RU')}</b></div><div>Время<b>${seconds?formatDurationShort(seconds):'—'}</b></div></div>
+    <div class="cal-absences">${absenceCounts}</div>
+    <div class="cal-layout"><div><div class="cal-grid">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<small>'+d+'</small>').join('')}${cells}</div>
+    <div class="cal-key">Подходы <i></i>до 10 <i></i>11–18 <i></i>19+</div></div>
+    <div class="cal-detail" aria-live="polite"><h4>${calendarDate===today?'Сегодня · ':''}${formatDateRU(calendarDate)}</h4>
+    ${items||absenceControls(calendarDate)}</div></div>`;
+}
+function initCalendar() {
+  const root=document.getElementById('activityCalendar'), panel=document.getElementById('monthPanel');
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b) return;
+    const {view,move,iso,session}=b.dataset;
+    if (b.dataset.reason) {
+      const reasons={...state.settings.absences};
+      if(dayReason(calendarDate)===b.dataset.reason) delete reasons[calendarDate];
+      else reasons[calendarDate]=b.dataset.reason;
+      const next={...state.settings,absences:reasons};
+      if(writeKey(STORAGE_KEYS.SETTINGS,next)){state.settings=next;renderCalendar();renderActivityHeatmap();}
+      return;
+    }
+    if(view){
+      root.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      panel.hidden=view!=='month';
+      document.getElementById('mapPanel').hidden=view!=='map';
+      if(view==='map') renderActivityHeatmap();
+    } else if(move||iso){
+      if(move && move!=='today') moveMonth(Number(move));
+      else { calendarDate=iso||getTodayISO(); renderCalendar(); }
+      panel.querySelector(iso?'[aria-pressed=true]':'[data-move="'+move+'"]')?.focus({preventScroll:true});
+    } else if(session){
+      const w=state.history.find(x=>x.id===session);
+      if(!w) return;
+      if(state.historyFilter!=='all' && String(w.day)!==String(state.historyFilter)){
+        state.historyFilter='all';renderHistoryScreen();
+      }
+      const detail=document.getElementById('hist-body-'+session);
+      if(!detail) return;
+      detail.classList.remove('hidden');
+      detail.previousElementSibling.focus({preventScroll:true});
+      detail.parentElement.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+  });
+  let start;
+  panel.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  panel.addEventListener('touchend',e=>{
+    if(!start) return;
+    const t=e.changedTouches[0], dx=t.clientX-start.clientX, dy=t.clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*2) moveMonth(dx<0?1:-1);
+  },{passive:true});
+}
+
+const reasonNames={rest:'Отдых',skip:'Пропуск',ill:'Болезнь'};
+function dayReason(date){
+  const key=state.settings.absences?.[date];
+  return Object.hasOwn(reasonNames,key)?key:'';
+}
+function absenceControls(date){
+  return '<p>Причина отсутствия</p><div class="rest-options">'+Object.entries(reasonNames).map(([key,title])=>
+    `<button data-rest="${key}" data-reason="${key}" aria-pressed="${dayReason(date)===key}">${title}</button>`).join('')+'</div>';
 }
