@@ -99,37 +99,19 @@
         <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-4">
           <div class="space-y-1">
             <h2 class="text-lg sm:text-xl font-black text-white">Настрой свою программу</h2>
-            <p class="text-xs text-zinc-400">Пока по дням ничего не задано. Создай свой тренировочный день вручную или выбери готовую программу из списка.</p>
+            <p class="text-xs text-zinc-400">Собери план по дням или выбери готовую программу.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
             <button type="button" data-empty-tab="custom" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
-              + Добавить день
+              Составить свою программу
             </button>
             <button type="button" data-empty-tab="templates" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
               Готовая программа
             </button>
           </div>
 
-          <!-- Вкладка А: Добавить день -->
-          <div id="emptyPanelCustom" class="space-y-3 pt-1">
-            <form id="quickFirstDayForm" class="space-y-3">
-              <div>
-                <label for="quickDayTitle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название первого дня</label>
-                <input type="text" id="quickDayTitle" required placeholder="Например: День 1 — Грудь, плечи, трицепс"
-                  class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
-              </div>
-              <div>
-                <label for="quickDayMuscles" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Группы мышц / заметка</label>
-                <input type="text" id="quickDayMuscles" placeholder="Например: Грудь, плечи, трицепс"
-                  class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none transition" />
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-[0.98] text-black font-extrabold text-sm transition shadow-[0_0_20px_rgba(184,255,59,0.2)]">
-                Создать день и начать
-              </button>
-            </form>
-          </div>
-
+          <div id="emptyPanelCustom" class="bp"></div>
           <!-- Вкладка Б: Список готовых программ -->
           <div id="emptyPanelTemplates" class="hidden space-y-3 pt-1">
             <div id="emptyTemplatesList" class="space-y-3"></div>
@@ -596,14 +578,15 @@
       <h3 class="text-lg font-extrabold text-white">Новое упражнение</h3>
       <div class="space-y-3">
         <div>
-          <label for="exModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название упражнения</label>
-          <input type="text" id="exModalName" required placeholder="Например: Приседания со штангой"
-            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
-        </div>
-        <div>
           <label for="exModalMuscle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Целевая мышца</label>
           <select id="exModalMuscle" required
             class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none"></select>
+        </div>
+        <label class="bp-label">Из каталога<select id="exPreset"></select></label>
+        <div>
+          <label for="exModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название упражнения</label>
+          <input type="text" id="exModalName" required placeholder="Например: Приседания со штангой"
+            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
         </div>
         <div>
           <label for="exModalSets" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Подходов по умолчанию</label>
@@ -628,18 +611,8 @@
       <div class="space-y-3">
         <div>
           <label for="swapQuickSelect" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Выбрать из твоих упражнений</label>
-          <select id="swapQuickSelect"
+          <select id="swapQuickSelect" required
             class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-zinc-200 focus:outline-none"></select>
-        </div>
-        <div>
-          <label for="swapModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Или введи аналог вручную</label>
-          <input type="text" id="swapModalName" required placeholder="Например: Жим в Смите"
-            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none" />
-        </div>
-        <div>
-          <label for="swapModalMuscle" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Целевая мышца</label>
-          <select id="swapModalMuscle" required
-            class="w-full bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none"></select>
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
@@ -675,6 +648,7 @@
   <script src="./js/storage.js"></script>
   <script src="./js/screens/templates-catalog.js"></script>
   <script src="./js/screens/profile.js"></script>
+  <script src="./js/screens/builder.js"></script>
   <script src="./js/screens/modals.js"></script>
   <script src="./js/timers.js"></script>
   <script src="./js/navigation.js"></script>

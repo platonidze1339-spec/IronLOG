@@ -37,6 +37,7 @@ function renderWorkoutScreen() {
   if (state.program.length === 0 && !state.editingWorkoutId) {
     emptySetupEl.classList.remove('hidden');
     activeAreaEl.classList.add('hidden');
+    drawPlan();
     renderEmptySetupTabs();
     return;
   }
@@ -382,18 +383,17 @@ function saveCurrentWorkout() {
 
   if (state.editingWorkoutId) {
     const idx = state.history.findIndex(w => w.id === state.editingWorkoutId);
-    if (idx !== -1) {
-      // day, dayTitle и muscles не трогаем: запись остаётся за своим днём
-      state.history[idx] = {
-        ...state.history[idx],
-        date: draft.date || state.history[idx].date,
-        totalTonnage: totals.tonnage,
-        totalSets: totals.sets,
-        exercises: exercisesCopy
-      };
-    }
-    saveHistory();
-    stopEditing();
+    if (idx === -1) return showToast('Запись не найдена', 'error');
+    const history = state.history.slice();
+    // day, dayTitle и muscles не трогаем: запись остаётся за своим днём
+    history[idx] = {
+      ...state.history[idx],
+      date: draft.date || state.history[idx].date,
+      totalTonnage: totals.tonnage,
+      totalSets: totals.sets,
+      exercises: exercisesCopy
+    };
+    if (!commitHistory(history, state.drafts, true)) return;
     updateProfileUI();
     showToast('Тренировка обновлена!');
     renderWorkoutScreen();
@@ -402,7 +402,7 @@ function saveCurrentWorkout() {
       ? Math.max(1, Math.round((Date.now() - draft.startedAt) / 1000))
       : 0;
 
-    state.history.unshift({
+    const workout = {
       id: 'w_' + Date.now(),
       createdAt: Date.now(),
       date: draft.date || getTodayISO(),
@@ -413,10 +413,10 @@ function saveCurrentWorkout() {
       totalSets: totals.sets,
       durationSec,
       exercises: exercisesCopy
-    });
-    delete state.drafts[String(state.activeDay)];
-    saveHistory();
-    saveDrafts();
+    };
+    const drafts = { ...state.drafts };
+    delete drafts[String(state.activeDay)];
+    if (!commitHistory([workout, ...state.history], drafts)) return;
     updateProfileUI();
     showToast(durationSec > 0 ? `Сохранено (${formatDurationShort(durationSec)}) 🔥` : 'Тренировка сохранена! 🔥');
     renderWorkoutScreen();

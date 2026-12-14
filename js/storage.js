@@ -73,13 +73,97 @@ function readKey(key, fallback, isValid) {
   }
 }
 
-function writeKey(key, value) {
-  if (blockedKeys.has(key)) return;
+// Память приложения обновляем только после успешной записи всех ключей.
+function writeBatch(values) {
+  const previous = [];
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    for (const [key, value] of Object.entries(values)) {
+      if (blockedKeys.has(key)) throw new Error('blocked');
+      const raw = localStorage.getItem(key);
+      const next = JSON.stringify(value);
+      if (raw === next) continue;
+      localStorage.setItem(key, next);
+      previous.push([key, raw]);
+    }
+    return true;
   } catch (_) {
-    showToast('Не удалось сохранить: нет места в памяти', 'error');
+    let restored = true;
+    for (const [key, raw] of previous.reverse()) {
+      try {
+        if (raw === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, raw);
+      } catch (_) { restored = false; }
+    }
+    showToast(restored
+      ? 'Запись не удалась. Проверьте свободное место и доступ к хранилищу.'
+      : 'Не удалось отменить все изменения. Экспортируйте данные до перезагрузки.', 'error');
+    return false;
   }
+}
+
+function writeKey(key, value) {
+  return writeBatch({ [key]: value });
+}
+
+function commitHistory(history, drafts = state.drafts, finishEdit = false) {
+  const changes = { [STORAGE_KEYS.HISTORY]: history };
+  if (drafts !== state.drafts) changes[STORAGE_KEYS.DRAFT] = drafts;
+  if (finishEdit) changes[STORAGE_KEYS.EDIT] = null;
+  if (!writeBatch(changes)) return false;
+  state.history = history;
+  state.drafts = drafts;
+  if (finishEdit) clearEditState();
+  return true;
+}
+
+function backupSnapshot() {
+  return {
+    version: 2, exportedAt: new Date().toISOString(),
+    program: state.program, history: state.history, profile: state.profile,
+    weightLog: state.weightLog, settings: state.settings, drafts: state.drafts,
+    activeDay: state.activeDay,
+    edit: state.editingWorkoutId
+      ? { workoutId: state.editingWorkoutId, draft: state.editDraft, prevDay: state.editPrevDay }
+      : null
+  };
+}
+
+function prepareBackup(data) {
+  const validList = list => Array.isArray(list) && list.every(isObject);
+  const validDraft = d => isObject(d) && validList(d.exercises) &&
+    d.exercises.every(ex => validList(ex.sets));
+  if (!isObject(data) || !validList(data.program) || !validList(data.history) ||
+      !data.program.every(d => validList(d.exercises)) || !data.history.every(validDraft) ||
+      (data.version !== undefined && data.version !== 2)) throw new Error('Invalid backup');
+  const full = data.version === 2;
+  const history = sanitizeHistory(data.history);
+  const edit = full ? data.edit : null;
+  if (full && (!isObject(data.profile) || !validList(data.weightLog) ||
+      !isObject(data.settings) || !isObject(data.drafts) ||
+      !Object.values(data.drafts).every(validDraft) ||
+      (edit !== null && (!isObject(edit) || !validDraft(edit.draft) ||
+        !history.some(w => w.id === edit.workoutId))))) throw new Error('Incomplete backup');
+  return {
+    full, history, program: sanitizeProgram(data.program),
+    profile: data.profile, weightLog: data.weightLog, settings: data.settings,
+    drafts: full ? data.drafts : {}, edit, activeDay: data.activeDay
+  };
+}
+
+function restoreBackup(data) {
+  if (!writeKey('ironlog_backup_before_import', backupSnapshot())) return false;
+  const keys = STORAGE_KEYS;
+  if (!writeBatch({
+    [keys.PROGRAM]: data.program, [keys.HISTORY]: data.history,
+    [keys.PROFILE]: isObject(data.profile) ? { ...state.profile, ...data.profile } : state.profile,
+    [keys.WEIGHT_LOG]: Array.isArray(data.weightLog) ? data.weightLog : state.weightLog,
+    [keys.SETTINGS]: data.full ? data.settings : state.settings,
+    [keys.DRAFT]: data.drafts, [keys.EDIT]: data.edit
+  })) return false;
+  clearEditState();
+  state.activeDay = data.activeDay ?? null;
+  loadState();
+  return true;
 }
 
 const str = v => (v === null || v === undefined) ? '' : String(v);
@@ -164,11 +248,15 @@ function saveDrafts() {
 
 function stopEditing() {
   if (!state.editingWorkoutId) return;
+  clearEditState();
+  saveDrafts();
+}
+
+function clearEditState() {
   state.editingWorkoutId = null;
   state.editDraft = null;
   state.activeDay = state.editPrevDay;
   state.editPrevDay = null;
-  saveDrafts();
 }
 
 function saveWeightLog() {

@@ -10,9 +10,9 @@ function renderProgramScreen() {
       <div class="bg-card rounded-2xl border border-borderSubtle p-8 text-center space-y-3">
         <div class="text-3xl">📋</div>
         <div class="text-sm font-bold text-white">Программа пока не задана</div>
-        <div class="text-xs text-zinc-400">Добавь свой первый день вручную или выбери один из ${PROGRAM_TEMPLATES.length} готовых шаблонов.</div>
+        <div class="text-xs text-zinc-400">Составь свой план или выбери один из ${PROGRAM_TEMPLATES.length} готовых шаблонов.</div>
         <div class="flex flex-wrap justify-center gap-2 pt-1">
-          <button type="button" data-action="prog-empty-add-day" class="px-4 py-2 rounded-xl bg-[#b8ff3b] text-black text-xs font-extrabold">+ Добавить день</button>
+          <button type="button" data-action="prog-empty-add-day" class="px-4 py-2 rounded-xl bg-[#b8ff3b] text-black text-xs font-extrabold">Составить свою программу</button>
           <button type="button" data-action="prog-empty-templates" class="px-4 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-white text-xs font-bold">Готовые программы</button>
         </div>
       </div>
@@ -59,6 +59,7 @@ function renderProgramScreen() {
               class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs font-bold transition">
               ✕
             </button>
+            <button type="button" class="bp-swap" data-action="swap-program" data-day-idx="${dIdx}" data-ex-idx="${eIdx}">⇄ Заменить · ${escapeHtml(getExerciseMuscle(ex))}</button>
           </div>
         `).join('')}
       </div>

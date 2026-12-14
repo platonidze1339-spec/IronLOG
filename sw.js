@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironlog-pwa-v8';
+const CACHE_NAME = 'ironlog-pwa-v10';
 
 // После любого изменения файлов увеличивайте номер версии в CACHE_NAME
 const LOCAL_ASSETS = [
@@ -17,6 +17,7 @@ const LOCAL_ASSETS = [
   './js/storage.js',
   './js/screens/templates-catalog.js',
   './js/screens/profile.js',
+  './js/screens/builder.js',
   './js/screens/modals.js',
   './js/timers.js',
   './js/navigation.js',

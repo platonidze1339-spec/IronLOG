@@ -12,7 +12,6 @@ function initApp() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Пустой старт: переключение вкладок и создание первого дня
   document.querySelectorAll('.empty-setup-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       state.emptySetupTab = btn.dataset.emptyTab;
@@ -20,20 +19,12 @@ function initApp() {
     });
   });
 
-  document.getElementById('quickFirstDayForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const title = document.getElementById('quickDayTitle').value.trim();
-    const muscles = document.getElementById('quickDayMuscles').value.trim();
-    if (!title) return;
-    const newId = Date.now();
-    state.program.push({ day: newId, title, muscles, exercises: [] });
-    state.activeDay = newId;
-    saveProgram();
-    document.getElementById('quickDayTitle').value = '';
-    document.getElementById('quickDayMuscles').value = '';
-    renderWorkoutScreen();
-    showToast(`День «${title}» создан!`);
-  });
+  initBuilder();
+  document.getElementById('exModalMuscle').onchange = refreshMoveSelect;
+  document.getElementById('exPreset').onchange = e => {
+    document.getElementById('exModalName').value = e.target.value;
+  };
+  document.getElementById('exModalName').oninput = () => document.getElementById('exPreset').value = '';
 
   // Делегация кликов по карточкам шаблонов
   ['emptyTemplatesList', 'profileTemplatesList'].forEach(containerId => {
@@ -268,9 +259,8 @@ function initApp() {
         'Удалить тренировку?',
         'Эта запись будет безвозвратно удалена из истории.',
         () => {
-          if (state.editingWorkoutId === id) stopEditing();
-          state.history = state.history.filter(w => w.id !== id);
-          saveHistory();
+          const history = state.history.filter(w => w.id !== id);
+          if (!commitHistory(history, state.drafts, state.editingWorkoutId === id)) return;
           updateProfileUI();
           renderHistoryScreen();
           showToast('Запись удалена', 'info');
@@ -343,7 +333,8 @@ function initApp() {
     if (action === 'edit-day') openDayModal('edit', btn.dataset.dayId);
     else if (action === 'delete-day') deleteDayById(btn.dataset.dayId);
     else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
-    else if (action === 'prog-empty-add-day') openDayModal('add');
+    else if (action === 'prog-empty-add-day') { state.emptySetupTab='custom'; switchTab('workout'); }
+    else if (action === 'swap-program') openSwapModal(Number(btn.dataset.exIdx),state.program[btn.dataset.dayIdx]);
     else if (action === 'prog-empty-templates') openProfileDrawer('programs');
     else if (action === 'remove-program-exercise') {
       const dIdx = parseInt(btn.dataset.dayIdx, 10);
@@ -421,6 +412,7 @@ function initApp() {
 
     const targetDay = getDayById(exerciseModalDayId);
     if (!targetDay) return;
+    if (targetDay.exercises.some(ex=>moveKey(ex.name)===moveKey(name))) return showToast('Уже есть в этом дне','error');
 
     const id = findExerciseIdByName(name) || newId('ex');
     targetDay.exercises.push({ id, name, muscle, defaultSets });
@@ -432,56 +424,12 @@ function initApp() {
     showToast(`Добавлено: ${name} (${muscle})`);
   });
 
-  // Модалка Замены на ходу
-  document.getElementById('swapQuickSelect').addEventListener('change', (e) => {
-    const opt = e.target.selectedOptions[0];
-    if (!opt || !opt.value) return;
-    document.getElementById('swapModalName').value = opt.value;
-    if (opt.dataset.muscle) document.getElementById('swapModalMuscle').value = opt.dataset.muscle;
-  });
-
   document.getElementById('swapModalCancel').addEventListener('click', closeSwapModal);
-  document.getElementById('swapModalForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (swapExerciseIdx === null) return;
-    const name = document.getElementById('swapModalName').value.trim();
-    const muscle = document.getElementById('swapModalMuscle').value;
-    if (!name) return;
-
-    const draft = getActiveDraft();
-    const currentEx = draft?.exercises[swapExerciseIdx];
-    if (!currentEx) return;
-
-    const originalName = currentEx.swappedFrom || currentEx.name;
-    const setCount = Math.max(1, currentEx.sets.length);
-
-    draft.exercises[swapExerciseIdx] = {
-      slotId: currentEx.slotId,
-      exId: findExerciseIdByName(name) || newId('ex'),
-      name,
-      muscle,
-      note: '',
-      swappedFrom: originalName !== name ? originalName : null,
-      sets: Array.from({ length: setCount }, () => ({
-        weight: '', reps: '', rir: '', done: false, isWarmup: false
-      }))
-    };
-
-    saveDrafts();
-    closeSwapModal();
-    renderWorkoutScreen();
-    showToast(`Заменено на «${name}» (только сегодня)`);
-  });
+  document.getElementById('swapModalForm').addEventListener('submit', submitSwap);
 
   // JSON экспорт / импорт
   document.getElementById('exportDataBtn').addEventListener('click', () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      profile: state.profile,
-      weightLog: state.weightLog,
-      program: state.program,
-      history: state.history
-    };
+    const payload = backupSnapshot();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -498,39 +446,27 @@ function initApp() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        const parsed = JSON.parse(ev.target.result);
-        if (!Array.isArray(parsed.program) || !Array.isArray(parsed.history)) throw new Error();
-        const program = sanitizeProgram(parsed.program);
-        const history = sanitizeHistory(parsed.history);
-
+        const data = prepareBackup(JSON.parse(ev.target.result));
+        const warning = data.full
+          ? 'Черновики и настройки будут заменены данными из файла.'
+          : 'Старая копия без черновиков. Незавершённые тренировки и правки будут сброшены. Настройки сохранятся.';
         showConfirmModal(
           'Заменить все данные?',
-          `В файле: тренировок ${history.length}, дней в программе ${program.length}. Сейчас на устройстве: тренировок ${state.history.length}. Текущие данные будут заменены.`,
+          `В файле тренировок: ${data.history.length}, дней: ${data.program.length}. ${warning} Перед заменой сохраним локальную копию.`,
           () => {
-            writeKey('ironlog_backup_before_import', {
-              profile: state.profile, weightLog: state.weightLog,
-              program: state.program, history: state.history
-            });
-            stopEditing();
-            state.program = program;
-            state.history = history;
-            if (isObject(parsed.profile)) state.profile = { ...state.profile, ...parsed.profile };
-            if (Array.isArray(parsed.weightLog)) state.weightLog = parsed.weightLog;
-            state.drafts = {};
-            ensureProgramIntegrity();
-            normalizeWeightLog();
-            saveProgram();
-            saveHistory();
-            saveDrafts();
-            saveProfile();
-            saveWeightLog();
+            if (!restoreBackup(data)) return;
+            stopTimer();
+            timerState.defaultSeconds = state.settings.defaultRestSeconds || 90;
+            timerState.secondsLeft = timerState.defaultSeconds;
+            document.getElementById('autoStartTimerCheckbox').checked = state.settings.autoStartTimer;
+            updateTimerUI();
             updateProfileUI();
             renderActiveTab();
             showToast('Данные успешно импортированы!');
           }
         );
       } catch (_) {
-        showToast('Ошибка импорта: неверный JSON-файл', 'error');
+        showToast('Файл повреждён или формат копии не поддерживается', 'error');
       }
       e.target.value = '';
     };

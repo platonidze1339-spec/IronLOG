@@ -56,48 +56,102 @@ function openExerciseModal(dayId) {
   document.getElementById('exModalName').value = '';
   document.getElementById('exModalSets').value = '3';
   document.getElementById('exerciseModal').classList.remove('hidden');
-  setTimeout(() => document.getElementById('exModalName').focus(), 50);
+  refreshMoveSelect();
 }
 
 function closeExerciseModal() {
   document.getElementById('exerciseModal').classList.add('hidden');
 }
 
-function openSwapModal(exIdx) {
-  const draft = getActiveDraft();
-  const ex = draft?.exercises[exIdx];
-  if (!ex) return;
-
-  swapExerciseIdx = exIdx;
-  document.getElementById('swapModalSubtitle').textContent = `Вместо «${ex.name}» (шаблон программы не изменится)`;
-
-  const catalog = new Map();
-  state.program.forEach(d => d.exercises.forEach(item => {
-    const key = item.name.trim().toLowerCase();
-    if (!catalog.has(key)) catalog.set(key, { name: item.name.trim(), muscle: getExerciseMuscle(item) });
-  }));
-  state.history.forEach(w => w.exercises.forEach(item => {
-    const key = item.name.trim().toLowerCase();
-    if (!catalog.has(key)) catalog.set(key, { name: item.name.trim(), muscle: getExerciseMuscle(item) });
-  }));
-
-  const quickSelect = document.getElementById('swapQuickSelect');
-  const sortedList = Array.from(catalog.values()).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-  quickSelect.innerHTML = [
-    `<option value="">— Выбрать из списка —</option>`,
-    ...sortedList.map(item => `<option value="${escapeHtml(item.name)}" data-muscle="${escapeHtml(item.muscle)}">${escapeHtml(item.name)} (${escapeHtml(item.muscle)})</option>`)
-  ].join('');
-
-  const muscleSelect = document.getElementById('swapModalMuscle');
-  muscleSelect.innerHTML = MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-  muscleSelect.value = getExerciseMuscle(ex);
-
-  document.getElementById('swapModalName').value = '';
-  document.getElementById('swapModal').classList.remove('hidden');
-  setTimeout(() => document.getElementById('swapModalName').focus(), 50);
+let swapDay = null;
+function swapOptions(ex, list) {
+  return movesFor(getExerciseMuscle(ex), list);
 }
 
+function openSwapModal(exIdx, day = null) {
+  const target = day || getActiveDraft();
+  const ex = target?.exercises[exIdx];
+  if (!ex) return;
+  const names = swapOptions(ex, target.exercises);
+  if (!names.length) return showToast('Все упражнения этой группы уже в плане дня', 'info');
+  swapDay = day;
+  swapExerciseIdx = exIdx;
+  document.querySelector('#swapModal h3').textContent = day ? 'Замена в программе' : 'Замена в тренировке';
+  document.getElementById('swapModalSubtitle').textContent = 'Вместо «' + ex.name + '». ' +
+    (day ? 'Заполненные подходы останутся в текущей тренировке.' : 'Программа не изменится.');
+  document.querySelector('label[for="swapQuickSelect"]').textContent = getExerciseMuscle(ex);
+  const select = document.getElementById('swapQuickSelect');
+  select.replaceChildren(new Option('Выбери упражнение',''), ...names.map(n=>new Option(n,n)));
+  document.getElementById('swapModal').classList.remove('hidden');
+  select.focus();
+}
 function closeSwapModal() {
+  swapDay = null;
   swapExerciseIdx = null;
   document.getElementById('swapModal').classList.add('hidden');
+}
+
+function submitSwap(event) {
+  event.preventDefault();
+  const day = swapDay;
+  const target = day || getActiveDraft();
+  const index = swapExerciseIdx;
+  const old = target?.exercises[index];
+  const name = document.getElementById('swapQuickSelect').value;
+  if (!old || !swapOptions(old,target.exercises).includes(name)) return;
+  const id = findExerciseIdByName(name) || newId('ex');
+  const muscle = getExerciseMuscle(old);
+  if (day) {
+    const replacement = { ...old, name, id, muscle };
+    const exercises = day.exercises.slice();
+    exercises[index] = replacement;
+    const program = state.program.map(d=>d===day ? {...day, exercises} : d);
+    const draft = state.drafts[day.day];
+    const drafts = {...state.drafts};
+    if (draft) {
+      const items = draft.exercises.slice();
+      const slot = items.findIndex(e=>e.slotId===old.id);
+      if (slot !== -1) {
+        const current = items[slot];
+        items[slot] = exerciseHasInput(current) || current.sets.some(s=>s.isWarmup)
+          ? {...current,slotId:id,swappedFrom:current.exId===id ? null : name}
+          : makeDraftExercise(replacement);
+        drafts[day.day] = {...draft,exercises:items};
+      }
+    }
+    if (!writeBatch({[STORAGE_KEYS.PROGRAM]:program,[STORAGE_KEYS.DRAFT]:drafts})) return;
+    state.program = program;
+    state.drafts = drafts;
+    closeSwapModal();
+    renderProgramScreen();
+    showToast('Программа обновлена');
+    return;
+  }
+  const apply = () => {
+    const original = old.swappedFrom || old.name;
+    const next = makeDraftExercise({id,name,muscle,defaultSets:Math.max(1,old.sets.length)});
+    next.slotId = old.slotId;
+    next.swappedFrom = name === original ? null : original;
+    const exercises = target.exercises.slice();
+    exercises[index] = next;
+    const updated = {...target,exercises};
+    const ok = state.editingWorkoutId
+      ? writeKey(STORAGE_KEYS.EDIT,{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:updated})
+      : writeKey(STORAGE_KEYS.DRAFT,{...state.drafts,[state.activeDay]:updated});
+    if (!ok) return;
+    target.exercises = exercises;
+    closeSwapModal();
+    renderWorkoutScreen();
+    showToast('Замена только в этой тренировке');
+  };
+  if (exerciseHasInput({...old,swappedFrom:null}) || old.sets.some(s=>s.isWarmup))
+    return showConfirmModal('Заменить упражнение?', 'Введённые подходы и заметка для «'+old.name+'» будут сброшены.', apply);
+  apply();
+}
+
+function refreshMoveSelect() {
+  const muscle = document.getElementById('exModalMuscle').value;
+  const names = movesFor(muscle,getDayById(exerciseModalDayId)?.exercises || []);
+  document.getElementById('exPreset').replaceChildren(new Option('Своё упражнение',''),...names.map(n=>new Option(n,n)));
+  document.getElementById('exModalName').value = '';
 }
