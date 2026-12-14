@@ -31,6 +31,10 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-[#b8ff3b] text-black flex items-center justify-center font-black text-lg shadow-[0_0_20px_rgba(184,255,59,0.28)] shrink-0">
           ⚡
+          <svg class="santa-cap" viewBox="0 0 48 32" aria-hidden="true">
+            <path fill="#f14256" d="M5 23Q12-8 29 4L43 17 26 13 34 24Z"/><path fill="#ab1e43" d="M19 11L31 7 42 17 27 13 31 21Z"/>
+            <g fill="#f5fbff"><rect x="1" y="20" width="37" height="10" rx="5"/><circle cx="42" cy="18" r="5"/></g>
+          </svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -48,6 +52,7 @@
         <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
         <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Объём</button>
         <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
+        <button type="button" data-tab="faq" class="nav-btn">FAQ</button>
       </nav>
 
       <!-- Таймер отдыха + кнопка профиля -->
@@ -85,6 +90,33 @@
 
     <!-- ==================== ЭКРАН 1: ТРЕНИРОВКА ==================== -->
     <section id="tab-workout" class="tab-section space-y-4 animate-fade-in">
+      <div class="winter-scene">
+        <div><small>IRON LOG　✦　2027</small><h2>С Новым годом!</h2></div>
+        <svg viewBox="0 0 240 112" aria-hidden="true">
+          <defs>
+            <linearGradient id="fir" x2="0.9" y2="0.5"><stop stop-color="#6ce8c3"/><stop offset="1" stop-color="#126774"/></linearGradient>
+            <linearGradient id="ice" x2=".6" y2="1"><stop stop-color="#eaffff"/><stop offset="1" stop-color="#4295bb"/></linearGradient>
+            <g id="pine"><path fill="url(#fir)" d="M0 0L-17 26 -9 24 -25 46 -14 43 -33 67Q0 77 33 67L14 43 25 46 9 24 17 26Z"/>
+            <path fill="url(#ice)" d="M0 0L-17 26 -3 19 2 22 6 18 17 26ZM-25 46L-9 24 -11 35 0 33ZM-33 67L-15 44 -18 57 1 53Z"/></g>
+          </defs>
+          <circle cx="163" cy="52" r="40" fill="#c6fff9" opacity=".14"/>
+          <circle cx="163" cy="52" r="30" fill="#fff4cc"/>
+          <path fill="#396e92" d="M0 110L77 54 100 70 132 39 196 80 232 42 250 64V112Z"/>
+          <path fill="url(#ice)" d="M105 65L132 39 162 67 132 51 130 58 124 54Z"/>
+          <use href="#pine" transform="translate(103 54) scale(.8)"/>
+          <use href="#pine" transform="translate(214 43) scale(.98)"/>
+          <path fill="url(#ice)" d="M0 112Q68 76 139 93T240 81V112Z"/>
+          <use href="#pine" transform="translate(157 19) scale(1.16)"/>
+          <path d="M141 50Q155 59 174 51M133 71Q158 83 180 67" stroke="#ffe0a2" stroke-width="1.5" fill="none"/>
+          <path fill="#ffdf72" d="M157 6L160 14 169 14 162 20 165 28 157 23 149 28 152 20 145 14 154 14Z"/>
+          <g fill="#fe546a"><circle cx="150" cy="54" r="3.3"/><circle cx="170" cy="73" r="4"/><circle cx="138" cy="87" r="3"/></g>
+          <g fill="#ffe17f"><circle cx="165" cy="43" r="3"/><circle cx="148" cy="76" r="3"/><circle cx="177" cy="86" r="3"/></g>
+          <path fill="#173857" d="M0 112Q86 96 151 105T240 95V112Z"/>
+          <g transform="translate(89 91) rotate(-12)" fill="#b9f1fb">
+            <rect x="-24" y="-3" width="48" height="6" rx="2"/><rect x="-19" y="-11" width="8" height="22" rx="2"/><rect x="11" y="-11" width="8" height="22" rx="2"/>
+          </g>
+        </svg>
+      </div>
       <div id="editModeBanner" class="hidden rounded-2xl bg-[#ff6b2b]/15 border border-[#ff6b2b]/40 p-3 flex items-center justify-between gap-3">
         <div class="text-xs sm:text-sm text-orange-200">
           <span class="font-bold text-[#ff6b2b]">Режим редактирования:</span> вы изменяете сохранённую тренировку.
@@ -339,11 +371,55 @@
         </div>
       </div>
     </section>
+    <section id="tab-faq" class="tab-section hidden animate-fade-in">
+      <div class="help-head"><h2>FAQ</h2><span id="faqVersion"></span></div>
+      <div class="help-tabs">
+        <button type="button" aria-controls="helpGuide" aria-pressed="true">Как пользоваться</button>
+        <button type="button" aria-controls="helpNews" aria-pressed="false">Что нового</button>
+      </div>
+      <div id="helpGuide">
+        <input type="search" id="helpSearch" placeholder="Поиск по FAQ — RIR, тоннаж, таймер…" aria-label="Поиск по FAQ">
+        <p id="helpEmpty" role="status" hidden>Ничего не нашлось. Попробуй другое слово.</p>
+        <section>
+          <h3>Программа и тренировки</h3>
+          <details><summary>Как начать первую тренировку?</summary><p>На вкладке «Треня» выбери готовую программу или составь свою. Открой нужный день, нажми «Время», введи вес и повторы. Отмечай выполненные подходы галочками. В конце нажми «Сохранить тренировку».</p></details>
+          <details><summary>Как составить свой план по дням?</summary><p>Если программы ещё нет, нажми «Составить свою программу». Кнопками − и + выбери число дней. Назови каждый день, нажми на группу мышц и выбери упражнения или впиши свои. Стрелки меняют порядок, а − и + под названием задают число подходов. Добавь хотя бы одно упражнение на каждый день и нажми «Создать программу».</p></details>
+          <details><summary>Как изменить программу или заменить упражнение?</summary><p>В «Программе» нажми «Редактировать» у нужного дня или сразу для всего плана. Правки сохраняются автоматически. Кнопка «Заменить» здесь меняет план на будущее. На экране тренировки замена действует только для этой записи.</p><p>Сначала предлагаются варианты на ту же мышцу. Можешь поменять группу или ввести аналог вручную. При замене в самой тренировке приложение предупредит перед сбросом заполненных подходов.</p></details>
+          <details><summary>Как работают два таймера?</summary><p>«Время» на экране тренировки считает длительность занятия. «Таймер» в шапке отсчитывает отдых между подходами. Включи автозапуск, если хочешь запускать отдых отметкой выполненного подхода.</p></details>
+        </section>
+        <section>
+          <h3>Подходы и показатели</h3>
+          <details><summary>Что такое RIR?</summary><p>RIR — сколько повторений ты мог бы сделать ещё с той же техникой. Если после восьми повторений оставалось два в запасе, запиши 8 в «повт» и 2 в RIR. Поле можно оставить пустым.</p></details>
+          <details><summary>Что означает 1ПМ?</summary><p>Одноповторный максимум — вес на одно повторение. IronLog оценивает его по формуле Эпли. Например, 60 кг × 10 повторений дают оценку 80 кг. Для одного повторения берётся фактический вес.</p></details>
+          <details><summary>Как отметить разминку?</summary><p>Нажми на номер подхода слева. Разминочный подход выделится оранжевым. Он сохранится в записи, но не попадёт в рабочий объём и тоннаж. Нажми ещё раз, чтобы вернуть рабочий режим.</p></details>
+          <details><summary>Почему после галочки изменился тоннаж?</summary><p>Тоннаж — сумма веса × повторений. Два подхода по 60 кг на 10 повторений дают 1 200 кг.</p><p>Пока нет галочек у рабочих подходов, учитываются заполненные. После первой галочки во всей тренировке учитываются только отмеченные рабочие подходы. Если отметил один из двух, увидишь 600 кг.</p></details>
+          <details><summary>Чем отличаются «Прогресс» и «Объём»?</summary><p>В «Прогрессе» выбери упражнение и сравни результаты по датам, включая максимальный вес, расчётный 1ПМ и тоннаж. «Объём» показывает число рабочих подходов по группам мышц за выбранную неделю.</p></details>
+        </section>
+        <section>
+          <h3>Профиль и данные</h3>
+          <details><summary>Где посмотреть итоги и любимые мышцы?</summary><p>Нажми на аватар вверху и открой «Итоги». Здесь собраны тренировки за всё время, тоннаж и два лидера — по подходам и по поднятому весу. Среднее время считается только по тренировкам с записанной длительностью.</p></details>
+          <details><summary>Что означают ИМТ и средний вес за 7 дней?</summary><p>ИМТ — индекс массы тела. Для расчёта вес в килограммах делится на квадрат роста в метрах. В журнале веса линия среднего показывает среднее по доступным измерениям за семь дней. Пропущенные дни не считаются нулями.</p></details>
+          <details><summary>Как исправить прошлую тренировку?</summary><p>Открой «Историю», выбери запись для редактирования, внеси изменения и нажми «Обновить запись». В календаре активности можно выбрать конкретный день.</p></details>
+          <details><summary>Как перенести данные на другой телефон?</summary><p>Записи хранятся в этом браузере на устройстве. В разделе «Программа» нажми «Скачать JSON» и сохрани файл отдельно. На новом устройстве выбери «Загрузить JSON». Импорт заменяет текущие данные, поэтому сначала сделай их копию. Автоматической синхронизации нет.</p></details>
+          <details><summary>Как вернуть классический стиль v14?</summary><p>Нажми на аватар и в разделе «Профиль и вес» выключи переключатель «Новогодняя тема». Включи его снова, чтобы вернуть зимние цвета и украшения. Выбор сохраняется на устройстве.</p></details>
+        </section>
+      </div>
+      <div id="helpNews" hidden>
+        <h3>История обновлений</h3>
+        <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+        <article><b>v14</b><div><h4>Удобнее на телефоне</h4><p>Счётчик подходов переехал под название упражнения. В программе можно редактировать один день или весь план.</p></div></article>
+        <article><b>v13</b><div><h4>Больше вариантов замены</h4><p>Можно изменить целевую мышцу или ввести свой аналог упражнения.</p></div></article>
+        <article><b>v12</b><div><h4>Итоги в профиле</h4><p>Добавили общее и среднее время, тоннаж, число тренировок и любимые группы мышц.</p></div></article>
+        <article><b>v11</b><div><h4>Обновлённый каталог</h4><p>Объединили повторяющиеся названия. На старте первыми открываются готовые программы.</p></div></article>
+        <article><b>v10</b><div><h4>Конструктор программ</h4><p>Появились план по дням, каталог по группам мышц и замена упражнения на одну тренировку или в программе.</p></div></article>
+        <article><b>v9</b><div><h4>Сохранение и резервные копии</h4><p>Защитили черновики при сбое записи. В экспорт добавили настройки, незавершённые тренировки и правки.</p></div></article>
+      </div>
+    </section>
   </main>
 
   <!-- Нижняя мобильная навигация -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-borderSubtle pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid phone-tabs h-16">
       <button type="button" data-tab="workout" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11m-11 11h11M4 10h2v4H4v-4zm14 0h2v4h-2v-4zM6 8h2v8H6V8zm10 0h2v8h-2V8zM8 11h8v2H8v-2z"></path>
@@ -374,6 +450,11 @@
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
         <span>Программа</span>
+      </button>
+      <button type="button" data-tab="faq" class="nav-btn-mobile">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>
+        </svg><span>FAQ</span>
       </button>
     </div>
   </nav>
@@ -416,6 +497,7 @@
 
       <!-- ПОДВКЛАДКА 1: ПРОФИЛЬ И ЖУРНАЛ ВЕСА -->
       <div id="profileTabInfo" class="space-y-5">
+        <label class="season-switch"><span>❄　Новогодняя тема</span><input id="winterToggle" type="checkbox" role="switch"></label>
         <form id="profileForm" class="space-y-3">
           <div>
             <label for="profName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Имя</label>
@@ -657,6 +739,16 @@
     </div>
   </div>
 
+  <dialog id="releaseDialog" aria-labelledby="releaseTitle" aria-describedby="releaseChanges">
+    <div class="release-head"><span id="releaseVersion"></span>Что нового</div>
+    <h2 id="releaseTitle"></h2>
+    <ul id="releaseChanges" tabindex="0" aria-label="Список изменений"></ul>
+    <form method="dialog">
+      <button id="releaseHistory" type="button">Все обновления</button>
+      <button type="submit" autofocus>Понятно</button>
+    </form>
+  </dialog>
+  <script src="./js/release.js"></script>
   <script src="./js/templates.js"></script>
   <script src="./js/state.js"></script>
   <script src="./js/pwa.js"></script>
@@ -673,6 +765,7 @@
   <script src="./js/screens/progress.js"></script>
   <script src="./js/screens/volume.js"></script>
   <script src="./js/screens/program.js"></script>
+  <script src="./js/screens/faq.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
 function initApp() {
   initPWA();
   loadState();
+  initHelp();
   updateProfileUI();
 
   // Навигация
@@ -478,6 +479,7 @@ function initApp() {
           `В файле тренировок: ${data.history.length}, дней: ${data.program.length}. ${warning} Перед заменой сохраним локальную копию.`,
           () => {
             if (!restoreBackup(data)) return;
+            applySeason();
             stopTimer();
             timerState.defaultSeconds = state.settings.defaultRestSeconds || 90;
             timerState.secondsLeft = timerState.defaultSeconds;
@@ -551,6 +553,7 @@ function initApp() {
   ['pointerdown', 'touchend', 'keydown'].forEach(type =>
     document.addEventListener(type, unlockAudio, { passive: true }));
   switchTab('workout');
+  setupRelease();
   if (loadProblems.length) {
     showToast('Часть данных повреждена, копия сохранена', 'error');
   }

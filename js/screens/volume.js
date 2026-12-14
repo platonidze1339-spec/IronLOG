@@ -124,8 +124,8 @@ function renderVolumeScreen() {
       datasets: [{
         label: state.volumeMuscle === 'all' ? 'Всего подходов' : `Подходы: ${state.volumeMuscle}`,
         data: weeks.map(w => w.value),
-        backgroundColor: weeks.map(w => w.key === viewedKey ? '#b8ff3b' : 'rgba(184, 255, 59, 0.35)'),
-        borderColor: '#b8ff3b',
+        backgroundColor: weeks.map(w => w.key === viewedKey ? chartAccent() : chartAccent(0.35)),
+        borderColor: chartAccent(),
         borderWidth: 1.5,
         borderRadius: 8,
         maxBarThickness: 36

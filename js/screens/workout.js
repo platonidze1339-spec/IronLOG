@@ -51,7 +51,7 @@ function renderWorkoutScreen() {
   const dayCardsHtml = state.program.map(d => {
     const isActive = String(d.day) === String(state.activeDay);
     return `
-      <div data-action="select-day" data-day-id="${escapeHtml(d.day)}"
+      <div data-action="select-day" aria-current="${isActive}" data-day-id="${escapeHtml(d.day)}"
         class="group relative cursor-pointer text-left p-3 rounded-2xl border transition-all active:scale-[0.98] ${
           isActive
             ? 'bg-[#b8ff3b] text-black border-[#b8ff3b] shadow-[0_0_24px_rgba(184,255,59,0.22)]'
@@ -156,9 +156,9 @@ function renderWorkoutScreen() {
               class="flex-1 min-w-0 bg-card border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2.5 text-center text-sm font-bold text-white focus:outline-none tabular-nums transition" />
 
             <input type="text" inputmode="decimal" maxlength="3" placeholder="RIR"
-              data-input="rir" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
+              data-input="rir" aria-label="RIR — повторения в запасе" title="Сколько повторений осталось в запасе" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
               value="${escapeHtml(s.rir ?? '')}"
-              class="w-12 sm:w-14 shrink-0 bg-card border border-borderSubtle focus:border-[#ff6b2b] rounded-xl px-1.5 py-2.5 text-center text-sm font-bold text-[#ff6b2b] placeholder-zinc-500 focus:outline-none tabular-nums transition" />
+              class="w-12 sm:w-14 shrink-0 bg-card border border-borderSubtle rounded-xl px-1.5 py-2.5 text-center text-sm font-bold placeholder-zinc-500 focus:outline-none tabular-nums transition" />
 
             <button type="button" data-action="toggle-done" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
               aria-label="Отметить подход"
@@ -225,7 +225,7 @@ function renderWorkoutScreen() {
           <div class="w-9 shrink-0">W/Р</div>
           <div class="flex-1 min-w-0">Вес (кг)</div>
           <div class="flex-1 min-w-0">Повт.</div>
-          <div class="w-12 sm:w-14 shrink-0">RIR</div>
+          <div class="rir-label w-12 sm:w-14 shrink-0">RIR<small>В запасе</small></div>
           <div class="w-10 shrink-0">✓</div>
         </div>
 

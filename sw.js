@@ -1,6 +1,7 @@
-const CACHE_NAME = 'ironlog-pwa-v14';
+importScripts('./js/release.js');
+const CACHE_NAME = 'ironlog-pwa-' + IRONLOG_RELEASE.build;
 
-// После любого изменения файлов увеличивайте номер версии в CACHE_NAME
+// После любого изменения файлов обновляйте build в js/release.js
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -10,6 +11,7 @@ const LOCAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './tailwind.css',
+  './js/release.js',
   './js/templates.js',
   './js/state.js',
   './js/pwa.js',
@@ -26,6 +28,7 @@ const LOCAL_ASSETS = [
   './js/screens/progress.js',
   './js/screens/volume.js',
   './js/screens/program.js',
+  './js/screens/faq.js',
   './js/app.js'
 ];
 

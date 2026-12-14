@@ -108,7 +108,7 @@ function updateProgressChartAndPRs() {
   const labels = points.map(p => p.date);
   const data = points.map(p => p[metric]);
   const metricLabels = { maxWeight: 'Макс. вес (кг)', best1RM: 'Расчётный 1ПМ (кг)', tonnage: 'Тоннаж (кг)', maxReps: 'Макс. повторов в подходе' };
-  const lineColor = metric === 'best1RM' ? '#ff6b2b' : '#b8ff3b';
+  const lineColor = metric === 'best1RM' ? chartAccent(1,true) : chartAccent();
 
   const ctx = document.getElementById('progressChart').getContext('2d');
   if (progressChartInstance) progressChartInstance.destroy();
@@ -121,7 +121,7 @@ function updateProgressChartAndPRs() {
         label: metricLabels[metric],
         data,
         borderColor: lineColor,
-        backgroundColor: metric === 'best1RM' ? 'rgba(255, 107, 43, 0.14)' : 'rgba(184, 255, 59, 0.14)',
+        backgroundColor: metric === 'best1RM' ? chartAccent(0.14,true) : chartAccent(0.14),
         borderWidth: 3,
         pointBackgroundColor: lineColor,
         pointBorderColor: '#0c0d10',

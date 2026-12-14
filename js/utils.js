@@ -261,3 +261,11 @@ function showConfirmModal(title, message, onConfirm) {
   okBtn.onclick = () => { cleanup(); onConfirm(); };
   cancelBtn.onclick = cleanup;
 }
+
+// Chart.js рисует на canvas, поэтому палитра задаётся при создании графика.
+function chartAccent(alpha = 1, secondary = false) {
+  const winter = state.settings.winterTheme !== false;
+  const rgb = winter ? (secondary ? '255, 193, 139' : '142, 212, 236')
+                     : (secondary ? '255, 107, 43' : '184, 255, 59');
+  return `rgba(${rgb}, ${alpha})`;
+}
