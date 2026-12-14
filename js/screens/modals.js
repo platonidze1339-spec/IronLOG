@@ -3,6 +3,8 @@
 // =========================================================================
 
 function openDayModal(mode = 'add', dayId = null) {
+  const dialog=document.getElementById('dayModal');
+  if(dialog.open) return;
   dayModalContext = { mode, dayId };
   const heading = document.getElementById('dayModalHeading');
   const titleInput = document.getElementById('dayModalTitle');
@@ -18,12 +20,11 @@ function openDayModal(mode = 'add', dayId = null) {
     titleInput.value = `День ${state.program.length + 1}`;
     musclesInput.value = '';
   }
-  document.getElementById('dayModal').classList.remove('hidden');
-  setTimeout(() => titleInput.focus(), 50);
+  dialog.showModal();
 }
 
 function closeDayModal() {
-  document.getElementById('dayModal').classList.add('hidden');
+  document.getElementById('dayModal').close();
 }
 
 function deleteDayById(dayId) {
@@ -50,17 +51,19 @@ function deleteDayById(dayId) {
 }
 
 function openExerciseModal(dayId) {
+  const dialog=document.getElementById('exerciseModal');
+  if(dialog.open) return;
   exerciseModalDayId = dayId;
   document.getElementById('exModalMuscle').innerHTML = MUSCLE_GROUPS
     .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
   document.getElementById('exModalName').value = '';
   document.getElementById('exModalSets').value = '3';
-  document.getElementById('exerciseModal').classList.remove('hidden');
+  dialog.showModal();
   refreshMoveSelect();
 }
 
 function closeExerciseModal() {
-  document.getElementById('exerciseModal').classList.add('hidden');
+  document.getElementById('exerciseModal').close();
 }
 
 let swapDay = null;
@@ -77,6 +80,8 @@ function refreshSwapOptions() {
 }
 
 function openSwapModal(exIdx, day = null) {
+  const dialog=document.getElementById('swapModal');
+  if(dialog.open) return;
   const target = day || getActiveDraft();
   const ex = target?.exercises[exIdx];
   if (!ex) return;
@@ -101,16 +106,16 @@ function openSwapModal(exIdx, day = null) {
     if (select.value) manual.value = '';
   };
   refreshSwapOptions();
-  document.getElementById('swapModal').classList.remove('hidden');
+  dialog.showModal();
   muscle.focus();
 }
 function closeSwapModal() {
   swapDay = null;
   swapExerciseIdx = null;
-  document.getElementById('swapModal').classList.add('hidden');
+  document.getElementById('swapModal').close();
 }
 
-function submitSwap(event) {
+async function submitSwap(event) {
   event.preventDefault();
   const day = swapDay;
   const target = day || getActiveDraft();
@@ -146,7 +151,7 @@ function submitSwap(event) {
         drafts[day.day] = {...draft,exercises:items};
       }
     }
-    if (!writeBatch({[STORAGE_KEYS.PROGRAM]:program,[STORAGE_KEYS.DRAFT]:drafts})) return;
+    if (!await persistSession({[STORAGE_KEYS.PROGRAM]:program,[STORAGE_KEYS.DRAFT]:drafts})) return;
     state.program = program;
     state.drafts = drafts;
     closeSwapModal();
@@ -154,7 +159,7 @@ function submitSwap(event) {
     showToast('Программа обновлена');
     return;
   }
-  const apply = () => {
+  const apply = async () => {
     const original = old.swappedFrom || old.name;
     const next = makeDraftExercise({id,name,muscle,defaultSets:Math.max(1,old.sets.length)});
     next.slotId = old.slotId;
@@ -163,8 +168,8 @@ function submitSwap(event) {
     exercises[index] = next;
     const updated = {...target,exercises};
     const ok = state.editingWorkoutId
-      ? writeKey(STORAGE_KEYS.EDIT,{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:updated})
-      : writeKey(STORAGE_KEYS.DRAFT,{...state.drafts,[state.activeDay]:updated});
+      ? await persistSession({[STORAGE_KEYS.EDIT]:{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:updated}})
+      : await persistSession({[STORAGE_KEYS.DRAFT]:{...state.drafts,[state.activeDay]:updated}});
     if (!ok) return;
     target.exercises = exercises;
     closeSwapModal();
@@ -181,4 +186,64 @@ function refreshMoveSelect() {
   const names = movesFor(muscle,getDayById(exerciseModalDayId)?.exercises || []);
   document.getElementById('exPreset').replaceChildren(new Option('Своё упражнение',''),...names.map(n=>new Option(n,n)));
   document.getElementById('exModalName').value = '';
+}
+
+
+function initModalEvents() {
+  document.getElementById('exModalMuscle').onchange = refreshMoveSelect;
+  document.getElementById('exPreset').onchange = e => {
+    document.getElementById('exModalName').value = e.target.value;
+  };
+  document.getElementById('exModalName').oninput = () => document.getElementById('exPreset').value = '';
+
+  // Модалка Дня
+  document.getElementById('dayModalCancel').addEventListener('click', closeDayModal);
+  document.getElementById('dayModalForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = document.getElementById('dayModalTitle').value.trim();
+    const muscles = document.getElementById('dayModalMuscles').value.trim();
+    if (!title) return;
+
+    if (dayModalContext.mode === 'edit' && dayModalContext.dayId !== null) {
+      const d = getDayById(dayModalContext.dayId);
+      if (d) { d.title = title; d.muscles = muscles; }
+      showToast('День обновлён');
+    } else {
+      const newId = Date.now();
+      state.program.push({ day: newId, title, muscles, exercises: [] });
+      state.activeDay = newId;
+      showToast(`День «${title}» добавлен!`);
+    }
+
+    saveProgram();
+    closeDayModal();
+    renderActiveTab();
+  });
+
+  // Модалка Упражнения
+  document.getElementById('exModalCancel').addEventListener('click', closeExerciseModal);
+  document.getElementById('exerciseModalForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('exModalName').value.trim();
+    const muscle = document.getElementById('exModalMuscle').value;
+    const defaultSets = Math.max(1, Math.min(20, parseInt(document.getElementById('exModalSets').value, 10) || 3));
+    if (!name) return;
+
+    const targetDay = getDayById(exerciseModalDayId);
+    if (!targetDay) return;
+    if (targetDay.exercises.some(ex=>moveKey(ex.name)===moveKey(name))) return showToast('Уже есть в этом дне','error');
+
+    const id = findExerciseIdByName(name) || newId('ex');
+    targetDay.exercises.push({ id, name, muscle, defaultSets });
+    linkHistoryToProgram();
+    saveProgram();
+    syncDraftWithProgram(targetDay.day);
+    closeExerciseModal();
+    renderActiveTab();
+    showToast(`Добавлено: ${name} (${muscle})`);
+  });
+
+  document.getElementById('swapModalCancel').addEventListener('click', closeSwapModal);
+  document.getElementById('swapModalForm').addEventListener('submit', submitSwap);
+  document.getElementById('swapModal').oncancel=closeSwapModal;
 }

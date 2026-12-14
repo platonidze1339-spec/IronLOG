@@ -1,4 +1,4 @@
-// Пересборка tailwind.css после изменения классов: npm i -D tailwindcss@4 && node build-css.js
+// Пересборка tailwind.css после изменения классов: npm i -D tailwindcss@4.3.3 && node build-css.js
 const fs = require('fs');
 const path = require('path');
 const { compile } = require('tailwindcss');
@@ -12,12 +12,21 @@ const input = `
 
 @theme {
   --font-sans: Inter, system-ui, -apple-system, sans-serif;
-  --color-bg: #0c0d10;
-  --color-card: #16181f;
+  --color-bg: var(--bg-app);
+  --color-surfaceInput: var(--bg-input);
+  --color-primaryHover: var(--primary-hover);
+  --shadow-glow-set: 0 0 12px rgba(var(--glow-rgb),0.35);
+  --shadow-glow-save: 0 0 20px rgba(var(--glow-rgb),0.2);
+  --shadow-glow-day: 0 0 24px rgba(var(--glow-rgb),0.22);
+  --color-primary: var(--base-primary);
+  --color-warmup: var(--base-warmup);
+  --color-highlight: var(--accent-text);
+  --color-warmupText: var(--warmup-text);
+  --color-card: var(--bg-card);
   --color-cardHover: #1d2029;
-  --color-borderSubtle: #262934;
-  --color-limeAccent: #b8ff3b;
-  --color-orangeAccent: #ff6b2b;
+  --color-borderSubtle: var(--border-subtle);
+  --color-limeAccent: var(--base-primary);
+  --color-orangeAccent: var(--base-warmup);
 }
 /* поведение как в Tailwind 3, под который писалась вёрстка */
 @custom-variant hover (&:hover);

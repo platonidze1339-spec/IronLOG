@@ -42,8 +42,8 @@ function renderProgressScreen() {
     const active = btn.dataset.metric === state.progressMetric;
     btn.setAttribute('aria-pressed',String(active));
     btn.className = active
-      ? 'metric-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-[#b8ff3b] text-black border border-[#b8ff3b] transition'
-      : 'metric-btn py-2 px-2 rounded-xl text-xs font-bold bg-[#0c0d10] text-zinc-400 border border-borderSubtle hover:text-white transition';
+      ? 'metric-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-primary text-black border border-primary transition'
+      : 'metric-btn py-2 px-2 rounded-xl text-xs font-bold bg-surfaceInput text-zinc-400 border border-borderSubtle hover:text-white transition';
   });
 
   updateProgressChartAndPRs();
@@ -68,11 +68,11 @@ function updateProgressChartAndPRs() {
   let prMaxWeight = 0, prBest1RM = 0, prMaxTonnage = 0;
 
   const ids = idsForName(exName);
-  const sorted = [...state.history].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  const sorted = HistoryData.index(state.history).oldest;
   sorted.forEach(w => {
-    const found = w.exercises.find(ex => sameExercise(ex, exName, ids));
-    if (found) {
-      const stats = calcExerciseStats(found.sets, usesChecks(w.exercises));
+    const found = w.exercises.filter(ex => sameExercise(ex, exName, ids));
+    if (found.length) {
+      const stats = calcExerciseStats(found.flatMap(ex=>ex.sets), usesChecks(w.exercises));
       if (stats.maxReps > 0) {
         if (stats.maxWeight > prMaxWeight) prMaxWeight = stats.maxWeight;
         if (stats.best1RM > prBest1RM) prBest1RM = stats.best1RM;
@@ -153,5 +153,17 @@ function updateProgressChartAndPRs() {
         y: { beginAtZero: false, grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 11 } } }
       }
     }
+  });
+}
+
+
+function initProgressEvents() {
+  // Экран 3: Прогресс
+  document.getElementById('progressExerciseSelect').addEventListener('change', updateProgressChartAndPRs);
+  document.querySelectorAll('.metric-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.progressMetric = btn.dataset.metric;
+      renderProgressScreen();
+    });
   });
 }

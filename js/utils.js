@@ -181,14 +181,14 @@ function idsForName(name) {
 }
 
 function linkHistoryToProgram() {
-  let changed = false;
+  const changed = new Set();
   const byName = new Map();
   state.program.forEach(d => d.exercises.forEach(e => byName.set(normName(e.name), e.id)));
   state.history.forEach(w => w.exercises.forEach(ex => {
     const id = byName.get(normName(ex.name));
-    if (!ex.exId && id) { ex.exId = id; changed = true; }
+    if (!ex.exId && id) { ex.exId = id; changed.add(w); }
   }));
-  if (changed) saveHistory();
+  if (changed.size) withHistoryLock(()=>HistoryDB.save(state.history,{},{changed}));
 }
 
 function inferMuscleForExercise(name) {
@@ -230,9 +230,9 @@ function showToast(message, type = 'success') {
   if (type === 'error') {
     inner.className = 'px-4 py-2.5 rounded-xl bg-red-500 text-white font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
   } else if (type === 'info') {
-    inner.className = 'px-4 py-2.5 rounded-xl bg-[#ff6b2b] text-white font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
+    inner.className = 'px-4 py-2.5 rounded-xl bg-warmup text-white font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
   } else {
-    inner.className = 'px-4 py-2.5 rounded-xl bg-[#b8ff3b] text-black font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
+    inner.className = 'px-4 py-2.5 rounded-xl bg-primary text-black font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
   }
   toast.classList.remove('opacity-0', 'translate-y-0');
   toast.classList.add('opacity-100', 'translate-y-2');
@@ -245,21 +245,24 @@ function showToast(message, type = 'success') {
 
 function showConfirmModal(title, message, onConfirm) {
   const modal = document.getElementById('confirmModal');
+  if(modal.open) return;
   document.getElementById('confirmModalTitle').textContent = title;
   document.getElementById('confirmModalMessage').textContent = message;
-  modal.classList.remove('hidden');
+  modal.showModal();
 
   const okBtn = document.getElementById('confirmModalOk');
   const cancelBtn = document.getElementById('confirmModalCancel');
 
   const cleanup = () => {
-    modal.classList.add('hidden');
+    modal.oncancel=null;
+    modal.close();
     okBtn.onclick = null;
     cancelBtn.onclick = null;
   };
 
   okBtn.onclick = () => { cleanup(); onConfirm(); };
   cancelBtn.onclick = cleanup;
+  modal.oncancel = cleanup;
 }
 
 // Chart.js рисует на canvas, поэтому палитра задаётся при создании графика.

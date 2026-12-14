@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const browserTest=require('./browser.cjs');
+if(!process.env.IRONLOG_ROOT) throw Error('Set IRONLOG_ROOT to the v18.5 directory');
+browserTest(async page=>{
+  await page.evaluate(async()=>{
+    enterSession();
+    Object.assign(getActiveDraft().exercises[0].sets[0],{weight:'55',reps:'7',done:true});
+    await saveCurrentWorkout();
+    enterSession();
+    Object.assign(getActiveDraft().exercises[0].sets[0],{weight:'73',reps:'4',done:true});
+    saveDrafts();
+    switchTab('history');
+    document.querySelector('[data-action=toggle-history]').click();
+    document.querySelector('[data-action=edit-history]').click();
+    state.editDraft.exercises[0].sets[0].weight='63';
+    saveDrafts();
+  });
+  await page.route('http://localhost:8144/**',route=>route.fulfill({path:path.join(__dirname,'..',new URL(route.request().url()).pathname.slice(1)||'index.html')}));
+  for(let i=0;i<2;i++){
+    await page.reload();
+    await page.waitForFunction(()=>window.ironlogReady);
+    assert.deepEqual(await page.evaluate(()=>[IRONLOG_RELEASE.version,state.history[0].exercises[0].sets[0].weight,state.editDraft.exercises[0].sets[0].weight,state.drafts[state.activeDay].exercises[0].sets[0].weight,localStorage.getItem(STORAGE_KEYS.DRAFT),localStorage.getItem(STORAGE_KEYS.EDIT)]),['v18.7.1','55','63','73',null,null]);
+  }
+  assert.ok(await page.evaluate(()=>{if(releaseDialog.open)releaseDialog.close();return saveCurrentWorkout()}));
+  await page.reload();
+  await page.waitForFunction(()=>window.ironlogReady);
+  assert.deepEqual(await page.evaluate(()=>[state.history[0].exercises[0].sets[0].weight,state.editingWorkoutId,getActiveDraft().exercises[0].sets[0].weight]),['63',null,'73']);
+  console.log('OK v18.5 upgrade with unfinished workout and active edit');
+}).catch(e=>{console.error(e);process.exitCode=1});

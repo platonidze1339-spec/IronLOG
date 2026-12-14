@@ -242,6 +242,7 @@ function initSideMenu() {
     tabs.append(button);
   });
   document.getElementById('menuOpen').onclick = () => {
+    if(menu.open) return;
     menu.querySelectorAll('[data-route]').forEach(btn =>
       btn.setAttribute('aria-current',btn.dataset.route === state.activeTab ? 'page' : 'false'));
     menu.showModal();
@@ -256,4 +257,20 @@ function initSideMenu() {
     else if (item.dataset.route !== state.activeTab) switchTab(item.dataset.route);
   };
   mobile.addEventListener('change',()=>{ if (!mobile.matches && menu.open) menu.close(); });
+}
+
+
+function initNavigationEvents() {
+  // Навигация
+  initCompactDock();
+  document.querySelectorAll('.glass-tabs').forEach(bar => {
+    initGlassMotion(bar);
+    enableGlassDrag(bar);
+  });
+  document.getElementById('faqShortcut').onclick = () => {
+    switchTab(state.activeTab === 'faq' ? lastMainTab : 'faq');
+  };
+  document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
 }

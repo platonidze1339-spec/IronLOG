@@ -6,8 +6,8 @@ function buildSingleTemplateCardHtml(tpl, prefix) {
   const isWomen = tpl.category === 'women';
   const badgeClass = isWomen
     ? 'bg-pink-500/15 text-pink-300 border border-pink-500/30'
-    : 'bg-[#b8ff3b]/15 text-[#b8ff3b]';
-  const dayTitleClass = isWomen ? 'text-pink-300' : 'text-[#b8ff3b]';
+    : 'bg-primary/15 text-highlight';
+  const dayTitleClass = isWomen ? 'text-pink-300' : 'text-highlight';
   const totalEx = tpl.days.reduce((sum, d) => sum + d.exercises.length, 0);
 
   const daysPreviewHtml = tpl.days.map(d => `
@@ -28,7 +28,7 @@ function buildSingleTemplateCardHtml(tpl, prefix) {
   `).join('');
 
   return `
-    <div class="bg-[#0c0d10] rounded-2xl border ${isWomen ? 'border-pink-500/25' : 'border-borderSubtle'} overflow-hidden">
+    <div class="bg-surfaceInput rounded-2xl border ${isWomen ? 'border-pink-500/25' : 'border-borderSubtle'} overflow-hidden">
       <div class="p-3.5 space-y-2">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
@@ -46,7 +46,7 @@ function buildSingleTemplateCardHtml(tpl, prefix) {
             Состав (${totalEx} упр.) ▾
           </button>
           <button type="button" data-action="apply-template" data-tpl-id="${tpl.id}"
-            class="px-3.5 py-1.5 rounded-xl bg-[#b8ff3b] hover:bg-[#c8ff66] active:scale-95 text-black text-xs font-extrabold transition">
+            class="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primaryHover active:scale-95 text-black text-xs font-extrabold transition">
             Выбрать
           </button>
         </div>
@@ -106,4 +106,29 @@ function applyProgramTemplate(templateId) {
   } else {
     doApply();
   }
+}
+
+
+function initTemplateEvents() {
+  document.querySelectorAll('.empty-setup-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.emptySetupTab = btn.dataset.emptyTab;
+      renderEmptySetupTabs();
+    });
+  });
+
+  initBuilder();
+  // Делегация кликов по карточкам шаблонов
+  ['emptyTemplatesList', 'profileTemplatesList'].forEach(containerId => {
+    document.getElementById(containerId).addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'toggle-tpl-preview') {
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.classList.toggle('hidden');
+      } else if (btn.dataset.action === 'apply-template') {
+        applyProgramTemplate(btn.dataset.tplId);
+      }
+    });
+  });
 }

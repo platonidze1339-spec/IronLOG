@@ -1,9 +1,18 @@
+/* Базовая палитра и роли компонентов. Tailwind использует эти же переменные. */
+:root {
+  --primary-hover:#c8ff66; --glow-rgb:184,255,59;
+  --base-bg:#0c0d10; --base-card:#16181f; --base-line:#262934;
+  --base-primary:#b8ff3b; --base-warmup:#ff6b2b;
+  --bg-app:var(--base-bg); --bg-card:var(--base-card); --bg-input:var(--base-bg);
+  --border-subtle:var(--base-line); --accent-text:var(--base-primary);
+  --warmup-text:var(--base-warmup);
+}
 * {
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
 html, body {
-  background-color: #0c0d10;
+  background-color: var(--bg-app);
   color: #f3f4f6;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overscroll-behavior-y: none;
@@ -26,7 +35,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0d10;
+  background: var(--base-bg);
 }
 ::-webkit-scrollbar-thumb {
   background: #2a2e3b;
@@ -80,12 +89,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .bp-line b { min-width:24px; text-align:center; }
 .bp button,.bp input,#exPreset { padding:10px 12px; border:1px solid #33353e; border-radius:12px; background:#101115; color:#f4f4f5; font-weight:650; }
 .bp input,#exPreset { width:100%; min-width:0; }
-.bp input[type=number] { width:54px; text-align:center; color:#b8ff3b; padding:7px 3px; }
+.bp input[type=number] { width:54px; text-align:center; color:var(--base-primary); padding:7px 3px; }
 .bp button { min-height:40px; min-width:40px; cursor:pointer; }
 .bp button:disabled { opacity:.45; cursor:default; }
-.bp button:not(:disabled):hover,.bp input:focus { border-color:#b8ff3b; }
+.bp button:not(:disabled):hover,.bp input:focus { border-color:var(--base-primary); }
 .bp-wrap button { font-size:13px; }
-.bp button[aria-pressed=true],.bp .bp-save { color:#101115; background:#b8ff3b; border-color:#b8ff3b; font-weight:800; }
+.bp button[aria-pressed=true],.bp .bp-save { color:#101115; background:var(--base-primary); border-color:var(--base-primary); font-weight:800; }
 .bp .bp-save { padding:14px; }
 .bp-label { display:block; font-size:12px; font-weight:650; color:#a1a1aa; }
 .bp-row { padding:10px 0; border-bottom:1px solid #303139; }
@@ -93,7 +102,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .bp-list button { width:100%; text-align:left; display:flex; justify-content:space-between; gap:10px; border:0; border-radius:0; padding:13px; overflow-wrap:anywhere; }
 .bp-list button+button { border-top:1px solid #25262d; }
 .bp-list button:not(:disabled):hover { background:#202229; }
-.bp-list span,.bp-swap { color:#b8ff3b; }
+.bp-list span,.bp-swap { color:var(--base-primary); }
 .bp-swap { grid-column:1/-1; justify-self:start; font-size:12px; font-weight:700; padding:6px; }
 #exerciseModalForm,#swapModalForm { max-height:90dvh; overflow:auto; }
 #exPreset { margin-top:5px; font-size:14px; }
@@ -103,15 +112,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 #profileTabStats h3 { font-size:17px; font-weight:850; margin-bottom:12px; }
 #profileTabStats p { color:#a1a1aa; font-size:12px; line-height:1.55; margin:10px 0 22px; }
 .life-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.life-grid > div,.life-leader { background:#0c0d10; border:1px solid #303139; padding:14px; border-radius:15px; }
+.life-grid > div,.life-leader { background:var(--base-bg); border:1px solid #303139; padding:14px; border-radius:15px; }
 #profileTabStats span { font-size:12px; font-weight:600; color:#b5b5bf; display:block; }
 #profileTabStats strong { display:block; font-size:clamp(16px,4.6vw,20px); font-weight:850; line-height:1.25; margin-top:6px; overflow-wrap:anywhere; }
 .life-grid .life-total { grid-column:1/-1; background:linear-gradient(115deg,#212b16,#11150e); border-color:#45572b; }
-#profileTabStats .life-total strong { color:#b8ff3b; font-size:clamp(24px,7vw,32px); }
+#profileTabStats .life-total strong { color:var(--base-primary); font-size:clamp(24px,7vw,32px); }
 .life-grid > div:nth-child(2) { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; }
 #profileTabStats .life-grid > div:nth-child(2) strong { margin:0; }
 .life-leader { margin-top:8px; }
-.life-leader b { display:block; font-size:13px; color:#b8ff3b; margin-top:5px; }
+.life-leader b { display:block; font-size:13px; color:var(--base-primary); margin-top:5px; }
 .life-leader + .life-leader b { color:#ff955f; }
 
 /* Редактор дня и конструктор */
@@ -125,16 +134,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .ex-heading button { background:transparent; color:#a9abb6; border-color:transparent; font-size:22px; }
 .ex-heading button:hover { color:#ff8585; }
 .ex-count span,.program-day p { font-size:12px; color:#a9abb6; }
-.ex-step { background:#0c0d10; border:1px solid #303139; border-radius:12px; gap:0; }
+.ex-step { background:var(--base-bg); border:1px solid #303139; border-radius:12px; gap:0; }
 .ex-step button { background:transparent; border:0; color:#ecedf1; font-size:21px; }
 .ex-step button:active,.program-day button:active { background:#34363c; }
 .ex-step button:disabled,.program-tools button:disabled { opacity:.35; }
-.bp .ex-step input[type=number],.program-day .ex-step input { background:transparent; padding:0; border:0; width:32px; text-align:center; font-size:16px; font-weight:800; color:#b8ff3b; appearance:textfield; }
+.bp .ex-step input[type=number],.program-day .ex-step input { background:transparent; padding:0; border:0; width:32px; text-align:center; font-size:16px; font-weight:800; color:var(--base-primary); appearance:textfield; }
 .program-tools,.day-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .program-tools { width:100%; max-width:365px; }
 .program-tools #programEditBtn,.day-tools button { background:#202229; border:1px solid #383a44; color:white; }
-.program-tools #programEditBtn[aria-pressed=true],.day-tools button[aria-pressed=true] { border-color:#b8ff3b; color:#b8ff3b; }
-.day-tools button:last-child { background:#b8ff3b; color:#101115; border-color:#b8ff3b; }
+.program-tools #programEditBtn[aria-pressed=true],.day-tools button[aria-pressed=true] { border-color:var(--base-primary); color:var(--base-primary); }
+.day-tools button:last-child { background:var(--base-primary); color:#101115; border-color:var(--base-primary); }
 .program-day { background:#17191f; border:1px solid #2c2e37; padding:16px; border-radius:18px; overflow-wrap:anywhere; }
 .program-day header { margin-bottom:14px; }
 .program-day h3 { font-size:18px; font-weight:850; letter-spacing:-.02em; }
@@ -142,9 +151,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .day-options button { color:#c6c8ce; font-size:12px; }
 .day-options button:last-child { color:#ff8585; }
 .day-item { border-top:1px solid #303139; margin-top:10px; padding-bottom:0; gap:4px; }
-.day-item b,.day-swap { color:#b8ff3b; }
+.day-item b,.day-swap { color:var(--base-primary); }
 .program-day .day-swap { font-size:12px; white-space:nowrap; padding:2px; }
-.day-item select,.day-item input { width:100%; min-width:0; background:#0c0d10; border:1px solid #303139; border-radius:10px; padding:10px; font-weight:600; font-size:14px; }
+.day-item select,.day-item input { width:100%; min-width:0; background:var(--base-bg); border:1px solid #303139; border-radius:10px; padding:10px; font-weight:600; font-size:14px; }
 .program-day,.bp-row { container-type:inline-size; }
 @container (max-width:305px) {
   .ex-count { position:relative; padding-top:21px; }
@@ -164,7 +173,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .winter body { background:radial-gradient(ellipse at 87% 0%,#124c5080,transparent 58%),radial-gradient(ellipse at 0% 40%,#202e5c70,transparent 55%),#07111f; background-attachment:fixed; }
 .winter .glass-panel { background:#081627f5; border-color:#284056; }
 .winter .bg-card,.winter .program-day,.winter #helpGuide details,.winter #helpNews article { background-color:#101f33; border-color:#243c52; }
-.winter main [class~="bg-[#0c0d10]"],.winter .bp button[aria-pressed=false],.winter .bp-list button { background-color:#091627; border-color:#243c52; }
+.winter main .bg-surfaceInput,.winter .bp button[aria-pressed=false],.winter .bp-list button { background-color:#091627; border-color:#243c52; }
 .winter main .text-zinc-400 { color:#a5bdd1; }
 .winter .text-zinc-500 { color:#8ca5bc; }
 .winter.festive body>header::after { content:""; position:absolute; inset:auto 0 -3px; height:6px; pointer-events:none; background:radial-gradient(circle at 10px 3px,#ff7182 2px,transparent 3px),radial-gradient(circle at 39px 3px,#ffd678 2px,transparent 3px),radial-gradient(circle at 68px 3px,#95ffcc 2px,transparent 3px),radial-gradient(circle at 97px 3px,#99dfff 2px,transparent 3px); background-size:116px 6px; filter:drop-shadow(0 1px 4px #80f3e77a); }
@@ -179,7 +188,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .season-switch { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; background:#0b1524; border:1px solid #334258; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; }
 :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled) { appearance:none; width:46px; height:26px; border-radius:99px; background:#525868; padding:3px; cursor:pointer; flex:none; }
 :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled)::before { content:""; display:block; width:20px; height:20px; border-radius:50%; background:white; transition:transform .18s; }
-:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked { background:#b8ff3b; }
+:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked { background:var(--base-primary); }
 :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked::before { transform:translateX(20px); background:#102036; }
 
 /* FAQ */
@@ -187,7 +196,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .help-head,.help-tabs,#helpGuide summary,#helpNews article { display:flex; align-items:center; gap:12px; }
 .help-head,#helpGuide summary { justify-content:space-between; }
 .help-head h2 { font-size:28px; font-weight:900; letter-spacing:-.04em; }
-.help-head span,#helpNews b { color:#b8ff3b; background:#b8ff3b12; font-size:12px; padding:5px 10px; font-weight:800; border-radius:9px; }
+.help-head span,#helpNews b { color:var(--base-primary); background:#b8ff3b12; font-size:12px; padding:5px 10px; font-weight:800; border-radius:9px; }
 html { --faq-base:#101115; --faq-edge:#303139; --faq-selected:#25272d; --faq-ring:#42454e; --faq-text:#f2f3f6; --faq-muted:#b1b2bd; }
 html.winter { --faq-base:#091827; --faq-edge:#243c52; --faq-selected:#18344a; --faq-ring:#2c5166; --faq-text:#def5ff; --faq-muted:#a5bdd1; }
 .help-tabs { margin:16px 0; gap:4px; background:var(--faq-base); border:1px solid var(--faq-edge); border-radius:14px; padding:4px; }
@@ -203,7 +212,7 @@ html.winter { --faq-base:#091827; --faq-edge:#243c52; --faq-selected:#18344a; --
 #helpGuide details,#helpNews article { background:#17191f; border:1px solid #303139; margin-bottom:8px; border-radius:15px; }
 #helpGuide summary { list-style:none; font-size:14px; font-weight:700; padding:15px; cursor:pointer; }
 #helpGuide summary::-webkit-details-marker { display:none; }
-#helpGuide summary::after { content:"+"; color:#b8ff3b; font-size:20px; line-height:1; }
+#helpGuide summary::after { content:"+"; color:var(--base-primary); font-size:20px; line-height:1; }
 #helpGuide details[open] summary::after { content:"−"; }
 #helpGuide details[open] { border-color:#b8ff3b70; }
 #tab-faq p { color:#becbd9; font-size:14px; line-height:1.6; }
@@ -223,6 +232,9 @@ html.winter { --faq-base:#091827; --faq-edge:#243c52; --faq-selected:#18344a; --
 
 /* Общая зимняя палитра. Базовые стили v14 действуют без класса winter. */
 html.winter {
+  --primary-hover:#ace8f8; --glow-rgb:152,222,241;
+  --bg-app:#07111f; --bg-card:var(--panel); --bg-input:var(--night);
+  --border-subtle:var(--edge); --accent-text:var(--ice); --warmup-text:var(--warm);
   --night:#091827;
   --panel:#101f33;
   --edge:#284158;
@@ -231,57 +243,57 @@ html.winter {
   --ice:#a3dff1;
   --bright:#def5ff;
   --warm:#ffc18b;
-  background:#07111f;
+  background:var(--bg-app);
   color-scheme:dark;
 }
 .winter body ::selection { background:#32627e; color:white; }
 .winter .border-borderSubtle,.winter [class*="border-borderSubtle/"] { border-color:var(--edge); }
-.winter :is([class~="bg-[#0c0d10]"],[class*="bg-[#0c0d10]/"],.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,.day-tools button,.season-switch),
+.winter :is(.bg-surfaceInput,.bg-surfaceInput\/80,.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,.day-tools button,.season-switch),
 .winter #exPreset,.winter .program-tools #programEditBtn {
-  background-color:var(--night); border-color:var(--edge); color:#c8dce9;
+  background-color:var(--bg-input); border-color:var(--border-subtle); color:#c8dce9;
 }
 .winter [class*="bg-card/"],.winter .bp-list,.winter .bp-row,.winter .day-item { border-color:var(--edge); }
 .winter [class*="bg-card/"] { background-color:#101f33ed; }
 .winter .bg-borderSubtle { background-color:var(--edge); }
 .winter .bp-list button:not(:disabled):hover,.winter .ex-step button:active { background-color:#203e56; }
-.winter [class~="text-[#b8ff3b]"],.winter .bp-list span,.winter .day-swap,.winter .day-item b,
+.winter .text-highlight,.winter .bp-list span,.winter .day-swap,.winter .day-item b,
 .winter .life-leader b,.winter .bp .ex-step input[type=number],.winter .program-day .ex-step input,
-.winter #profileTabStats .life-total strong,.winter [class*="hover:text-[#b8ff3b]"]:hover { color:var(--ice); }
+.winter #profileTabStats .life-total strong,.winter [class*="hover:text-highlight"]:hover { color:var(--ice); }
 .winter .life-grid .life-total { background:linear-gradient(115deg,#183d54,#102538); border-color:#305970; }
-.winter [class*="border-[#b8ff3b]"]:not([class*="focus:border-"]):not([class*="hover:border-"]) { border-color:var(--outline); }
-.winter :is([class~="bg-[#b8ff3b]/10"],[class~="bg-[#b8ff3b]/15"],[class~="bg-[#b8ff3b]/20"]) { background-color:var(--selected); }
-.winter [class~="bg-[#b8ff3b]"] { background-color:#8ed4ec; border-color:#99d9e8; }
-.winter [class~="bg-[#b8ff3b]/30"] { background-color:#29516d; }
-.winter [class~="bg-[#b8ff3b]/65"] { background-color:#548da8; }
-.winter [class~="bg-[#b8ff3b]/75"] { background-color:#63a3bf; }
-.winter [class~="bg-[#b8ff3b]"].text-black,
+.winter [class*="border-primary"]:not([class*="focus:border-"]):not([class*="hover:border-"]) { border-color:var(--outline); }
+.winter :is(.bg-primary\/10,.bg-primary\/15,.bg-primary\/20) { background-color:var(--selected); }
+.winter .bg-primary { background-color:#8ed4ec; border-color:#99d9e8; }
+.winter .bg-primary\/30 { background-color:#29516d; }
+.winter .bg-primary\/65 { background-color:#548da8; }
+.winter .bg-primary\/75 { background-color:#63a3bf; }
+.winter .bg-primary.text-black,
 .winter .bp button[aria-pressed=true],.winter .bp .bp-save,
 .winter .program-tools #programEditBtn[aria-pressed=true],
 .winter .day-tools button[aria-pressed=true],.winter .day-tools button:last-child {
   background:var(--selected); color:var(--bright); border-color:var(--outline);
   box-shadow:inset 0 0 0 1px var(--outline);
 }
-.winter [class~="bg-[#b8ff3b]"] :is(.text-black,[class~="text-black/75"]) { color:#c1deef; }
-.winter [class~="bg-[#b8ff3b]"].text-black:hover,.winter .bp .bp-save:hover,
-.winter .day-tools button:last-child:hover,.winter [class*="hover:bg-[#b8ff3b]"]:hover { background:#224761; }
-.winter [class*="hover:border-[#b8ff3b]"]:hover,.winter .bp button:not(:disabled):hover,
+.winter .bg-primary :is(.text-black,.text-black\/75) { color:#c1deef; }
+.winter .bg-primary.text-black:hover,.winter .bp .bp-save:hover,
+.winter .day-tools button:last-child:hover,.winter [class*="hover:bg-primary"]:hover { background:#224761; }
+.winter [class*="hover:border-primary"]:hover,.winter .bp button:not(:disabled):hover,
 .winter :is(input,textarea,select):focus { border-color:#77b7d2; }
 .winter input[type=checkbox] { accent-color:#8ed4ec; }
 .winter :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked { background:#90d3ea; }
 .winter :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked::before { background:#10283b; }
 .winter #workoutProgressBar { background:linear-gradient(90deg,#579dcb,#9de6ea); }
 .winter .set-row-done:not(.set-row-warmup) { background:linear-gradient(90deg,#183d51,#102739); border-color:#396c82!important; }
-.winter .set-row-done:not(.set-row-warmup) button[class~="bg-[#b8ff3b]"] { background:#30617b; color:#e4fcff; border-color:#74bfd5; }
-.winter [class~="text-[#ff6b2b]"],.winter .life-leader + .life-leader b { color:var(--warm); }
-.winter [class~="bg-[#ff6b2b]"] { background-color:#743f35; border-color:#aa6953; color:#fff2eb; }
+.winter .set-row-done:not(.set-row-warmup) button.bg-primary { background:#30617b; color:#e4fcff; border-color:#74bfd5; }
+.winter .text-warmupText,.winter .life-leader + .life-leader b { color:var(--warm); }
+.winter .bg-warmup { background-color:#743f35; border-color:#aa6953; color:#fff2eb; }
 .winter button:focus-visible { outline:2px solid #98dceb; outline-offset:2px; }
 
 /* Обычная тема. Кнопки используют те же цвета, что и вкладки FAQ. */
 html:not(.winter) :is(.empty-setup-tab,.profile-drawer-tab,
   .metric-btn,.history-filter-btn,.timer-preset-btn,.day-swap,.bp button,
-  button[class~="bg-[#0c0d10]"],button[class~="bg-card"],button[data-action="select-volume-muscle"],
-  label[class~="bg-[#0c0d10]"],.day-tools button,#programEditBtn,
-  button[class~="bg-[#b8ff3b]/10"]:not([data-action="add-set"]),button[class~="bg-[#b8ff3b]/20"]) {
+  button.bg-surfaceInput,button.bg-card,button[data-action="select-volume-muscle"],
+  label.bg-surfaceInput,.day-tools button,#programEditBtn,
+  button.bg-primary\/10:not([data-action="add-set"]),button.bg-primary\/20) {
   background:var(--faq-base);
   border-color:var(--faq-edge);
   color:var(--faq-muted);
@@ -289,8 +301,8 @@ html:not(.winter) :is(.empty-setup-tab,.profile-drawer-tab,
 html:not(.winter) :is(.empty-setup-tab,.profile-drawer-tab) {
   background:transparent;
 }
-html:not(.winter) :is(button[class~="bg-[#b8ff3b]"].text-black:not(.nav-btn):not([data-action="toggle-done"]),
-  button[data-action="select-volume-muscle"][class~="bg-[#b8ff3b]/15"],
+html:not(.winter) :is(button.bg-primary.text-black:not(.nav-btn):not([data-action="toggle-done"]),
+  button[data-action="select-volume-muscle"].bg-primary\/15,
   .bp button[aria-pressed=true],.bp .bp-save,.day-tools button[aria-pressed=true],
   .day-tools button:last-child,#programEditBtn[aria-pressed=true],
   #confirmModalOk,#cancelEditBtn) {
@@ -300,38 +312,38 @@ html:not(.winter) :is(button[class~="bg-[#b8ff3b]"].text-black:not(.nav-btn):not
   box-shadow:inset 0 0 0 1px var(--faq-ring);
 }
 
-html:not(.winter) :is(button [class~="text-[#b8ff3b]"],.bp-list button span,#headerProfileAvatar) {
+html:not(.winter) :is(button .text-highlight,.bp-list button span,#headerProfileAvatar) {
   color:var(--faq-text);
 }
 html:not(.winter) #headerProfileAvatar { background:var(--faq-selected); }
 html:not(.winter) .day-swap { padding-inline:9px; border:1px solid var(--faq-edge); }
-html:not(.winter) .set-row-done:not(.set-row-warmup) button[class~="bg-[#b8ff3b]/20"] {
+html:not(.winter) .set-row-done:not(.set-row-warmup) button.bg-primary\/20 {
   color:var(--faq-text); background:var(--faq-selected);
 }
-html:not(.winter) .set-row-warmup button[class~="bg-[#ff6b2b]"] {
+html:not(.winter) .set-row-warmup button.bg-warmup {
   background:#473126; color:#ffd3ae; border-color:#83563d;
 }
 html:not(.winter) button:focus-visible { outline:2px solid #c1c6d1; outline-offset:2px; }
 @media (hover:hover) {
-  html:not(.winter) :is(button[class~="bg-[#b8ff3b]"].text-black:not(.nav-btn):not([data-action="toggle-done"]),
-    button[class*="hover:bg-[#b8ff3b]"]:not([data-action="add-set"]),.bp button,.day-tools button,.day-swap,
-    .timer-preset-btn,button[class*="hover:border-[#b8ff3b]"],#programEditBtn,#confirmModalOk):not(:disabled):hover {
+  html:not(.winter) :is(button.bg-primary.text-black:not(.nav-btn):not([data-action="toggle-done"]),
+    button[class*="hover:bg-primary"]:not([data-action="add-set"]),.bp button,.day-tools button,.day-swap,
+    .timer-preset-btn,button[class*="hover:border-primary"],#programEditBtn,#confirmModalOk):not(:disabled):hover {
     color:var(--faq-text); background:#30323a; border-color:#555966;
   }
 }
-html:not(.winter) button[data-action="toggle-done"][class~="bg-card"] { color:#70737d; }
+html:not(.winter) button[data-action="toggle-done"].bg-card { color:#70737d; }
 html:not(.winter) .bp button[data-op="remove"] { background:transparent; border-color:transparent; }
 html:not(.winter) .bp button[data-op="remove"]:hover { color:#ff8585; }
 
 /* Акцент навигации и быстрых действий тренировки */
-:root { --action:#b8ff3b; --action-ink:#121907; --action-rgb:184,255,59; }
+:root { --action:var(--base-primary); --action-ink:#121907; --action-rgb:184,255,59; }
 html.winter { --action:#98def1; --action-ink:#092035; --action-rgb:152,222,241; }
 #tab-workout [data-action="select-day"][aria-current=true],
 #tab-workout button[data-action="toggle-done"].text-black {
   color:var(--action-ink); background:var(--action); border-color:var(--action);
   box-shadow:0 0 16px rgba(var(--action-rgb),.14);
 }
-#tab-workout [data-action="select-day"][aria-current=true] :is(button,[class~="text-black/75"]) { color:var(--action-ink); }
+#tab-workout [data-action="select-day"][aria-current=true] :is(button,.text-black\/75) { color:var(--action-ink); }
 #tab-workout [data-action="select-day"][aria-current=true] button:hover { color:white; }
 #tab-workout button[data-action="add-set"] {
   background:rgba(var(--action-rgb),.10); color:var(--action); border-color:rgba(var(--action-rgb),.34);
@@ -634,7 +646,7 @@ html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
   background:radial-gradient(ellipse at 0% 0%,#4186b852,transparent 72%),#10253c;
   border-color:#7ac8eeb0; color:white; box-shadow:inset 0 1px 0 #b6eaff13;
 }
-.winter #tab-workout #daySelector [aria-current=true] :is(button,[class~="text-black/75"]) { color:#dcf2ff; }
+.winter #tab-workout #daySelector [aria-current=true] :is(button,.text-black\/75) { color:#dcf2ff; }
 .winter #daySelector [aria-current=true]>div:first-child>div:first-child::before {
   content:""; display:inline-block; width:7px; height:7px; margin-right:6px; vertical-align:2px;
   background:#87dbff; border-radius:50%; box-shadow:0 0 6px #57c5ff66;
@@ -915,7 +927,7 @@ html:not(.winter) #tab-progress #chartEmptyState::before {
 .day-preview button:active,.session-bar button:active { transform:scale(.98); }
 .training-now :is(.app-header,.mobile-dock,#sideProfileTab,#daySelector,.winter-scene) { display:none!important; }
 html body.training-now>main { padding-top:env(safe-area-inset-top,0px); padding-bottom:calc(30px + env(safe-area-inset-bottom,0px)); }
-.training-now .session-bar { display:flex; margin-top:0!important; padding:6px 0; position:sticky; top:env(safe-area-inset-top,0px); background:#0c0d10; z-index:32; }
+.training-now .session-bar { display:flex; margin-top:0!important; padding:6px 0; position:sticky; top:env(safe-area-inset-top,0px); background:var(--base-bg); z-index:32; }
 .winter .training-now .session-bar { background:#091323; }
 .session-bar strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
 .session-bar button { color:var(--action); flex:none; padding:0 10px; background:rgba(var(--action-rgb),.08); }
@@ -1149,7 +1161,10 @@ html .desktop-tabs.many-tabs [data-tab=awards]::after {content:"Награды";
 /* Белая тема. Лайм используется для заливок, тёмный зелёный для текста. */
 html[data-theme=white] {
   color-scheme:light;
-  --paper:#f8f9f8; --field:#eff1ef; --edge:#d9ded8; --ink:#191d17; --sub:#596054;
+  --primary-hover:#ace736; --glow-rgb:102,155,33;
+  --bg-app:#f8f9f8; --bg-card:var(--paper); --bg-input:var(--field);
+  --border-subtle:var(--edge); --accent-text:var(--green); --warmup-text:#a34810;
+  --paper:var(--bg-app); --field:#eff1ef; --edge:#d9ded8; --ink:#191d17; --sub:#596054;
   --green:#426806; --tint:#effbda;
   --faq-base:var(--field); --faq-edge:var(--edge); --faq-selected:var(--tint);
   --faq-ring:#b1d77d; --faq-text:var(--ink); --faq-muted:var(--sub);
@@ -1163,7 +1178,7 @@ html[data-theme=white] {
   & :is(input,select,textarea):focus {border-color:#76a628;outline-color:var(--green)}
   & button:focus-visible {outline-color:var(--green)}
   & :is(.app-header,.session-summary,.bg-card,[class*="bg-card/"],.glass-panel,.program-day,.lab article,.lab details,#sideMenu,#profileDrawer,.exercise-card,.training-now .session-bar) {
-    background:var(--paper); border-color:var(--edge); color:var(--ink);
+    background:var(--bg-card); border-color:var(--border-subtle); color:var(--ink);
   }
   & :is(.border-borderSubtle,[class*="border-borderSubtle/"],.bp-row,.bp-list,.bp-list button,.day-item,.day-preview li,#sideMenu nav+nav) {border-color:var(--edge)}
   & .bg-borderSubtle {background:var(--edge)}
@@ -1172,11 +1187,11 @@ html[data-theme=white] {
   & :is(.text-zinc-400,.text-zinc-500,.text-zinc-600,.lab p,.lab small,.lab label,.day-preview small,.day-preview li span,.day-preview button:not([data-action=begin-session]),.bp-line label,.bp-label,#profileTabStats span,#profileTabStats p,.ex-heading strong span,.day-item strong span,.program-day p,.ex-count span,#sideHint,.rec-note,.weight-tip p,.cal-toolbar h3 span,.cal-key,.cal-detail p,.cal-event small,.cal-stats,.cal-grid small,.trend-tabs button,#powerDiff a) {color:var(--sub)}
   & :is(.text-pink-300,.text-red-400,.day-options button:last-child){color:#b72a40}
   & :is(.bg-red-500,.bg-red-600){color:white}
-  & :is([class~="text-[#ff6b2b]"],.text-orange-100,.text-orange-200,.cal-event em,.session-score,.rating-chip,.all-score){color:#a34810}
-  & :is([class~="bg-[#0c0d10]"],[class*="bg-[#0c0d10]/"],.season-switch,.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,#exPreset,.lab input,.lab select,#profSex,#recPick,.cal-detail,.cal-event,.cal-switch,.cal-stats div,.cal-grid button,.rec-options button,.trend-tabs button,#menuClose) {
-    background:var(--field);border-color:var(--edge);color:var(--ink)
+  & :is(.text-warmupText,.text-orange-100,.text-orange-200,.cal-event em,.session-score,.rating-chip,.all-score){color:var(--warmup-text)}
+  & :is(.bg-surfaceInput,.bg-surfaceInput\/80,.season-switch,.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,#exPreset,.lab input,.lab select,#profSex,#recPick,.cal-detail,.cal-event,.cal-switch,.cal-stats div,.cal-grid button,.rec-options button,.trend-tabs button,#menuClose) {
+    background:var(--bg-input);border-color:var(--border-subtle);color:var(--ink)
   }
-  & :is([class~="text-[#b8ff3b]"],.help-head span,#helpNews b,#helpGuide summary::after,.lab-value,.lab-profile,.lab a,.lab-result,.lab summary,.life-leader b,#profileTabStats .life-total strong,.bp-list span,.bp-swap,.day-item b,.day-swap,.rec-link,.rec-box summary,.weight-tip strong,.gain-chip,.cal-stats b,.cal-event::after,.session-bar button,#focusClock,#releaseVersion,#sideMenu header span,#sideMenu nav button[aria-current=page],.day-preview p,.bp .ex-step input[type=number],.program-day .ex-step input) {color:var(--green)}
+  & :is(.text-highlight,.help-head span,#helpNews b,#helpGuide summary::after,.lab-value,.lab-profile,.lab a,.lab-result,.lab summary,.life-leader b,#profileTabStats .life-total strong,.bp-list span,.bp-swap,.day-item b,.day-swap,.rec-link,.rec-box summary,.weight-tip strong,.gain-chip,.cal-stats b,.cal-event::after,.session-bar button,#focusClock,#releaseVersion,#sideMenu header span,#sideMenu nav button[aria-current=page],.day-preview p,.bp .ex-step input[type=number],.program-day .ex-step input) {color:var(--green)}
   & :is(.life-grid .life-total,.weight-tip,.rec-box,.award-list .won,.session-bar button){background:var(--tint);border-color:#cfe3ab}
   & :is(.award-list .won small,.award-list b,.trend-bars b,#recOverview h4){color:var(--ink)}
   & #profileTabSettings .season-switch {background:var(--field);border-color:var(--edge)}
@@ -1222,3 +1237,46 @@ html[data-theme=white] #faqShortcut[aria-current=page]{background:var(--action)}
 html[data-theme=white] #tab-workout .session-summary #statDuration {color:#924318}
 html[data-theme=white] #tab-workout .session-summary button#saveWorkoutBtn {color:var(--ink);background:var(--action)}
 html[data-theme=white] #tab-workout .session-summary #workoutProgressBar {background:#94db25}
+
+/* Сохранение и отмена последнего удаления */
+.day-preview [data-action=begin-session] {margin:0 0 12px}
+#exerciseList input[aria-invalid=true]{border:2px solid #ee6259}
+#toastInner{max-width:90vw;white-space:normal;text-align:center}
+.save-dialog,#undoSet{
+  color:var(--faq-text);background:var(--faq-base);border:1px solid var(--faq-ring);
+  border-radius:18px;box-shadow:0 10px 38px #0004;width:min(410px,calc(100% - 28px))
+}
+.save-dialog{margin:auto;padding:20px;max-height:90dvh;overflow:auto}
+.save-dialog::backdrop{background:#05080bb0}
+.save-dialog h2{font-size:20px;font-weight:800}
+.save-dialog p{font-size:14px;color:var(--faq-muted);margin:10px 0 16px}
+.save-dialog button,#undoSet button{padding:10px 12px;border-radius:12px;min-height:44px;font-size:14px;font-weight:750}
+.save-dialog button{width:100%;margin-top:7px;background:var(--faq-selected)}
+#chooseSets [value=all],#conflictExport,#undoSet button{background:var(--action);color:var(--action-ink)}
+#undoSet:not([hidden]){display:flex;position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;z-index:45;font-size:13px}
+#undoSet span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(:has(#tab-workout:not(.hidden))) #undoSet{display:none}
+#daySelector .day-choice{color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;max-width:100%;vertical-align:top}
+#daySelector .day-choice:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+dialog.editor-dialog {
+  margin:auto; padding:0; border:0; color:inherit; background:transparent;
+  width:min(24rem,calc(100% - 2rem)); max-width:none; max-height:90dvh; overflow:auto;
+}
+dialog.editor-dialog::backdrop { background:rgb(0 0 0 / 75%); backdrop-filter:blur(8px); }
+html:has(dialog.editor-dialog[open]) { overflow:hidden; }
+
+#storageInfo [hidden],#storageWarning[hidden]{display:none}
+#storageMeter{width:100%;height:8px;accent-color:var(--action)}
+#storageInfo button{width:100%;justify-content:center;text-align:center}
+#storageWarning{position:sticky;top:0;z-index:90;background:#ffe5a0;color:#28200d;padding:12px;text-align:center;font-weight:700}
+
+/* FAQ — согласованные цвета вопросов, ответов и истории обновлений. */
+#helpGuide summary, #helpNews h4 {color:var(--faq-text)}
+html[data-theme=white] :is(#helpGuide details,#helpNews article) {
+  background:var(--bg-card); border-color:var(--faq-edge); color:var(--faq-text);
+}
+html[data-theme=white] #helpGuide details[open] {border-color:var(--faq-ring)}
+html[data-theme=white] :is(#helpGuide summary::after,#helpNews li::marker) {color:var(--accent-text)}
+html[data-theme=white] #tab-faq p,html[data-theme=white] #helpNews article ul {color:var(--faq-muted)}
+html.winter #helpGuide summary::after {color:var(--ice)}

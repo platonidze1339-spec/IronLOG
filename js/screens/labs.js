@@ -82,7 +82,7 @@ function renderStrength(preserve=false){
   const root=document.getElementById('tab-strength');
   const get=id=>root.querySelector('#'+id);
   const saved=preserve&&get('powerEx')&&['powerEx','powerValue','powerReps'].map(id=>get(id).value);
-  const records=strengthRecords();
+  const records=historyStats(strengthRecords);
   const kg=parseWeight(state.profile.weight),age=Number(state.profile.age),sex=state.profile.sex;
   const missing=[!['m','f'].includes(sex)&&'пол',!kg&&'вес',!age&&'возраст'].filter(Boolean);
   const profile=missing.length?'Заполнить профиль · '+missing.join(', '):
@@ -157,7 +157,7 @@ function awardData(){
   const moves=new Set(),weeks=new Set(),months=new Set();
   for(const w of state.history){
     const checked=usesChecks(w.exercises);
-    const total=workoutTotals(w);
+    const total=HistoryData.summary(w);
     if(!total.sets) continue;
     count++;sets+=total.sets;kg+=total.tonnage;minutes+=Math.max(0,Number(w.durationSec)||0)/60;
     weeks.add(getWeekKeyFromISO(w.date));months.add(w.date.slice(0,7));
@@ -184,7 +184,7 @@ function awardData(){
   return groups.flatMap(([label,value,goals,names],i)=>goals.map((goal,j)=>({label,value,goal,name:names.split('|')[j],level:j+1,group:i,done:value>=goal})));
 }
 function renderAwards(){
-  const root=document.getElementById('tab-awards'),items=awardData(),got=items.filter(a=>a.done).length;
+  const root=document.getElementById('tab-awards'),items=historyStats(awardData),got=items.filter(a=>a.done).length;
   root.innerHTML=`<h2>Достижения</h2><article><h3>Твоя коллекция</h3><b class="lab-value">${got} / ${items.length}</b><progress value="${got}" max="${items.length}"></progress><p>За всю сохранённую историю. Активные недели и месяцы не обязательно идут подряд.</p></article>
     <div class="cal-switch"><button data-filter-award="near">Ближайшие</button><button data-filter-award="won">Получены</button><button data-filter-award="all">Все</button></div><div class="award-list"></div>`;
   function show(filter){

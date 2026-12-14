@@ -13,12 +13,18 @@ const LOCAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './tailwind.css',
+  './vendor/chart.umd.js',
   './js/release.js',
   './js/templates.js',
   './js/state.js',
+  './js/workout-model.js',
   './js/pwa.js',
   './js/utils.js',
+  './js/write-queue.js',
+  './js/history-db.js',
+  './js/history-data.js',
   './js/storage.js',
+  './js/backup.js',
   './js/screens/templates-catalog.js',
   './js/screens/profile.js',
   './js/screens/builder.js',
@@ -29,6 +35,7 @@ const LOCAL_ASSETS = [
   './js/screens/labs.js',
   './js/screens/recovery.js',
   './js/screens/workout.js',
+  './js/screens/history-list.js',
   './js/screens/history.js',
   './js/screens/progress.js',
   './js/screens/volume.js',
@@ -38,7 +45,6 @@ const LOCAL_ASSETS = [
 ];
 
 const CDN_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
 ];
 

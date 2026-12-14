@@ -33,7 +33,7 @@ function updateSessionTimerUI() {
     if (focusClock) focusClock.textContent = el.textContent;
     const preview = document.getElementById('previewClock');
     if (preview) preview.textContent = el.textContent;
-    el.className = 'font-extrabold text-[#b8ff3b] tabular-nums';
+    el.className = 'font-extrabold text-highlight tabular-nums';
     dot.classList.remove('hidden');
     resetBtn.classList.remove('hidden');
   } else {
@@ -119,11 +119,117 @@ function startTimer(seconds = null) {
   timerState.endTime = Date.now() + timerState.secondsLeft * 1000;
   updateTimerUI();
   timerState.intervalId = setInterval(syncTimerTick, 500);
+  rememberRest();
 }
 
 function stopTimer() {
   clearInterval(timerState.intervalId);
   timerState.running = false;
   timerState.endTime = null;
+  rememberRest();
   updateTimerUI();
+}
+
+// Отдых принадлежит вкладке, чтобы два открытых дневника не меняли таймер друг друга.
+const restKey='ironlog_rest_deadline';
+function rememberRest() {
+  try {
+    if (timerState.running) sessionStorage.setItem(restKey,String(timerState.endTime));
+    else sessionStorage.removeItem(restKey);
+  } catch {}
+}
+function restoreRest() {
+  let end;
+  try { end=Number(sessionStorage.getItem(restKey)); } catch { return; }
+  if (!Number.isFinite(end) || end<=Date.now()) { rememberRest(); return; }
+  timerState.secondsLeft=Math.ceil((end-Date.now())/1000);
+  startTimer();
+  timerState.endTime=end;
+  rememberRest();
+  document.getElementById('timerWidget').classList.remove('hidden');
+}
+
+
+function initTimerEvents() {
+  // Таймер длительности тренировки
+  document.getElementById('sessionTimerToggle').addEventListener('click', () => {
+    if (state.editingWorkoutId) return;
+    const draft = getOrCreateDraft(state.activeDay);
+    if (draft && !draft.startedAt) {
+      draft.startedAt = Date.now();
+      saveDrafts();
+      updateSessionTimerUI();
+      showToast('Отсчёт тренировки запущен ⏱');
+    }
+  });
+
+  document.getElementById('sessionTimerReset').addEventListener('click', () => {
+    if (state.editingWorkoutId) return;
+    const draft = getOrCreateDraft(state.activeDay);
+    if (!draft) return;
+    draft.startedAt = null;
+    saveDrafts();
+    updateSessionTimerUI();
+    showToast('Время сессии сброшено', 'info');
+  });
+
+  sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+
+  // Таймер отдыха
+  const timerWidget = document.getElementById('timerWidget');
+  document.getElementById('headerTimerBtn').addEventListener('click', () => timerWidget.classList.toggle('hidden'));
+  document.getElementById('closeTimerWidget').addEventListener('click', () => timerWidget.classList.add('hidden'));
+  document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sec = parseInt(btn.dataset.preset, 10);
+      state.settings.defaultRestSeconds = sec;
+      saveSettings();
+      startTimer(sec);
+    });
+  });
+  document.getElementById('timerToggleBtn').addEventListener('click', () => {
+    if (timerState.running) stopTimer(); else startTimer();
+  });
+  document.getElementById('timerPlus15').addEventListener('click', () => {
+    timerState.secondsLeft += 15;
+    if (timerState.running && timerState.endTime) timerState.endTime += 15000;
+    rememberRest();
+    updateTimerUI();
+  });
+  document.getElementById('timerMinus15').addEventListener('click', () => {
+    timerState.secondsLeft = Math.max(0, timerState.secondsLeft - 15);
+    if (timerState.running && timerState.endTime) {
+      timerState.endTime = Date.now() + timerState.secondsLeft * 1000;
+      if (timerState.secondsLeft <= 0) stopTimer();
+      rememberRest();
+    }
+    updateTimerUI();
+  });
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    stopTimer();
+    timerState.secondsLeft = timerState.defaultSeconds;
+    updateTimerUI();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      syncTimerTick();
+      updateSessionTimerUI();
+      const draft = state.activeTab === 'workout' ? getActiveDraft() : null;
+      if (draft) document.getElementById('workoutDate').value = draft.date;
+    }
+  });
+
+  const autoTimerCb = document.getElementById('autoStartTimerCheckbox');
+  autoTimerCb.checked = state.settings.autoStartTimer;
+  autoTimerCb.addEventListener('change', (e) => {
+    state.settings.autoStartTimer = e.target.checked;
+    saveSettings();
+  });
+
+  timerState.defaultSeconds = state.settings.defaultRestSeconds || 90;
+  timerState.secondsLeft = timerState.defaultSeconds;
+  updateTimerUI();
+  restoreRest();
+  ['pointerdown', 'touchend', 'keydown'].forEach(type =>
+    document.addEventListener(type, unlockAudio, { passive: true }));
 }

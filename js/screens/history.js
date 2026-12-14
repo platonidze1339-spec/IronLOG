@@ -9,12 +9,13 @@ function renderActivityHeatmap() {
   const currentMonday = getWeekMonday(today);
   const startMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - (WEEKS - 1) * 7);
 
+  const startISO = formatISODate(startMonday);
   const byDate = {};
   state.history.forEach(w => {
-    if (!w.date) return;
+    if (!w.date || w.date<startISO || w.date>todayISO) return;
     if (!byDate[w.date]) byDate[w.date] = { workouts: [], totalSets: 0, totalTonnage: 0, totalDuration: 0 };
     byDate[w.date].workouts.push(w);
-    const totals = workoutTotals(w);
+    const totals = HistoryData.summary(w);
     byDate[w.date].totalSets += totals.sets;
     byDate[w.date].totalTonnage += totals.tonnage;
     byDate[w.date].totalDuration += Number(w.durationSec) || 0;
@@ -22,7 +23,6 @@ function renderActivityHeatmap() {
 
   const cutoff30 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
   const cutoff30ISO = formatISODate(cutoff30);
-  const startISO = formatISODate(startMonday);
   let count30 = 0, countPeriod = 0;
   state.history.forEach(w => {
     if (w.date >= cutoff30ISO && w.date <= todayISO) count30++;
@@ -53,22 +53,22 @@ function renderActivityHeatmap() {
       const info = byDate[iso];
       const isSelected = state.selectedHeatmapDate === iso;
 
-      let colorClass = 'bg-[#0c0d10] border-borderSubtle/60';
+      let colorClass = 'bg-surfaceInput border-borderSubtle/60';
       if (isFuture) {
         colorClass = 'bg-transparent border-transparent pointer-events-none';
       } else if (info) {
         if (info.totalSets >= 19 || info.workouts.length > 1) {
-          colorClass = 'bg-[#b8ff3b] border-[#b8ff3b]';
+          colorClass = 'bg-primary border-primary';
         } else if (info.totalSets >= 11) {
-          colorClass = 'bg-[#b8ff3b]/65 border-[#b8ff3b]/70';
+          colorClass = 'bg-primary/65 border-primary/70';
         } else {
-          colorClass = 'bg-[#b8ff3b]/30 border-[#b8ff3b]/40';
+          colorClass = 'bg-primary/30 border-primary/40';
         }
       }
 
       const reason=!info && !isFuture && dayReason(iso);
       const ring = isSelected ? 'ring-2 ring-white ring-offset-1 ring-offset-card' : '';
-      const todayMark = iso === todayISO && !isSelected ? 'ring-1 ring-[#ff6b2b]/80' : '';
+      const todayMark = iso === todayISO && !isSelected ? 'ring-1 ring-warmup/80' : '';
 
       cells += `
         <button type="button" data-rest="${reason||0}" data-action="heatmap-day" data-date="${iso}" title="${formatDateRU(iso)} ${reasonNames[reason]||''}"
@@ -108,7 +108,7 @@ function renderActivityHeatmap() {
       const titles = info.workouts.map(w => w.dayTitle).join(', ');
       const durText = info.totalDuration > 0 ? ` • ⏱ ${formatDurationShort(info.totalDuration)}` : '';
       detailEl.innerHTML = `
-        <span class="truncate"><strong class="text-[#b8ff3b]">${formatDateRU(targetDate)}</strong> — ${escapeHtml(titles)}</span>
+        <span class="truncate"><strong class="text-highlight">${formatDateRU(targetDate)}</strong> — ${escapeHtml(titles)}</span>
         <span class="shrink-0 font-bold text-white tabular-nums">${info.totalSets} подх. • ${Math.round(info.totalTonnage).toLocaleString('ru-RU')} кг${durText}</span>
       `;
     }
@@ -117,7 +117,7 @@ function renderActivityHeatmap() {
 
 function renderHistoryScreen() {
   renderCalendar();
-  renderActivityHeatmap();
+  if (!document.getElementById("mapPanel").hidden) renderActivityHeatmap();
 
   const filterBar = document.getElementById('historyFilterBar');
   if (state.historyFilter !== 'all' && !state.program.some(d => String(d.day) === String(state.historyFilter))) {
@@ -135,7 +135,7 @@ function renderHistoryScreen() {
       <button type="button" data-filter="${escapeHtml(f.id)}"
         class="history-filter-btn px-3 py-1.5 rounded-xl text-xs border transition shrink-0 ${
           active
-            ? 'font-extrabold bg-[#b8ff3b] text-black border-[#b8ff3b]'
+            ? 'font-extrabold bg-primary text-black border-primary'
             : 'font-bold bg-card text-zinc-400 border-borderSubtle hover:text-white'
         }">
         ${escapeHtml(f.label)}
@@ -143,10 +143,10 @@ function renderHistoryScreen() {
     `;
   }).join('');
 
-  const filtered = state.history
-    .filter(w => state.historyFilter === 'all' || String(w.day) === String(state.historyFilter))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-
+  const index = HistoryData.index(state.history);
+  const filtered = state.historyFilter==='all' ? index.newest :
+    index.newest.filter(w=>String(w.day)===String(state.historyFilter));
+  HistoryList.reset();
   const container = document.getElementById('historyList');
   if (filtered.length === 0) {
     container.innerHTML = `
@@ -159,95 +159,7 @@ function renderHistoryScreen() {
     return;
   }
 
-  const gains = state.settings.gainsEnabled ? historyGains(state.history) : new Map();
-  container.innerHTML = filtered.map(w => {
-    const improvements=gains.get(w);
-    const totals = workoutTotals(w);
-    const onlyDone = usesChecks(w.exercises);
-    const durBadge = w.durationSec > 0
-      ? `<span class="px-1.5 py-0.5 rounded-md bg-white/5 text-zinc-300 text-[10px] font-bold tabular-nums">⏱ ${formatDurationShort(w.durationSec)}</span>`
-      : '';
-
-    const detailsHtml = w.exercises.map(ex => {
-      const filledSets = ex.sets
-        .map(s => {
-          if (!s.weight && !s.reps) return '';
-          const warmupTag = s.isWarmup ? `<span class="text-[#ff6b2b] font-black mr-1">Р</span>` : '';
-          const rirTag = (s.rir !== '' && s.rir !== undefined) ? `<span class="text-zinc-400 text-[10px] ml-1">RIR ${escapeHtml(s.rir)}</span>` : '';
-          const borderClr = s.isWarmup ? 'border-[#ff6b2b]/35 bg-[#ff6b2b]/5' : 'border-borderSubtle bg-[#0c0d10]';
-          const skipped = onlyDone && !s.done && !s.isWarmup;
-          return `<span ${skipped ? 'title="Не отмечен, в статистику не входит"' : ''} class="${skipped ? 'opacity-40' : ''} inline-flex items-center px-2 py-1 rounded-lg border ${borderClr} text-xs font-semibold text-zinc-200 tabular-nums">${warmupTag}${escapeHtml(s.weight || 0)}×${escapeHtml(s.reps || 0)}${rirTag}</span>`;
-        })
-        .filter(Boolean).join(' ');
-      if (!filledSets && !ex.note) return '';
-      return `
-        <div class="pt-2.5 border-t border-borderSubtle/60 first:border-t-0 first:pt-0">
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="text-xs font-bold text-white">${escapeHtml(ex.name)}</span>
-            <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-semibold text-zinc-400">${escapeHtml(getExerciseMuscle(ex))}</span>
-            ${improvements?.has(ex)?`<span class="gain-chip">${improvements.get(ex)}</span>`:''}
-            ${ex.swappedFrom ? `<span class="text-[10px] text-[#ff6b2b]">вместо ${escapeHtml(ex.swappedFrom)}</span>` : ''}
-          </div>
-          <div class="flex flex-wrap gap-1.5">${filledSets || '<span class="text-xs text-zinc-500">Нет данных</span>'}</div>
-          ${ex.note ? `<div class="mt-1.5 text-[11px] text-zinc-400 italic">«${escapeHtml(ex.note)}»</div>` : ''}
-        </div>
-      `;
-    }).join('');
-
-    return `
-      <div class="bg-card rounded-2xl border border-borderSubtle overflow-hidden transition">
-        <button type="button" data-action="toggle-history" data-id="${escapeHtml(w.id)}" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-cardHover/50 transition">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-md bg-[#b8ff3b]/15 text-[#b8ff3b] text-[11px] font-extrabold">${escapeHtml(w.dayTitle)}</span>
-              <span class="text-xs font-semibold text-zinc-400">${formatDateRU(w.date)}</span>
-              ${durBadge}
-              ${experimentEnabled('rating') && workoutRating(w.recovery)!==null?`<span class="rating-chip">${ratingLabel(w.recovery)}</span>`:''}
-              ${improvements?.size?`<span class="gain-chip">↗ Рост веса · ${improvements.size}</span>`:''}
-            </div>
-            <div class="text-sm font-bold text-white truncate">${escapeHtml(w.muscles || '')}</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-black text-white tabular-nums">${totals.tonnage.toLocaleString('ru-RU')} <span class="text-xs font-medium text-zinc-400">кг</span></div>
-            <div class="text-[11px] font-semibold text-zinc-400">${totals.sets} раб. подх.</div>
-          </div>
-        </button>
-        <div id="hist-body-${escapeHtml(w.id)}" class="hidden px-4 pb-4 space-y-3 border-t border-borderSubtle/70 pt-3">
-          <div class="space-y-2.5">${detailsHtml}</div>
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-borderSubtle/70">
-            <button type="button" data-action="edit-history" data-id="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-xs font-bold text-zinc-200 transition">Редактировать</button>
-            <button type="button" data-action="delete-history" data-id="${escapeHtml(w.id)}" class="px-3.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400 transition">Удалить</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function historyGains(history) {
-  const previous=new Map(), results=new Map();
-  const number=x=>Number(String(x).replace(',','.'));
-  const fmt=x=>x.toLocaleString('ru-RU');
-  for (const w of [...history].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)) {
-    const checked=usesChecks(w.exercises), best=new Map(), gains=new Map();
-    for (const ex of w.exercises) {
-      const key=normName(ex.name);
-      for (const s of ex.sets) {
-        if (s.isWarmup || (checked && !s.done)) continue;
-        const kg=number(s.weight), reps=number(s.reps);
-        if (!Number.isFinite(kg)||kg<=0||!Number.isInteger(reps)||reps<=0) continue;
-        const top=best.get(key);
-        if (!top || kg>top.kg || (kg===top.kg && reps>top.reps)) best.set(key,{kg,reps});
-        const prev=previous.get(key);
-        if (prev && kg>prev.kg && reps>=prev.reps && kg>(gains.get(ex)?.kg||0)) {
-          gains.set(ex,{kg,label:`↗ +${fmt(kg-prev.kg)} кг · ${fmt(prev.kg)} × ${prev.reps} → ${fmt(kg)} × ${reps}`});
-        }
-      }
-    }
-    for (const [k,v] of best) previous.set(k,v);
-    if (gains.size) results.set(w,new Map([...gains].map(([ex,v])=>[ex,v.label])));
-  }
-  return results;
+  HistoryList.show(container,filtered,state.settings.gainsEnabled ? index.gains : null);
 }
 
 let calendarDate = null;
@@ -257,9 +169,8 @@ function monthData(iso) {
   const prefix=formatISODate(first).slice(0,7);
   const days=new Map();
   let count=0, sets=0, kg=0, seconds=0;
-  for (const w of state.history) {
-    if (!w.date.startsWith(prefix+'-')) continue;
-    const totals=workoutTotals(w);
+  for (const w of HistoryData.index(state.history).month(prefix)) {
+    const totals=HistoryData.summary(w);
     const day=days.get(w.date)||{sessions:[],sets:0};
     day.sessions.push({w,totals});
     day.sets+=totals.sets;
@@ -278,7 +189,7 @@ function moveMonth(delta) {
 }
 function renderCalendar() {
   const today=getTodayISO();
-  if (!calendarDate) calendarDate=state.history.map(w=>w.date).filter(d=>d<=today && d.slice(0,7)===today.slice(0,7)).sort().pop()||today;
+  if (!calendarDate) calendarDate=HistoryData.index(state.history).month(today.slice(0,7)).find(w=>w.date<=today)?.date||today;
   const {first,length,prefix,days,count,sets,kg,seconds}=monthData(calendarDate);
   const month=first.toLocaleDateString('ru-RU',{month:'long'});
   const offset=(first.getDay()+6)%7;
@@ -340,9 +251,8 @@ function initCalendar() {
       if(state.historyFilter!=='all' && String(w.day)!==String(state.historyFilter)){
         state.historyFilter='all';renderHistoryScreen();
       }
-      const detail=document.getElementById('hist-body-'+session);
+      const detail=HistoryList.expand(session);
       if(!detail) return;
-      detail.classList.remove('hidden');
       detail.previousElementSibling.focus({preventScroll:true});
       detail.parentElement.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
@@ -365,4 +275,66 @@ function dayReason(date){
 function absenceControls(date){
   return '<p>Причина отсутствия</p><div class="rest-options">'+Object.entries(reasonNames).map(([key,title])=>
     `<button data-rest="${key}" data-reason="${key}" aria-pressed="${dayReason(date)===key}">${title}</button>`).join('')+'</div>';
+}
+
+
+function initHistoryEvents() {
+  initCalendar();
+  // Экран 2: Карта активности и История
+  document.getElementById('heatmapGridWrapper').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="heatmap-day"]');
+    if (!btn) return;
+    const date = btn.dataset.date;
+    state.selectedHeatmapDate = state.selectedHeatmapDate === date ? null : date;
+    renderActivityHeatmap();
+  });
+
+  document.getElementById('historyFilterBar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    state.historyFilter = btn.dataset.filter;
+    renderHistoryScreen();
+  });
+
+  document.getElementById('historyList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+
+    if (action === 'toggle-history') {
+      HistoryList.expand(id,true);
+    } else if (action === 'edit-history') {
+      const workout = state.history.find(w => w.id === id);
+      if (!workout) return;
+      if (!state.editingWorkoutId) state.editPrevDay = state.activeDay;
+      state.editingWorkoutId = workout.id;
+      state.activeDay = workout.day;
+      state.editDraft = {
+        baseRevision:workoutRevision(workout),
+        date: workout.date,
+        recovery: workout.recovery,
+        startedAt: null,
+        exercises: sanitizeExercises(workout.exercises)
+      };
+      if (!usesChecks(state.editDraft.exercises)) {
+        for (const ex of state.editDraft.exercises) for (const set of ex.sets) {
+          if (!set.isWarmup && !setError(set)) set.done=true;
+        }
+      }
+      saveDrafts();
+      switchTab('workout');
+    } else if (action === 'delete-history') {
+      showConfirmModal(
+        'Удалить тренировку?',
+        'Эта запись будет безвозвратно удалена из истории.',
+        async () => {
+          if (!await withHistoryLock(()=>commitHistory(state.history.filter(w => w.id !== id), state.drafts, state.editingWorkoutId === id))) return;
+          updateProfileUI();
+          renderHistoryScreen();
+          showToast('Запись удалена', 'info');
+        }
+      );
+    }
+  });
 }

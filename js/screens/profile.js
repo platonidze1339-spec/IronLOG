@@ -2,27 +2,30 @@
 // ЖУРНАЛ СОБСТВЕННОГО ВЕСА + 7-ДНЕВНАЯ СКОЛЬЗЯЩАЯ СРЕДНЯЯ
 // =========================================================================
 
+function isoDayNumber(date){
+  return Date.parse(date+'T00:00:00Z')/86400000;
+}
+
+function previousWeightWeek(entries,lastDate){
+  const end=isoDayNumber(lastDate)-7;
+  return entries.filter(item=>{
+    const day=isoDayNumber(item.date);
+    return day>=end-6 && day<=end;
+  });
+}
+
 function computeWeightSeriesWithAvg7() {
   normalizeWeightLog();
   const entries = state.weightLog;
-  const DAY_MS = 86400000;
-
-  return entries.map(entry => {
-    const t = parseISODateLocal(entry.date).getTime();
-    const winStart = t - 6 * DAY_MS;
-    let sum = 0, count = 0;
-    for (const item of entries) {
-      const it = parseISODateLocal(item.date).getTime();
-      if (it >= winStart && it <= t) {
-        sum += item.weight;
-        count++;
-      }
+  // ISO-даты считаем по календарным дням независимо от смены часового пояса.
+  const days=entries.map(e=>isoDayNumber(e.date));
+  let left=0, tenths=0;
+  return entries.map(({date,weight},right)=>{
+    tenths+=Math.round(weight*10);
+    while(days[left]<days[right]-6){
+      tenths-=Math.round(entries[left++].weight*10);
     }
-    return {
-      date: entry.date,
-      weight: entry.weight,
-      avg7: Math.round((sum / count) * 100) / 100
-    };
+    return {date,weight,avg7:Math.round(tenths*10/(right-left+1))/100};
   });
 }
 
@@ -67,14 +70,7 @@ function renderWeightLogUI() {
   latestEl.textContent = `${last.weight.toFixed(1)} кг`;
   avg7El.textContent = `${last.avg7.toFixed(1)} кг`;
 
-  const DAY_MS = 86400000;
-  const lastT = parseISODateLocal(last.date).getTime();
-  const prevEnd = lastT - 7 * DAY_MS;
-  const prevStart = lastT - 13 * DAY_MS;
-  const prevWindow = state.weightLog.filter(item => {
-    const it = parseISODateLocal(item.date).getTime();
-    return it >= prevStart && it <= prevEnd;
-  });
+  const prevWindow=previousWeightWeek(state.weightLog,last.date);
 
   if (prevWindow.length > 0) {
     const prevAvg = prevWindow.reduce((s, x) => s + x.weight, 0) / prevWindow.length;
@@ -82,14 +78,14 @@ function renderWeightLogUI() {
     const sign = delta > 0 ? '+' : '';
     trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
     trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
-      delta > 0 ? 'text-[#ff6b2b]' : (delta < 0 ? 'text-[#b8ff3b]' : 'text-zinc-300')
+      delta > 0 ? 'text-warmupText' : (delta < 0 ? 'text-highlight' : 'text-zinc-300')
     }`;
   } else if (series.length >= 2) {
     const delta = Math.round((last.weight - series[0].weight) * 10) / 10;
     const sign = delta > 0 ? '+' : '';
     trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
     trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
-      delta > 0 ? 'text-[#ff6b2b]' : (delta < 0 ? 'text-[#b8ff3b]' : 'text-zinc-300')
+      delta > 0 ? 'text-warmupText' : (delta < 0 ? 'text-highlight' : 'text-zinc-300')
     }`;
   } else {
     trendEl.textContent = '—';
@@ -166,11 +162,11 @@ function renderWeightLogUI() {
 
   const reversed = [...series].reverse();
   listEl.innerHTML = reversed.map(item => `
-    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0c0d10] border border-borderSubtle text-xs">
+    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surfaceInput border border-borderSubtle text-xs">
       <span class="text-zinc-400 font-semibold tabular-nums">${formatDateRU(item.date)}</span>
       <div class="flex items-center gap-2.5">
         <span class="font-extrabold text-white tabular-nums">${item.weight.toFixed(1)} кг</span>
-        <span class="px-1.5 py-0.5 rounded bg-[#b8ff3b]/10 text-[#b8ff3b] text-[10px] font-bold tabular-nums" title="Средняя за 7 дней">7д: ${item.avg7.toFixed(1)}</span>
+        <span class="px-1.5 py-0.5 rounded bg-primary/10 text-highlight text-[10px] font-bold tabular-nums" title="Средняя за 7 дней">7д: ${item.avg7.toFixed(1)}</span>
         <button type="button" data-action="delete-weight-entry" data-date="${escapeHtml(item.date)}" title="Удалить запись"
           class="text-zinc-500 hover:text-red-400 font-bold px-1 transition">✕</button>
       </div>
@@ -188,11 +184,12 @@ function switchProfileDrawerTab(tabName) {
   statsPanel.classList.toggle('hidden', tabName !== 'stats');
   document.getElementById('profileTabSettings').classList.toggle('hidden', tabName !== 'settings');
   state.profileTab = tabName;
+  if(tabName==='settings') renderStorageInfo();
   document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
     const active = btn.dataset.profileTab === tabName;
     if (active) document.getElementById('profileSectionTitle').textContent = btn.textContent.trim();
     btn.className = active
-      ? 'profile-drawer-tab py-2 rounded-lg text-xs font-extrabold bg-[#b8ff3b] text-black transition'
+      ? 'profile-drawer-tab py-2 rounded-lg text-xs font-extrabold bg-primary text-black transition'
       : 'profile-drawer-tab py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
   });
 
@@ -306,7 +303,7 @@ function lifetimeStats(history) {
 }
 
 function renderLifetimeStats() {
-  const data = lifetimeStats(state.history);
+  const data = historyStats(lifetimeStats);
   const number = n => n.toLocaleString('ru-RU');
   const duration = n => n ? formatDurationShort(n) : '—';
   const setsLabel = new Intl.PluralRules('ru').select(data.bySets.value);
@@ -335,4 +332,114 @@ function renderLifetimeStats() {
     ${leader('Больше всего подходов', data.bySets, unit)}
     ${leader('Самый большой тоннаж', data.byWeight, 'кг')}
     <p>Тоннаж — сумма веса × повторений во всех рабочих подходах. Разминка не учитывается.</p>`;
+}
+
+
+function initProfileEvents() {
+  document.getElementById('storageExport').onclick=()=>document.getElementById('exportDataBtn').click();
+  document.getElementById('storagePersist').onclick=async e=>{
+    const button=e.currentTarget;
+    button.disabled=true;
+    try {
+      const allowed=await navigator.storage.persist();
+      await renderStorageInfo();
+      if(!allowed) showToast('Браузер не разрешил постоянное хранение','info');
+    } catch { showToast('Запрос недоступен в этом браузере','error'); }
+    finally {button.disabled=false;}
+  };
+  // Боковой профиль
+  document.getElementById('openProfileBtn').addEventListener('click', () => openProfileDrawer('info'));
+  document.getElementById('sideProfileTab').addEventListener('click', () => openProfileDrawer('info'));
+  document.getElementById('closeProfileBtn').addEventListener('click', closeProfileDrawer);
+  document.getElementById('profileBackdrop').addEventListener('click', closeProfileDrawer);
+
+  document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchProfileDrawerTab(btn.dataset.profileTab));
+  });
+
+  document.getElementById('profileForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const prevWeight = state.profile.weight;
+    const newWeight = document.getElementById('profWeight').value.trim();
+    state.profile = {
+      sex: document.getElementById("profSex").value,
+      name: document.getElementById('profName').value.trim(),
+      height: document.getElementById('profHeight').value.trim(),
+      weight: newWeight,
+      age: document.getElementById('profAge').value.trim()
+    };
+    saveProfile();
+    if (newWeight && newWeight !== prevWeight && parseWeight(newWeight) > 0) {
+      addOrUpdateWeightEntry(getTodayISO(), newWeight, false);
+    }
+    updateProfileUI();
+    renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
+    showToast('Профиль сохранён!');
+  });
+
+  // Журнал собственного веса
+  document.getElementById('weightLogDate').value = getTodayISO();
+  document.getElementById('weightLogForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const dateVal = document.getElementById('weightLogDate').value || getTodayISO();
+    const weightVal = document.getElementById('weightLogInput').value;
+    if (!addOrUpdateWeightEntry(dateVal, weightVal, true)) {
+      showToast('Введи корректный вес в кг', 'error');
+      return;
+    }
+    document.getElementById('weightLogInput').value = '';
+    updateProfileUI();
+    renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
+    showToast('Взвешивание записано ⚖️');
+  });
+
+  document.getElementById('weightLogList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="delete-weight-entry"]');
+    if (!btn) return;
+    const dateToDel = btn.dataset.date;
+    state.weightLog = state.weightLog.filter(item => item.date !== dateToDel);
+    saveWeightLog();
+    if (state.weightLog.length > 0) {
+      state.profile.weight = String(state.weightLog[state.weightLog.length - 1].weight);
+      saveProfile();
+    }
+    updateProfileUI();
+    renderWeightLogUI();
+    if(state.activeTab==='strength') renderStrength(true);
+    showToast('Запись удалена', 'info');
+  });
+}
+
+let storageRequest=0;
+async function renderStorageInfo(){
+  const requestId=++storageRequest;
+  const meter=document.getElementById('storageMeter');
+  const label=document.getElementById('storageEstimate');
+  const status=document.getElementById('storageStatus');
+  const request=document.getElementById('storagePersist');
+  const fmt=n=>(n/1048576).toLocaleString('ru-RU',{maximumFractionDigits:2})+' МБ';
+  document.getElementById('storageCount').textContent='Тренировок в истории — '+state.history.length;
+  meter.hidden=request.hidden=true;
+  label.textContent='Браузер не сообщил объём хранилища.';
+  status.textContent='Данные хранятся на устройстве. Сохраняй резервные копии.';
+  try {
+    const {usage,quota}=await navigator.storage.estimate();
+    if(requestId!==storageRequest) return;
+    if(Number.isFinite(usage)&&quota>0){
+      const ratio=usage/quota;
+      meter.value=Math.min(1,ratio);
+      meter.hidden=false;
+      label.textContent='Оценка для всего сайта с кешем — '+fmt(usage)+' из '+fmt(quota)+'.'+
+        (ratio>=0.8?' Занято 80% или больше. Скачай резервную копию.':'');
+    }
+  } catch { /* Оценка доступна не во всех браузерах. */ }
+  try {
+    const saved=await navigator.storage.persisted();
+    if(requestId!==storageRequest) return;
+    status.textContent=saved?'Постоянное хранение разрешено. Очистка данных сайта удалит записи.':
+      'Браузер может удалить данные при нехватке места. Сохраняй копии JSON.';
+    request.hidden=saved || typeof navigator.storage.persist!=='function';
+  } catch { /* Экспорт доступен и без StorageManager. */ }
 }

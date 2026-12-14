@@ -1,7 +1,8 @@
-function weightSuggestion(ex) {
+function weightSuggestion(ex,recentHistory=null,date=getTodayISO()) {
   if (state.settings.weightHints !== true || state.editingWorkoutId) return '';
   const matches = [];
-  for (const w of [...state.history].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt)) {
+  for (const w of recentHistory || HistoryData.index(state.history).newest) {
+    if (w.date>date) continue;
     const found = w.exercises.filter(x=>normName(x.name)===normName(ex.name));
     if (!found.length) continue;
     if (found.length!==1 || matches[0]?.date===w.date) return '';
@@ -62,15 +63,20 @@ function recoveryForm(data) {
 }
 function bindRecovery(root, read, save) {
   root.onclick = e=>{
-    const button = e.target.closest('button[data-field]');
-    if (!button) return;
+    const button=e.target.closest('button[data-field]');
+    if(!button) return;
+    const run=()=>root.contains(button) && applyScore(button);
+    root.scorePending=(root.scorePending||Promise.resolve()).then(run,run);
+    return root.scorePending;
+  };
+  async function applyScore(button){
     const {field,score} = button.dataset;
     const value = field==='caffeine'?score:Number(score);
     const next = {...fivePoint(read()),scale:5};
     if (read() && read().scale!==5) next.original10=read();
     if (next[field]===value) delete next[field];
     else next[field]=value;
-    if (!save(next)) return;
+    if (!await save(next)) return;
     const output=root.querySelector('.session-score');
     if (output) output.textContent=ratingLabel(next);
     button.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button && next[field]===value)));
@@ -83,16 +89,19 @@ function renderSessionRecovery(draft) {
   box.innerHTML='';
   if (!enabled) return;
   box.innerHTML=`<details class="rec-box" ${expanded?'open':''}><summary>Восстановление · Оценить состояние</summary>${recoveryForm(draft.recovery)}</details>`;
-  bindRecovery(box,()=>draft.recovery,next=>{
+  bindRecovery(box,()=>draft.recovery,async next=>{
+    if(draft!==getActiveDraft()) return false;
+    const previous=draft.recovery;
     draft.recovery=next;
-    saveDrafts();
-    return true;
+    const saved=await saveDrafts();
+    if(!saved && draft.recovery===next) draft.recovery=previous;
+    return saved;
   });
 }
 function renderRecoveryScreen() {
   drawRecoveryOverview();
   const root=document.getElementById('recoveryHistory');
-  const list=[...state.history].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+  const list=HistoryData.index(state.history).newest;
   root.innerHTML=list.length?'<label>Тренировка<select id="recPick">'+list.map((w,i)=>
     `<option value="${i}">${escapeHtml(w.date)} · ${escapeHtml(w.dayTitle)} · №${list.length-i}</option>`).join('')+'</select></label><div id="recEdit"></div>':
     '<p class="rec-note">Здесь появятся сохранённые тренировки. Во время занятия открой «Восстановление» над упражнениями.</p>';
@@ -107,11 +116,11 @@ function renderRecoveryScreen() {
         return;
       }
       box.innerHTML=recoveryForm(read())+'<p class="rec-note">Изменения сохраняются автоматически. Повторное нажатие снимает оценку.</p>';
-      bindRecovery(box,read,next=>{
-        if (!commitHistory(state.history.map(w=>w.id===id?{...w,recovery:next}:w))) return false;
+      bindRecovery(box,read,next=>withHistoryLock(async ()=>{
+        if (!await commitHistory(state.history.map(w=>w.id===id?{...w,recovery:next}:w))) return false;
         drawRecoveryOverview();
         return true;
-      });
+      }));
     };
     pick.onchange();
   }
@@ -143,7 +152,7 @@ function drawRecoveryOverview() {
   const box=document.getElementById('recOverview');
   if (!experimentEnabled('rating') && recoveryMetric==='all') recoveryMetric='sleep';
   const all=recoveryMetric==='all';
-  const recent=[...state.history].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).slice(0,7).reverse();
+  const recent=HistoryData.index(state.history).newest.slice(0,7).reverse();
   const values=key=>recent.map(w=>fivePoint(w.recovery)[key]).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);
   const caffeine=recent.map(w=>w.recovery?.caffeine).filter(x=>x==='Да'||x==='Нет');
   const cards=Object.keys(recoveryMetrics).map(key=>{

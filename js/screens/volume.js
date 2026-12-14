@@ -25,7 +25,7 @@ function aggregateWeeklyVolume() {
 }
 
 function renderVolumeScreen() {
-  const weeklyMap = aggregateWeeklyVolume();
+  const weeklyMap = historyStats(aggregateWeeklyVolume);
   const currentMonday = getWeekMonday(new Date());
   const viewedMonday = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() + state.volumeWeekOffset * 7);
   const viewedKey = formatISODate(viewedMonday);
@@ -50,15 +50,15 @@ function renderVolumeScreen() {
       <button type="button" data-action="select-volume-muscle" data-muscle="${escapeHtml(m)}"
         class="text-left p-3 rounded-xl border transition-all active:scale-[0.98] ${
           selected
-            ? 'bg-[#b8ff3b]/15 border-[#b8ff3b]'
-            : 'bg-[#0c0d10] border-borderSubtle hover:border-zinc-600'
+            ? 'bg-primary/15 border-primary'
+            : 'bg-surfaceInput border-borderSubtle hover:border-zinc-600'
         }">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-bold ${selected ? 'text-[#b8ff3b]' : 'text-zinc-300'} truncate">${escapeHtml(m)}</span>
+          <span class="text-xs font-bold ${selected ? 'text-highlight' : 'text-zinc-300'} truncate">${escapeHtml(m)}</span>
           <span class="text-sm font-black tabular-nums ${sets > 0 ? 'text-white' : 'text-zinc-600'}">${sets}</span>
         </div>
         <div class="mt-2 h-1.5 w-full bg-card rounded-full overflow-hidden">
-          <div class="h-full rounded-full transition-all duration-300 ${selected ? 'bg-[#b8ff3b]' : 'bg-[#b8ff3b]/75'}" style="width: ${pct}%"></div>
+          <div class="h-full rounded-full transition-all duration-300 ${selected ? 'bg-primary' : 'bg-primary/75'}" style="width: ${pct}%"></div>
         </div>
       </button>
     `;
@@ -152,5 +152,31 @@ function renderVolumeScreen() {
         y: { beginAtZero: true, grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 11 }, stepSize: 2 } }
       }
     }
+  });
+}
+
+
+function initVolumeEvents() {
+  // Экран 4: Объём
+  document.getElementById('volPrevWeekBtn').addEventListener('click', () => {
+    state.volumeWeekOffset -= 1;
+    renderVolumeScreen();
+  });
+  document.getElementById('volNextWeekBtn').addEventListener('click', () => {
+    if (state.volumeWeekOffset < 0) {
+      state.volumeWeekOffset += 1;
+      renderVolumeScreen();
+    }
+  });
+  document.getElementById('volumeMuscleGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="select-volume-muscle"]');
+    if (!btn) return;
+    const m = btn.dataset.muscle;
+    state.volumeMuscle = state.volumeMuscle === m ? 'all' : m;
+    renderVolumeScreen();
+  });
+  document.getElementById('volumeMuscleSelect').addEventListener('change', (e) => {
+    state.volumeMuscle = e.target.value;
+    renderVolumeScreen();
   });
 }

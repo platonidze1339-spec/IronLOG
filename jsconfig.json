@@ -1,0 +1,4 @@
+{
+  "compilerOptions": {"allowJs":true,"checkJs":true,"strict":true,"noEmit":true,"target":"ES2022","types":[]},
+  "include":["js/workout-model.js"]
+}

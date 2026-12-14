@@ -42,6 +42,13 @@ function normalizeWeightLog() {
   state.weightLog = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// Снимок прочитанной версии нужен и для старых браузеров без Web Locks.
+
+function historyConflict() {
+  const box=document.getElementById('historyConflict');
+  if (!box.open) box.showModal();
+  return false;
+}
 const loadProblems = [];
 const blockedKeys = new Set();
 
@@ -105,69 +112,22 @@ function writeKey(key, value) {
   return writeBatch({ [key]: value });
 }
 
-function commitHistory(history, drafts = state.drafts, finishEdit = false) {
-  const changes = { [STORAGE_KEYS.HISTORY]: history };
-  if (drafts !== state.drafts) changes[STORAGE_KEYS.DRAFT] = drafts;
-  if (finishEdit) changes[STORAGE_KEYS.EDIT] = null;
-  if (!writeBatch(changes)) return false;
-  state.history = history;
+async function commitHistory(history, drafts = state.drafts, finishEdit = false, append = false) {
+  const changes = {};
+  if (drafts!==state.drafts) changes[STORAGE_KEYS.DRAFT]=drafts;
+  if (finishEdit) changes[STORAGE_KEYS.EDIT]=null;
+  if (!await HistoryDB.save(history,changes,{append})) return false;
   state.drafts = drafts;
   if (finishEdit) clearEditState();
   return true;
 }
 
-function backupSnapshot() {
-  return {
-    version: 2, exportedAt: new Date().toISOString(),
-    program: state.program, history: state.history, profile: state.profile,
-    weightLog: state.weightLog, settings: state.settings, drafts: state.drafts,
-    activeDay: state.activeDay,
-    edit: state.editingWorkoutId
-      ? { workoutId: state.editingWorkoutId, draft: state.editDraft, prevDay: state.editPrevDay }
-      : null
-  };
+async function appendWorkout(workout,drafts) {
+  await HistoryDB.read(true);
+  return commitHistory([workout,...state.history],drafts,false,true);
 }
 
-function prepareBackup(data) {
-  const validList = list => Array.isArray(list) && list.every(isObject);
-  const validDraft = d => isObject(d) && validList(d.exercises) &&
-    d.exercises.every(ex => validList(ex.sets));
-  if (!isObject(data) || !validList(data.program) || !validList(data.history) ||
-      !data.program.every(d => validList(d.exercises)) || !data.history.every(validDraft) ||
-      (data.version !== undefined && data.version !== 2)) throw new Error('Invalid backup');
-  const full = data.version === 2;
-  const history = sanitizeHistory(data.history);
-  const edit = full ? data.edit : null;
-  if (full && (!isObject(data.profile) || !validList(data.weightLog) ||
-      !isObject(data.settings) || !isObject(data.drafts) ||
-      !Object.values(data.drafts).every(validDraft) ||
-      (edit !== null && (!isObject(edit) || !validDraft(edit.draft) ||
-        !history.some(w => w.id === edit.workoutId))))) throw new Error('Incomplete backup');
-  return {
-    full, history, program: sanitizeProgram(data.program),
-    profile: data.profile, weightLog: data.weightLog, settings: data.settings,
-    drafts: full ? data.drafts : {}, edit, activeDay: data.activeDay
-  };
-}
-
-function restoreBackup(data) {
-  if (!writeKey('ironlog_backup_before_import', backupSnapshot())) return false;
-  const keys = STORAGE_KEYS;
-  if (!writeBatch({
-    [keys.PROGRAM]: data.program, [keys.HISTORY]: data.history,
-    [keys.PROFILE]: isObject(data.profile) ? { ...state.profile, ...data.profile } : state.profile,
-    [keys.WEIGHT_LOG]: Array.isArray(data.weightLog) ? data.weightLog : state.weightLog,
-    [keys.SETTINGS]: data.full ? data.settings : state.settings,
-    [keys.DRAFT]: data.drafts, [keys.EDIT]: data.edit
-  })) return false;
-  clearEditState();
-  state.activeDay = data.activeDay ?? null;
-  loadState();
-  return true;
-}
-
-const str = v => (v === null || v === undefined) ? '' : String(v);
-
+const str = v => String(v ?? '');
 function sanitizeProgram(list) {
   return list.filter(isObject).map(d => ({
     ...d,
@@ -208,10 +168,10 @@ function sanitizeHistory(list) {
 }
 
 function loadState() {
+  const session=HistoryDB.session();
   state.program = sanitizeProgram(readKey(STORAGE_KEYS.PROGRAM, [], Array.isArray));
-  state.history = sanitizeHistory(readKey(STORAGE_KEYS.HISTORY, [], Array.isArray));
 
-  const drafts = readKey(STORAGE_KEYS.DRAFT, {}, isObject);
+  const drafts = session[STORAGE_KEYS.DRAFT];
   state.drafts = {};
   Object.entries(drafts).forEach(([k, d]) => {
     if (isObject(d)) state.drafts[k] = { ...d, exercises: sanitizeExercises(d.exercises) };
@@ -221,7 +181,7 @@ function loadState() {
   state.profile = { ...state.profile, ...readKey(STORAGE_KEYS.PROFILE, {}, isObject) };
   state.weightLog = readKey(STORAGE_KEYS.WEIGHT_LOG, [], Array.isArray);
 
-  const edit = readKey(STORAGE_KEYS.EDIT, null, v => v === null || isObject(v));
+  const edit = session[STORAGE_KEYS.EDIT];
   const workout = edit && state.history.find(w => w.id === edit.workoutId);
   if (workout && isObject(edit.draft)) {
     state.editingWorkoutId = workout.id;
@@ -235,21 +195,33 @@ function loadState() {
 }
 
 function saveProgram() { writeKey(STORAGE_KEYS.PROGRAM, state.program); }
-function saveHistory() { writeKey(STORAGE_KEYS.HISTORY, state.history); }
 function saveSettings() { writeKey(STORAGE_KEYS.SETTINGS, state.settings); }
 function saveProfile() { writeKey(STORAGE_KEYS.PROFILE, state.profile); }
 
-function saveDrafts() {
-  writeKey(STORAGE_KEYS.DRAFT, state.drafts);
-  writeKey(STORAGE_KEYS.EDIT, state.editingWorkoutId
-    ? { workoutId: state.editingWorkoutId, prevDay: state.editPrevDay, draft: state.editDraft }
-    : null);
+function storageWarning(message){
+  const alert=document.getElementById('storageWarning');
+  alert.hidden=false;
+  alert.textContent=message;
 }
 
-function stopEditing() {
-  if (!state.editingWorkoutId) return;
+function persistSession(values){
+  return HistoryDB.persist(values).catch(error=>{
+    console.error('IronLog: draft',error);
+    storageWarning('Черновик не сохранён. Проверь место и скачай JSON до перезагрузки.');
+    return false;
+  });
+}
+
+function saveDrafts(){
+  return persistSession(state.editingWorkoutId
+    ? {[STORAGE_KEYS.EDIT]:{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:state.editDraft}}
+    : {[STORAGE_KEYS.DRAFT]:state.drafts});
+}
+
+function stopEditing(){
+  if(!state.editingWorkoutId) return;
+  persistSession({[STORAGE_KEYS.EDIT]:null});
   clearEditState();
-  saveDrafts();
 }
 
 function clearEditState() {
@@ -370,30 +342,3 @@ function syncDraftWithProgram(dayId) {
   saveDrafts();
 }
 
-function getLastExerciseHistory(ex, excludeWorkoutId = null) {
-  const ids = idsForName(ex.name);
-  if (ex.exId) ids.add(ex.exId);
-  const sorted = [...state.history].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  for (const workout of sorted) {
-    if (excludeWorkoutId && workout.id === excludeWorkoutId) continue;
-    const onlyDone = usesChecks(workout.exercises);
-    const found = workout.exercises.find(item => sameExercise(item, ex.name, ids));
-    if (!found) continue;
-    const sets = found.sets.filter(s => (!onlyDone || s.done) && (s.weight !== '' || s.reps !== ''));
-    if (sets.length) return { ...found, sets };
-  }
-  return null;
-}
-
-function getMatchingPrevSet(lastEx, currentSets, setIdx) {
-  if (!lastEx || !Array.isArray(lastEx.sets)) return null;
-  const curr = currentSets[setIdx];
-  if (!curr) return null;
-  const isWarmup = Boolean(curr.isWarmup);
-  let rank = 0;
-  for (let i = 0; i < setIdx; i++) {
-    if (Boolean(currentSets[i].isWarmup) === isWarmup) rank++;
-  }
-  const prevPool = lastEx.sets.filter(s => Boolean(s.isWarmup) === isWarmup);
-  return prevPool[rank] || null;
-}
