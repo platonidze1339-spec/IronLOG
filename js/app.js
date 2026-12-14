@@ -6,9 +6,18 @@ function initApp() {
   initPWA();
   loadState();
   initHelp();
+  initWinterBanner();
   updateProfileUI();
 
   // Навигация
+  initCompactDock();
+  document.querySelectorAll('.glass-tabs').forEach(bar => {
+    initGlassMotion(bar);
+    enableGlassDrag(bar);
+  });
+  document.getElementById('faqShortcut').onclick = () => {
+    switchTab(state.activeTab === 'faq' ? lastMainTab : 'faq');
+  };
   document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
@@ -209,7 +218,15 @@ function initApp() {
     saveDrafts();
   });
 
-  document.getElementById('saveWorkoutBtn').addEventListener('click', saveCurrentWorkout);
+  const saveButton = document.getElementById('saveWorkoutBtn');
+  let feedbackTimeout;
+  saveButton.addEventListener('click', () => {
+    saveButton.classList.remove('saved');
+    clearTimeout(feedbackTimeout);
+    if (!saveCurrentWorkout() || state.settings.winterTheme === false) return;
+    saveButton.classList.add('saved');
+    feedbackTimeout = setTimeout(() => saveButton.classList.remove('saved'), 1300);
+  });
 
   document.getElementById('cancelEditBtn').addEventListener('click', () => {
     stopEditing();

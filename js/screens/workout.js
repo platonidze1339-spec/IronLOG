@@ -133,7 +133,7 @@ function renderWorkoutScreen() {
       }
 
       return `
-        <div class="p-2 rounded-xl border border-borderSubtle/70 bg-[#0c0d10]/80 transition-all ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
+        <div class="set-entry p-2 rounded-xl border border-borderSubtle/70 bg-[#0c0d10]/80 transition-all ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <button type="button" data-action="toggle-warmup" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
               title="${isWarmup ? 'Разминочный (нажми для переключения на рабочий)' : 'Рабочий (нажми для переключения на разминочный)'}"
@@ -178,18 +178,18 @@ function renderWorkoutScreen() {
     }).join('');
 
     return `
-      <div class="bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
+      <div data-muscle="${escapeHtml(muscleName)}" class="exercise-card bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <h3 class="font-extrabold text-base sm:text-lg text-white leading-snug">${escapeHtml(ex.name)}</h3>
-              <span class="px-2 py-0.5 rounded-md bg-white/5 border border-borderSubtle text-[10px] font-bold text-zinc-300">${escapeHtml(muscleName)}</span>
+              <span class="muscle-tag px-2 py-0.5 rounded-md bg-white/5 border border-borderSubtle text-[10px] font-bold text-zinc-300">${escapeHtml(muscleName)}</span>
               ${ex.swappedFrom ? `<span class="px-2 py-0.5 rounded-md bg-[#ff6b2b]/15 border border-[#ff6b2b]/30 text-[10px] font-bold text-[#ff6b2b]">замена</span>` : ''}
             </div>
             ${ex.swappedFrom ? `<div class="text-[11px] text-zinc-500 mt-0.5">Вместо: ${escapeHtml(ex.swappedFrom)}</div>` : ''}
           </div>
 
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="exercise-actions flex items-center gap-1 shrink-0">
             <button type="button" data-action="move-ex-up" data-ex-idx="${exIdx}" title="Переместить выше"
               class="w-7 h-7 rounded-lg bg-[#0c0d10] border border-borderSubtle flex items-center justify-center text-[11px] font-bold transition ${exIdx === 0 ? 'opacity-30 text-zinc-600' : 'text-zinc-300 hover:text-white hover:border-zinc-500'}">▲</button>
             <button type="button" data-action="move-ex-down" data-ex-idx="${exIdx}" title="Переместить ниже"
@@ -205,7 +205,7 @@ function renderWorkoutScreen() {
             <span>Тоннаж: <strong class="text-zinc-200 tabular-nums" id="exTonnage-${exIdx}">${stats.tonnage} кг</strong></span>
             <span>1ПМ: <strong class="text-[#ff6b2b] tabular-nums" id="ex1RM-${exIdx}">${stats.best1RM > 0 ? stats.best1RM + ' кг' : '—'}</strong></span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="set-actions flex items-center gap-1.5 shrink-0">
             <button type="button" data-action="remove-set" data-ex-idx="${exIdx}" title="Убрать последний подход"
               class="min-h-[32px] px-2.5 py-1 rounded-xl border text-xs font-extrabold transition active:scale-95 ${
                 ex.sets.length > 1
@@ -421,4 +421,32 @@ function saveCurrentWorkout() {
     showToast(durationSec > 0 ? `Сохранено (${formatDurationShort(durationSec)}) 🔥` : 'Тренировка сохранена! 🔥');
     renderWorkoutScreen();
   }
+  return true;
+}
+
+function winterBannerFor(date) {
+  const month = date.getMonth();
+  const festive = month === 11 || (month === 0 && date.getDate() <= 7);
+  const year = date.getFullYear() + (month === 11 ? 1 : 0);
+  return {
+    festive,
+    kicker: festive ? 'IRON LOG　✦　' + year : 'IRON LOG',
+    title: !festive ? 'Зимний сезон' : month === 11 ? 'С наступающим!' : 'С Новым годом!'
+  };
+}
+
+function initWinterBanner() {
+  let midnight;
+  function refresh() {
+    const now = new Date();
+    const scene = winterBannerFor(now);
+    document.documentElement.classList.toggle('festive',scene.festive);
+    document.getElementById('seasonKicker').textContent = scene.kicker;
+    document.getElementById('seasonTitle').textContent = scene.title;
+    clearTimeout(midnight);
+    const next = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    midnight = setTimeout(refresh,next-now+100);
+  }
+  refresh();
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
 }

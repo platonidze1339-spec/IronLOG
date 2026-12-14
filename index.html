@@ -26,16 +26,16 @@
 <body class="min-h-screen flex flex-col selection:bg-[#b8ff3b] selection:text-black">
 
   <!-- Верхняя навигация -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-borderSubtle pt-[env(safe-area-inset-top)]">
+  <header class="sticky top-0 z-40 app-header border-b border-borderSubtle pt-[env(safe-area-inset-top)]">
     <div class="max-w-4xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[#b8ff3b] text-black flex items-center justify-center font-black text-lg shadow-[0_0_20px_rgba(184,255,59,0.28)] shrink-0">
-          ⚡
-          <svg class="santa-cap" viewBox="0 0 48 32" aria-hidden="true">
-            <path fill="#f14256" d="M5 23Q12-8 29 4L43 17 26 13 34 24Z"/><path fill="#ab1e43" d="M19 11L31 7 42 17 27 13 31 21Z"/>
-            <g fill="#f5fbff"><rect x="1" y="20" width="37" height="10" rx="5"/><circle cx="42" cy="18" r="5"/></g>
+        <button id="faqShortcut" type="button" data-tab="faq" aria-label="Открыть FAQ" aria-controls="tab-faq">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 19H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-5l-6 3z"/>
+            <path d="M9.6 8.4a2.45 2.45 0 1 1 3.75 2.08Q12 11.25 12 12.5M12 15h.01"/>
           </svg>
-        </div>
+          <span>FAQ</span>
+        </button>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="font-black tracking-tight text-base sm:text-lg leading-none text-white">IRON <span class="text-[#b8ff3b]">LOG</span></h1>
@@ -46,13 +46,13 @@
       </div>
 
       <!-- Десктопные табы -->
-      <nav class="hidden md:flex items-center gap-1 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+      <nav class="desktop-tabs glass-tabs" aria-label="Разделы">
+        <span class="tab-frost" aria-hidden="true"></span>
         <button type="button" data-tab="workout" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Тренировка</button>
         <button type="button" data-tab="history" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">История</button>
         <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
         <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Объём</button>
         <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
-        <button type="button" data-tab="faq" class="nav-btn">FAQ</button>
       </nav>
 
       <!-- Таймер отдыха + кнопка профиля -->
@@ -91,7 +91,7 @@
     <!-- ==================== ЭКРАН 1: ТРЕНИРОВКА ==================== -->
     <section id="tab-workout" class="tab-section space-y-4 animate-fade-in">
       <div class="winter-scene">
-        <div><small>IRON LOG　✦　2027</small><h2>С Новым годом!</h2></div>
+        <div><small id="seasonKicker">IRON LOG</small><h2 id="seasonTitle">Зимний сезон</h2></div>
         <svg viewBox="0 0 240 112" aria-hidden="true">
           <defs>
             <linearGradient id="fir" x2="0.9" y2="0.5"><stop stop-color="#6ce8c3"/><stop offset="1" stop-color="#126774"/></linearGradient>
@@ -107,10 +107,12 @@
           <use href="#pine" transform="translate(214 43) scale(.98)"/>
           <path fill="url(#ice)" d="M0 112Q68 76 139 93T240 81V112Z"/>
           <use href="#pine" transform="translate(157 19) scale(1.16)"/>
+          <g class="tree-decor">
           <path d="M141 50Q155 59 174 51M133 71Q158 83 180 67" stroke="#ffe0a2" stroke-width="1.5" fill="none"/>
-          <path fill="#ffdf72" d="M157 6L160 14 169 14 162 20 165 28 157 23 149 28 152 20 145 14 154 14Z"/>
-          <g fill="#fe546a"><circle cx="150" cy="54" r="3.3"/><circle cx="170" cy="73" r="4"/><circle cx="138" cy="87" r="3"/></g>
-          <g fill="#ffe17f"><circle cx="165" cy="43" r="3"/><circle cx="148" cy="76" r="3"/><circle cx="177" cy="86" r="3"/></g>
+          <path class="tree-star" fill="#ffdf72" d="M157 6L160 14 169 14 162 20 165 28 157 23 149 28 152 20 145 14 154 14Z"/>
+          <g class="tree-lights" fill="#fe546a"><circle cx="150" cy="54" r="3.3"/><circle cx="170" cy="73" r="4"/><circle cx="138" cy="87" r="3"/></g>
+          <g class="tree-lights" fill="#ffe17f"><circle cx="165" cy="43" r="3"/><circle cx="148" cy="76" r="3"/><circle cx="177" cy="86" r="3"/></g>
+          </g>
           <path fill="#173857" d="M0 112Q86 96 151 105T240 95V112Z"/>
           <g transform="translate(89 91) rotate(-12)" fill="#b9f1fb">
             <rect x="-24" y="-3" width="48" height="6" rx="2"/><rect x="-19" y="-11" width="8" height="22" rx="2"/><rect x="11" y="-11" width="8" height="22" rx="2"/>
@@ -155,11 +157,11 @@
       <div id="workoutActiveArea" class="space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="daySelector"></div>
 
-        <div class="sticky z-30 glass-panel rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
+        <div class="sticky z-30 session-summary rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="session-line flex flex-wrap items-center gap-2.5 sm:gap-3">
               <input type="date" id="workoutDate" class="bg-[#0c0d10] border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#b8ff3b] transition" />
-              <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+              <div class="session-metrics flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
                 <div>
                   <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Рабочие</div>
                   <div class="font-extrabold text-white tabular-nums"><span id="statSetsDone" class="text-[#b8ff3b]">0</span> / <span id="statSetsTotal">0</span></div>
@@ -170,7 +172,7 @@
                   <div class="font-extrabold text-white tabular-nums"><span id="statTonnage">0</span> <span class="text-zinc-400 font-medium text-xs">кг</span></div>
                 </div>
                 <div class="h-6 w-px bg-borderSubtle"></div>
-                <div class="flex items-center gap-1">
+                <div class="session-clock flex items-center gap-1">
                   <button type="button" id="sessionTimerToggle" title="Нажми, чтобы запустить время сессии" class="text-left group">
                     <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-1">
                       <span id="sessionTimerDot" class="hidden w-1.5 h-1.5 rounded-full bg-[#b8ff3b] animate-pulse"></span>
@@ -178,7 +180,7 @@
                     </div>
                     <div id="statDuration" class="font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition">00:00</div>
                   </button>
-                  <button type="button" id="sessionTimerReset" title="Сбросить таймер тренировки" class="hidden ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white text-[10px] leading-none transition">↺</button>
+                  <button type="button" id="sessionTimerReset" aria-label="Сбросить таймер тренировки" title="Сбросить таймер тренировки" class="hidden ml-0.5 p-1 rounded-lg bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white text-[10px] leading-none transition">↺</button>
                 </div>
               </div>
             </div>
@@ -407,6 +409,7 @@
       <div id="helpNews" hidden>
         <h3>История обновлений</h3>
         <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+        <article><b>v15</b><div><h4>Зимний выпуск</h4><ul><li>На всех экранах появилась новогодняя тема с тёмно-синим фоном и северным сиянием.</li><li>В шапке появились гирлянда и новогодняя шапочка на логотипе. На экране тренировки — баннер с ёлкой, горами и падающим снегом.</li><li>Если на устройстве включено уменьшение движения, снег на баннере не движется.</li><li>В разделе «Профиль и вес» можно выключить новогоднюю тему и вернуть классическую. Приложение запоминает выбор.</li><li>В зимней теме кнопки, таймер, календарь и графики получили сине-голубые оттенки.</li><li>В классической теме кнопки на всех вкладках теперь графитовые, со светлым текстом и тонкой рамкой, как в FAQ.</li><li>Активная вкладка и выбранный день снова выделены цветом — салатовым в классической теме и голубым в зимней.</li><li>На тренировке ярче выделены кнопка «+ подход» и галочка выполненного рабочего подхода.</li><li>У поля RIR появились подпись «В запасе», лавандовый фон и подсветка рамки при вводе.</li><li>В навигации появилась шестая вкладка FAQ. В разделе «Как пользоваться» можно искать ответы по 14 вопросам о тренировках, показателях и сохранении данных.</li><li>В разделе FAQ «Что нового» собрана история обновлений начиная с v9.</li><li>При первом запуске каждой новой сборки открывается сводка. Кнопка «Все обновления» ведёт в историю версий.</li></ul></div></article>
         <article><b>v14</b><div><h4>Удобнее на телефоне</h4><p>Счётчик подходов переехал под название упражнения. В программе можно редактировать один день или весь план.</p></div></article>
         <article><b>v13</b><div><h4>Больше вариантов замены</h4><p>Можно изменить целевую мышцу или ввести свой аналог упражнения.</p></div></article>
         <article><b>v12</b><div><h4>Итоги в профиле</h4><p>Добавили общее и среднее время, тоннаж, число тренировок и любимые группы мышц.</p></div></article>
@@ -418,8 +421,9 @@
   </main>
 
   <!-- Нижняя мобильная навигация -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-borderSubtle pb-[env(safe-area-inset-bottom)]">
-    <div class="grid phone-tabs h-16">
+  <nav class="mobile-dock" aria-label="Разделы">
+    <div class="phone-tabs glass-tabs">
+        <span class="tab-frost" aria-hidden="true"></span>
       <button type="button" data-tab="workout" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11m-11 11h11M4 10h2v4H4v-4zm14 0h2v4h-2v-4zM6 8h2v8H6V8zm10 0h2v8h-2V8zM8 11h8v2H8v-2z"></path>
@@ -450,11 +454,6 @@
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
         <span>Программа</span>
-      </button>
-      <button type="button" data-tab="faq" class="nav-btn-mobile">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>
-        </svg><span>FAQ</span>
       </button>
     </div>
   </nav>

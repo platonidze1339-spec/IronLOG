@@ -157,38 +157,21 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* Навигация */
-.phone-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); }
-.phone-tabs button { min-width:0; font-size:clamp(9px,2.52vw,11px); letter-spacing:-.025em; }
-.phone-tabs button[aria-current=page] { box-shadow:inset 0 2px #b8ff3b; background:linear-gradient(#b8ff3b12,transparent); }
-@media(max-width:365px) { .phone-tabs button[data-tab=program] span { font-size:8.5px; } }
-@media(min-width:768px) {
-  body>header>div { max-width:1160px; }
-  body>header .nav-btn { font-size:13px; padding:9px 10px; }
-}
-@media(min-width:768px) and (max-width:1020px) {
-  body>header .nav-btn { font-size:12px; padding:9px 6px; }
-  body>header #headerProfileName,body>header #offlineBadge { display:none; }
-  body>header>div>div:first-child { max-width:160px; }
-}
-@media(max-width:380px) { #offlineBadge { display:none; } }
-
 /* Зимняя тема */
-.winter-scene,.santa-cap { display:none; }
+.winter-scene { display:none; }
 .winter body { background:radial-gradient(ellipse at 87% 0%,#124c5080,transparent 58%),radial-gradient(ellipse at 0% 40%,#202e5c70,transparent 55%),#07111f; background-attachment:fixed; }
 .winter .glass-panel { background:#081627f5; border-color:#284056; }
 .winter .bg-card,.winter .program-day,.winter #helpGuide details,.winter #helpNews article { background-color:#101f33; border-color:#243c52; }
 .winter main [class~="bg-[#0c0d10]"],.winter .bp button[aria-pressed=false],.winter .bp-list button { background-color:#091627; border-color:#243c52; }
 .winter main .text-zinc-400 { color:#a5bdd1; }
 .winter .text-zinc-500 { color:#8ca5bc; }
-.winter body>header::after { content:""; position:absolute; inset:auto 0 -3px; height:6px; pointer-events:none; background:radial-gradient(circle at 10px 3px,#ff7182 2px,transparent 3px),radial-gradient(circle at 39px 3px,#ffd678 2px,transparent 3px),radial-gradient(circle at 68px 3px,#95ffcc 2px,transparent 3px),radial-gradient(circle at 97px 3px,#99dfff 2px,transparent 3px); background-size:116px 6px; filter:drop-shadow(0 1px 4px #80f3e77a); }
-.winter body>header>div>div:first-child>div:first-child { position:relative; }
-.winter .santa-cap { display:block; position:absolute; width:36px; top:-11px; left:5px; transform:rotate(12deg); pointer-events:none; }
+.winter.festive body>header::after { content:""; position:absolute; inset:auto 0 -3px; height:6px; pointer-events:none; background:radial-gradient(circle at 10px 3px,#ff7182 2px,transparent 3px),radial-gradient(circle at 39px 3px,#ffd678 2px,transparent 3px),radial-gradient(circle at 68px 3px,#95ffcc 2px,transparent 3px),radial-gradient(circle at 97px 3px,#99dfff 2px,transparent 3px); background-size:116px 6px; filter:drop-shadow(0 1px 4px #80f3e77a); }
 .winter .winter-scene { display:flex; align-items:center; min-height:108px; position:relative; isolation:isolate; overflow:hidden; border:1px solid #335571; border-radius:20px; padding:16px; background:radial-gradient(ellipse at 68% -32%,#51ffc7a6,transparent 55%),linear-gradient(125deg,#0d213d 24%,#23546c 69%,#183664); }
 .winter-scene svg { position:absolute; height:auto; bottom:0; right:0; width:min(240px,59%); z-index:-1; }
 .winter-scene small { color:#affbd7; font-weight:800; letter-spacing:.14em; font-size:10px; }
 .winter-scene h2 { font-size:clamp(18px,5vw,29px); letter-spacing:-.04em; font-weight:900; text-shadow:0 2px 6px #07111f; }
-.winter-scene::before,.winter-scene::after { content:""; position:absolute; inset:-90px -24px 0; pointer-events:none; z-index:-1; background:radial-gradient(circle at 12px 12px,#fff 1px,transparent 1.6px),radial-gradient(circle at 47px 34px,#fff9 1.45px,transparent 2px),radial-gradient(circle at 75px 69px,#fff 1px,transparent 1.4px); background-size:97px 90px; animation:flakes 10s linear infinite; }
-.winter-scene::after { left:12px; opacity:.5; animation-duration:17s; animation-delay:-6s; }
+.winter-scene::before,.winter-scene::after { content:""; position:absolute; inset:-90px -24px 0; pointer-events:none; z-index:-1; background:radial-gradient(circle at 12px 12px,#fff 1px,transparent 1.6px),radial-gradient(circle at 47px 34px,#fff9 1.45px,transparent 2px),radial-gradient(circle at 75px 69px,#fff 1px,transparent 1.4px); background-size:97px 90px; animation:flakes 29s linear infinite; }
+.winter-scene::after { left:12px; opacity:.5; animation-duration:43s; animation-delay:-16s; }
 @keyframes flakes { to { transform:translateY(90px); } }
 @media(prefers-reduced-motion:reduce) { .winter-scene::before,.winter-scene::after { animation:none; } }
 .season-switch { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; background:#0b1524; border:1px solid #334258; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; }
@@ -263,7 +246,6 @@ html.winter {
 .winter .life-leader b,.winter .bp .ex-step input[type=number],.winter .program-day .ex-step input,
 .winter #profileTabStats .life-total strong,.winter [class*="hover:text-[#b8ff3b]"]:hover { color:var(--ice); }
 .winter .life-grid .life-total { background:linear-gradient(115deg,#183d54,#102538); border-color:#305970; }
-.winter .phone-tabs button[aria-current=page] { box-shadow:inset 0 2px var(--ice); background:linear-gradient(#8ed4ec20,transparent); color:var(--bright); }
 .winter [class*="border-[#b8ff3b]"]:not([class*="focus:border-"]):not([class*="hover:border-"]) { border-color:var(--outline); }
 .winter :is([class~="bg-[#b8ff3b]/10"],[class~="bg-[#b8ff3b]/15"],[class~="bg-[#b8ff3b]/20"]) { background-color:var(--selected); }
 .winter [class~="bg-[#b8ff3b]"] { background-color:#8ed4ec; border-color:#99d9e8; }
@@ -342,15 +324,10 @@ html:not(.winter) .bp button[data-op="remove"]:hover { color:#ff8585; }
 /* Акцент навигации и быстрых действий тренировки */
 :root { --action:#b8ff3b; --action-ink:#121907; --action-rgb:184,255,59; }
 html.winter { --action:#98def1; --action-ink:#092035; --action-rgb:152,222,241; }
-html body>header nav .nav-btn[aria-current=page],
 #tab-workout [data-action="select-day"][aria-current=true],
 #tab-workout button[data-action="toggle-done"].text-black {
   color:var(--action-ink); background:var(--action); border-color:var(--action);
   box-shadow:0 0 16px rgba(var(--action-rgb),.14);
-}
-html body>nav .phone-tabs button[aria-current=page] {
-  color:var(--action); background:linear-gradient(rgba(var(--action-rgb),.08),transparent);
-  box-shadow:inset 0 2px var(--action);
 }
 #tab-workout [data-action="select-day"][aria-current=true] :is(button,[class~="text-black/75"]) { color:var(--action-ink); }
 #tab-workout [data-action="select-day"][aria-current=true] button:hover { color:white; }
@@ -381,11 +358,434 @@ body:has(#releaseDialog[open]) { overflow:hidden; }
 #releaseDialog[open] { display:flex; flex-direction:column; }
 #releaseDialog form,.release-head,#releaseTitle { flex:none; }
 #releaseChanges { min-height:64px; overflow-y:auto; overscroll-behavior:contain; padding-right:8px; }
-#latestRelease ul { margin-top:10px; padding-left:16px; list-style:disc; color:#becbd9; font-size:14px; line-height:1.55; }
-#latestRelease li+li { margin-top:9px; }
-#latestRelease li::marker { color:var(--action); }
+#helpNews article ul { margin-top:10px; padding-left:16px; list-style:disc; color:#becbd9; font-size:14px; line-height:1.55; }
+#helpNews article li+li { margin-top:9px; }
+#helpNews article li::marker { color:var(--action); }
 @media (max-height:480px) {
   #releaseDialog { padding:12px 16px; max-height:94dvh; }
   #releaseTitle { font-size:17px; margin:8px 0; }
   #releaseDialog form { margin-top:8px; }
+}
+
+/* v16 — непрозрачная шапка и стеклянная навигация */
+.app-header,.session-summary { background:#15171e; }
+.winter .app-header,.winter .session-summary { background:#081627; border-color:#284056; }
+.app-header>div { max-width:1160px; }
+.app-header h1 { white-space:nowrap; }
+.app-header>div>div:first-child { flex:1 1 0; }
+#faqShortcut {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  flex:0 0 44px; height:44px; border-radius:14px; gap:1px;
+  color:#b0f4ce; background:linear-gradient(145deg,#24463c,#142b28);
+  border:1px solid #477461; font-size:9px; font-weight:850; letter-spacing:.08em; line-height:1;
+}
+#faqShortcut[aria-current=page] { background:#a1efc1; color:#0a2b1d; }
+#faqShortcut:active { transform:scale(.96); }
+.glass-tabs {
+  --tab-index:0;
+  position:relative; isolation:isolate; grid-template-columns:repeat(5,minmax(0,1fr));
+  border-radius:999px; touch-action:pan-y pinch-zoom;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+/* Отдельная поверхность под линзой оставляет надписи резкими. */
+.glass-tabs::after {
+  content:""; position:absolute; inset:-5px; z-index:-2; border-radius:inherit;
+  pointer-events:none; background-color:#152520;
+  background-image:
+    radial-gradient(ellipse at 34% -70%,#defff937,transparent 65%),
+    linear-gradient(168deg,#effff815,transparent 45%,#80edbc12),
+    linear-gradient(180deg,#ffffff22,transparent 19%,#06090930 78%,#c9ffde17);
+  border:1px solid #d5fff74d;
+  box-shadow:inset 0 1px 1px #ffffff87,inset 2px 0 2px #ffffff24,
+             inset -2px 0 3px #ffffff24,inset 0 -1px 2px #c0ffe059,0 5px 13px #0004;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .glass-tabs::after {
+    background-color:rgba(15,28,26,.64);
+    -webkit-backdrop-filter:blur(18px) saturate(175%);
+    backdrop-filter:blur(18px) saturate(175%);
+  }
+}
+.glass-tabs::before {
+  content:""; position:absolute; pointer-events:none; inset:0 auto 0 0;
+  z-index:-1; width:20%; border-radius:inherit;
+  transform:translate3d(calc(var(--drag-index,var(--tab-index)) * 100%),0,0) scaleX(var(--stretch,1));
+  background:
+    radial-gradient(ellipse at var(--shine,38%) -15%,#f0fff77a,transparent 47%),
+    radial-gradient(ellipse at 70% 125%,#7affbd4a,transparent 52%),
+    linear-gradient(155deg,#34895870,#11392bbd 63%,#20674588);
+  box-shadow:inset 0 0 0 1px #b4ffd247,inset 0 1px 1px #effffb90,
+             inset 0 -1px 3px #adffd954,0 2px 5px #001c163d;
+  transition:transform .43s cubic-bezier(.22,1.18,.34,1),opacity .16s ease,box-shadow .22s;
+}
+.glass-tabs.dragging::before {
+  transition:none;
+  box-shadow:inset 0 0 0 1px #d5ffe78a,inset 0 2px 2px #ffffffba,
+    inset 0 -3px 6px #9fffd166,0 4px 14px #06180f80;
+}
+.glass-tabs.showing-help:not(.dragging)::before { opacity:0; }
+.glass-tabs button {
+  position:relative; min-width:0; border-radius:inherit; padding:0;
+  background:transparent; color:#d5e0dc; font-weight:600; letter-spacing:-.02em;
+  transition:color .16s ease,transform .15s ease;
+  touch-action:pan-y pinch-zoom; cursor:pointer; text-shadow:0 1px 2px #0007;
+}
+.glass-tabs.dragging button { cursor:grabbing; }
+.glass-tabs button:focus-visible { outline-offset:-3px; }
+.glass-tabs button svg { transition:transform .25s ease; }
+.glass-tabs:not(.dragging) button[aria-current=page],.glass-tabs button.preview {
+  color:#edfff3; font-weight:800;
+}
+.glass-tabs:not(.dragging) button[aria-current=page] svg,.glass-tabs button.preview svg {
+  color:#bbffd0; transform:translateY(-1px) scale(1.09);
+}
+.desktop-tabs { display:none; }
+.mobile-dock {
+  position:fixed; z-index:40; width:min(calc(100% - 24px),520px); margin-inline:auto; left:0; right:0;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px)); padding:5px;
+}
+.phone-tabs { display:grid; height:56px; }
+.phone-tabs button { font-size:clamp(9px,2.58vw,11px); gap:4px; }
+.phone-tabs svg { width:22px; height:22px; }
+@media (max-width:767px) {
+  #timerWidget { bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important; }
+  body>main { padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
+  #tab-workout .session-summary { box-shadow:0 2px 4px #0002; }
+}
+@media (max-width:374px) {
+  .mobile-dock { width:calc(100% - 12px); padding:5px; }
+  .phone-tabs button[data-tab=program] { font-size:8.5px; }
+  .app-header>div { padding-inline:8px; gap:5px; }
+  .app-header>div>div { gap:5px; }
+  .app-header #headerTimerBtn { padding-inline:6px; }
+}
+@media (min-width:768px) {
+  .mobile-dock { display:none; }
+  .app-header>div {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(398px,49vw,540px) minmax(0,1fr);
+    gap:14px; align-items:center;
+  }
+  .app-header>div>div:last-child { justify-self:end; }
+  .desktop-tabs { display:grid; height:40px; }
+  .app-header .desktop-tabs .nav-btn { white-space:nowrap; padding:0; }
+  .desktop-tabs .nav-btn { font-size:clamp(11px,1.28vw,14px); padding:0; }
+}
+@media (min-width:768px) and (max-width:1080px) {
+  #headerProfileName,#offlineBadge { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .glass-tabs::before,.glass-tabs button,.glass-tabs button svg { transition:none; }
+  .glass-tabs button svg { transform:none !important; }
+  .tab-section.animate-fade-in { animation:none; }
+}
+
+/* Зимняя навигация. Линза движется независимо от кромки. */
+.tab-frost { display:none; }
+.winter .tab-frost {
+  display:block; pointer-events:none; position:absolute; z-index:1;
+  inset:-9px -5px auto; height:12px; opacity:.72;
+  background:url("./frost.svg") center/100% 100% no-repeat;
+}
+.winter .glass-tabs::after {
+  border:1px solid #d6edff38;
+  background:linear-gradient(165deg,#d9f3ff12,transparent 48%),#0c2239da;
+  box-shadow:inset 0 1px 1px #e2f6ff18,0 5px 16px #020e1c4d;
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+}
+.winter .glass-tabs::before {
+  inset:1px auto 1px 0;
+  transform:translate3d(calc(var(--fluid-x,var(--tab-index)) * 100%),0,0)
+             scale(var(--fluid-width,.88),var(--fluid-height,1));
+  border-radius:24px;
+  background:radial-gradient(ellipse at var(--ice-glint,32%) -10%,#e0f6ff68,transparent 45%),
+    linear-gradient(155deg,#9bdcff42,#459beb26 62%,#8cdfff38);
+  box-shadow:inset 0 0 0 1px #c0e8ff48,inset 0 1px 2px #cceeff35,
+    0 1px 9px rgba(73,175,245,calc(.07 + var(--ice-light,0)*.15));
+  transition:opacity .16s ease;
+}
+.winter .glass-tabs.dragging::before {
+  box-shadow:inset 0 0 0 1px #c3ecff73,inset 0 1px 3px #d5faff57,0 2px 10px #369ce539;
+}
+.winter .glass-tabs button { color:#b5c9db; font-weight:550; text-shadow:none; transform:translateX(var(--nudge,0px)); transition:color .15s ease; }
+.winter .glass-tabs:not(.dragging) button[aria-current=page],
+.winter .glass-tabs button.preview { color:#f1faff; font-weight:750; }
+.winter .glass-tabs:not(.dragging) button[aria-current=page] svg,
+.winter .glass-tabs button.preview svg { color:#9de0ff; transform:translateY(-1px) scale(1.05); }
+.winter .mobile-dock {
+  width:min(calc(100% - 28px),500px); padding:5px;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
+.winter .phone-tabs { height:48px; }
+.winter .phone-tabs button { min-height:44px; gap:2px; line-height:1.2; }
+.winter .phone-tabs svg { width:20px; height:20px; stroke-width:1.75; }
+.winter .mobile-dock::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:-16px -14px calc(-12px - env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent,#07111f45 40%,#07111fb3);
+}
+.winter #faqShortcut { color:#cdf3ff; border-color:#5184b0; background:linear-gradient(145deg,#244873,#102647); }
+.winter #faqShortcut[aria-current=page] { background:#98def1; color:#092035; }
+
+/* Dark Liquid Glass — обычная тема */
+html:not(.winter) .glass-tabs { border-radius:24px; }
+html:not(.winter) .glass-tabs::after {
+  border-radius:24px;
+  background:rgba(25,29,34,.78);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 6px 16px #0002;
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+}
+html:not(.winter) .glass-tabs::before {
+  inset:3px auto 3px 0; border-radius:18px;
+  background:radial-gradient(ellipse at var(--shine,45%) 0%,#edffd612,transparent 58%),rgba(166,255,55,.16);
+  box-shadow:inset 0 0 0 1px #d5ff9b24,inset 0 1px 2px #e4ffbd1c;
+  transform:translate3d(calc(var(--fluid-x,var(--tab-index)) * 100%),0,0)
+    scale(var(--fluid-width,.88),var(--fluid-height,1));
+  transition:opacity .16s ease;
+}
+html:not(.winter) .glass-tabs.dragging::before {
+  box-shadow:inset 0 0 0 1px #d2ff9840,inset 0 1px 3px #ecffcb33;
+}
+html:not(.winter) .glass-tabs button {
+  color:#a4a7af; text-shadow:none; font-weight:550;
+  transform:translateX(var(--nudge,0px));
+  transition:color .15s ease;
+}
+html:not(.winter) .glass-tabs:not(.dragging) button[aria-current=page],
+html:not(.winter) .glass-tabs button.preview { color:#e8e9ed; font-weight:700; }
+html:not(.winter) .glass-tabs svg { stroke-width:1.65; color:#a4a7af; }
+html:not(.winter) .glass-tabs:not(.dragging) button[aria-current=page] svg,
+html:not(.winter) .glass-tabs button.preview svg { color:#b4ff55; }
+html:not(.winter) .desktop-tabs::before { border-radius:15px; }
+html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
+@media (max-width:767px) {
+  html:not(.winter) {
+    --dock-space:calc(114px + env(safe-area-inset-bottom,0px));
+    scroll-padding-bottom:var(--dock-space);
+  }
+  html:not(.winter) body>main { padding-bottom:var(--dock-space); }
+  html:not(.winter) .mobile-dock {
+    width:min(calc(100% - 28px),520px); padding:5px;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  html:not(.winter) .mobile-dock::before {
+    content:""; position:absolute; pointer-events:none; z-index:-1;
+    inset:-24px -14px calc(-12px - env(safe-area-inset-bottom,0px));
+    background:linear-gradient(transparent,#0c0d104d 32%,#0c0d10aa 78%,#0c0d10f0);
+  }
+  html:not(.winter) .phone-tabs { height:56px; transition:height .25s ease; }
+  html:not(.winter) .phone-tabs button { gap:0; align-items:center; justify-content:center; }
+  html:not(.winter) .mobile-dock .phone-tabs button svg {
+    width:21px; height:21px; transform:translateY(-8px);
+    transition:transform .26s cubic-bezier(.22,.9,.28,1), color .15s ease;
+  }
+  html:not(.winter) .phone-tabs button span {
+    position:absolute; top:50%; transform:translateY(6px); line-height:13px;
+    color:#e8e9ed; opacity:.83; transition:opacity .18s ease, transform .22s ease;
+  }
+  html:not(.winter) .phone-tabs:not(.dragging) button[aria-current=page] span,
+  html:not(.winter) .phone-tabs button.preview span { opacity:1; }
+  html:not(.winter) .compact .phone-tabs { height:44px; }
+  html:not(.winter) .mobile-dock.compact .phone-tabs button svg { transform:translateY(0); }
+  html:not(.winter) .mobile-dock.compact .phone-tabs button span {
+    opacity:0; transform:translateY(11px); pointer-events:none;
+  }
+  html:not(.winter) .compact .phone-tabs::before { inset-block:3px; border-radius:16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:not(.winter) .phone-tabs,html:not(.winter) .phone-tabs button span,
+  html:not(.winter) .mobile-dock .phone-tabs button svg,html:not(.winter) .glass-tabs::before { transition:none; }
+  html:not(.winter) .mobile-dock .phone-tabs button svg { transform:translateY(-8px) !important; }
+  html:not(.winter) .mobile-dock.compact .phone-tabs button svg { transform:none !important; }
+}
+
+/* Сезонная сцена */
+.winter .winter-scene { padding-inline:clamp(16px,4vw,28px); }
+.winter .winter-scene>div { max-width:52%; }
+.winter .winter-scene svg { width:min(240px,54%); }
+.winter .winter-scene h2 { max-width:none; font-size:clamp(17px,4.7vw,28px); line-height:1.15; margin-top:5px; text-wrap:balance; }
+.winter:not(.festive) .tree-decor { display:none; }
+.winter:not(.festive) .winter-scene { background:radial-gradient(ellipse at 70% 8%,#47708966,transparent 62%),linear-gradient(125deg,#0d213d,#224665); }
+.tree-star { filter:drop-shadow(0 0 4px #ffdf72a6); }
+@keyframes treeLights { 0%,100% { opacity:.72 } 50% { opacity:1 } }
+@keyframes savedGlow { 0%,100% { box-shadow:inset 0 0 0 1px #38627c; } 30% { background:#235777; box-shadow:0 0 14px #5fcaff4a,inset 0 0 0 1px #94daff; } }
+@keyframes savedTick { 0%,24% { opacity:0; transform:scale(.7) } 60% { opacity:1; transform:scale(1.2) } 100% { transform:scale(1) } }
+@media (prefers-reduced-motion:no-preference) {
+  .winter.festive .tree-lights circle { animation:treeLights 4.8s ease-in-out infinite; }
+  .winter.festive .tree-lights circle:nth-child(2) { animation-delay:-1.6s; }
+  .winter.festive .tree-lights circle:nth-child(3) { animation-delay:-3.2s; }
+  .winter.festive .tree-lights:last-child { filter:drop-shadow(0 0 2px #ffea9c88); }
+  .winter :is(main,#profileDrawer,form) button:active:not(:disabled) { scale:.97; }
+  .winter #saveWorkoutBtn.saved { animation:savedGlow .8s ease-out; }
+  .winter #saveWorkoutBtn.saved svg { animation:savedTick .66s ease-out; }
+}
+.winter #saveWorkoutBtn.saved svg { color:#a5eaff; stroke-width:3; }
+.winter #saveWorkoutBtn.saved #saveWorkoutBtnText { display:none; }
+.winter #saveWorkoutBtn.saved::after { content:"Сохранено"; }
+
+/* Рабочая область */
+.winter #daySelector { gap:8px; }
+.winter #daySelector [data-action="select-day"] { border-color:#203447; padding:12px; }
+.winter #tab-workout #daySelector [data-action="select-day"][aria-current=true] {
+  background:radial-gradient(ellipse at 0% 0%,#4186b852,transparent 72%),#10253c;
+  border-color:#7ac8eeb0; color:white; box-shadow:inset 0 1px 0 #b6eaff13;
+}
+.winter #tab-workout #daySelector [aria-current=true] :is(button,[class~="text-black/75"]) { color:#dcf2ff; }
+.winter #daySelector [aria-current=true]>div:first-child>div:first-child::before {
+  content:""; display:inline-block; width:7px; height:7px; margin-right:6px; vertical-align:2px;
+  background:#87dbff; border-radius:50%; box-shadow:0 0 6px #57c5ff66;
+}
+.winter #exerciseList { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.winter #exerciseList>* { margin-block:0; }
+.winter .exercise-card { padding:14px; box-shadow:0 2px 6px #020b161c; }
+.winter .exercise-card h3 { overflow-wrap:anywhere; }
+.winter .exercise-card .exercise-actions { gap:8px; }
+.winter .exercise-card .exercise-actions button {
+  width:36px; height:36px; padding:0; font-size:13px; border-radius:11px;
+}
+.winter .exercise-card .exercise-actions button:last-child { font-size:18px; }
+.winter .exercise-card .set-actions { gap:8px; }
+.winter .exercise-card .set-actions button { min-height:40px; padding-inline:14px; }
+.winter #tab-workout #exerciseList button[data-action="add-set"] {
+  background:#95dcfa; border-color:#afeaff; color:#08253a;
+}
+.winter #tab-workout #exerciseList button[data-action="add-set"]:active { background:#6fc4ed; }
+.winter .set-entry :is(input,button) { height:44px; }
+.winter .set-entry input { padding-block:0; }
+.winter .session-summary { padding:12px; }
+.winter #saveWorkoutBtn { min-height:44px; }
+@media (max-width:767px) {
+  html.winter { --winter-space:calc(116px + env(safe-area-inset-bottom,0px)); scroll-padding-bottom:var(--winter-space); }
+  .winter body>main { padding:16px 14px var(--winter-space); }
+  .winter #workoutActiveArea> * + * { margin-top:16px; }
+  .winter #exerciseList .exercise-card { padding:12px; }
+  .winter .exercise-card .set-actions { flex:1 0 100%; }
+  .winter .exercise-card .set-actions button { flex:1; height:44px; }
+  .winter .exercise-card .exercise-actions button { position:relative; }
+  .winter .exercise-card .exercise-actions button::after { content:""; position:absolute; inset:-4px; }
+  .winter .exercise-card .set-entry input { padding-inline:3px; }
+  .winter #exerciseList :is(input,button) { scroll-margin-block:12px; }
+}
+@media (max-width:375px) {
+  .winter .exercise-card .exercise-actions { gap:6px; }
+  .winter .exercise-card .exercise-actions button { width:34px; height:34px; }
+  .winter .exercise-card .exercise-actions button::after { inset:-3px; }
+  .winter .exercise-card .set-entry { padding-inline:5px; }
+  .winter .exercise-card .set-entry>div:first-child { gap:4px; }
+  .winter .exercise-card .set-entry input { font-size:16px; padding-inline:1px; }
+}
+@media (max-height:560px) {
+  .winter #workoutActiveArea .session-summary { position:static; }
+}
+.winter :is(#profileDrawer,#dayModalForm,#exerciseModalForm,#swapModalForm,#confirmModal>div,#releaseDialog),
+.winter #toastInner:not(.bg-red-500) {
+  background:linear-gradient(145deg,#193c551a,transparent 60%),rgba(11,29,48,.91);
+  color:#edf9ff; border:1px solid #a2dcff2e;
+  -webkit-backdrop-filter:blur(14px) saturate(130%); backdrop-filter:blur(14px) saturate(130%);
+}
+.winter #toastInner { max-width:calc(100vw - 32px); width:max-content; white-space:normal; text-align:center; }
+
+/* Северное сияние */
+.winter body {
+  background:radial-gradient(ellipse at 92% 6%,#11484888,transparent 52%),
+             radial-gradient(ellipse at 0% 40%,#47388155,transparent 55%),#090f20;
+  background-attachment:fixed;
+}
+.winter .winter-scene,.winter:not(.festive) .winter-scene {
+  background:#191f43 url('./aurora.svg') center/100% 100% no-repeat;
+  border-color:#8f9dd35c;
+}
+.winter.festive .winter-scene small { color:#ffe1a3; }
+.winter .app-header { background:linear-gradient(110deg,#161833,#0a192a 60%,#0c262e); }
+.winter #tab-workout #daySelector [data-action="select-day"][aria-current=true] {
+  background:radial-gradient(ellipse at 0 0,#25788588,transparent 85%),linear-gradient(115deg,#112f43,#292653);
+  border-color:#8fe8dfaa;
+}
+.winter #daySelector [aria-current=true]>div:first-child>div:first-child::before {
+  background:#8bffdd; box-shadow:0 0 6px #47fdc477;
+}
+.winter .session-summary { background:linear-gradient(120deg,#1c203c,#101c32 50%,#102d35); border-color:#39465e; }
+.winter #workoutProgressBar { background:linear-gradient(90deg,#ac98ff,#77d5fb 54%,#71f0c5); }
+.winter :is(#statSetsDone,#volWeekTotalSets,#prMaxWeight) { color:#84efce; }
+.winter :is(#statTonnage,#prMaxTonnage,[id^="exTonnage-"]) { color:#cbbaff; }
+.winter :is(#statDuration,#prBest1RM,[id^="ex1RM-"]) { color:#ffce90; }
+.winter #tab-workout #saveWorkoutBtn { background:linear-gradient(110deg,#174346,#19354a); box-shadow:inset 0 0 0 1px #498b89; color:#c3ffed; }
+.winter #tab-workout #saveWorkoutBtn:hover { background:#235058; }
+
+/* Общие цвета групп мышц в обеих темах */
+html [data-muscle] { --group:151 213 255; }
+html [data-muscle="Грудь"] { --group:255 160 170; }
+html [data-muscle="Спина"] { --group:103 226 210; }
+html [data-muscle="Ноги"] { --group:255 199 126; }
+html [data-muscle="Плечи"] { --group:189 161 255; }
+html [data-muscle="Бицепс"] { --group:130 205 255; }
+html [data-muscle="Трицепс"] { --group:246 167 224; }
+html [data-muscle="Предплечья"] { --group:180 222 158; }
+html [data-muscle="Икры"] { --group:255 167 132; }
+.winter .exercise-card {
+  background:radial-gradient(ellipse 85% 145px at 0 0,rgb(var(--group) / .145),transparent),#111c30;
+}
+.winter .muscle-tag {
+  color:rgb(var(--group)); background:rgb(var(--group) / .095);
+  border:1px solid rgb(var(--group) / .23); border-radius:7px; padding:2px 7px; font-weight:700;
+}
+.winter #volumeMuscleGrid [data-muscle]>div:last-child>div { background:rgb(var(--group)); }
+.winter .exercise-card .set-row-done:not(.set-row-warmup) {
+  background:linear-gradient(95deg,#13403e,#102933); border-color:#337165!important;
+}
+.winter .exercise-card .set-row-done:not(.set-row-warmup) button[data-action="toggle-done"] {
+  background:#88ebc9; border-color:#acfbe4; color:#0a3933; box-shadow:none;
+}
+.winter .exercise-card .set-row-warmup { background:linear-gradient(105deg,#382c29,#181e2d); border-color:#815c3d!important; }
+.winter .exercise-card .set-row-warmup button[data-action="toggle-warmup"] { background:#4a3428; color:#ffd090; border-color:#986d43; }
+.winter .exercise-card .set-row-warmup.set-row-done button[data-action="toggle-done"] { background:#ffcb83; color:#342310; border-color:#ffdcaa; }
+
+/* Сетка не зависит от видимости индикатора и кнопки сброса. */
+.session-summary { container-type:inline-size; }
+.session-line {
+  display:grid; grid-template-columns:minmax(0,1fr) 244px;
+  width:100%; max-width:404px; gap:10px;
+}
+.session-line #workoutDate { min-width:0; width:100%; }
+.session-metrics {
+  display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1.1fr) 1px 91px;
+  gap:6px; align-items:center;
+}
+.session-clock { display:grid; grid-template-columns:minmax(0,1fr) 26px; gap:2px; }
+#sessionTimerToggle { position:relative; white-space:nowrap; min-height:34px; }
+#sessionTimerDot { position:absolute; left:41px; top:5px; }
+#sessionTimerReset { width:26px; height:30px; margin:0; padding:0; font-size:14px; }
+@container (max-width:395px) {
+  .session-line { grid-template-columns:minmax(0,1fr) 211px; gap:7px; }
+  .session-line #workoutDate { padding-inline:5px; font-size:12px; }
+  .session-metrics { grid-template-columns:minmax(0,1fr) 1px minmax(0,1.1fr) 1px 81px; gap:5px; font-size:12px; }
+}
+@container (max-width:329px) {
+  .session-line { grid-template-columns:100%; gap:8px; }
+  .session-line #workoutDate { max-width:148px; }
+}
+
+/* Небольшие акценты на графитовом фоне */
+html:not(.winter) .muscle-tag {
+  color:rgb(var(--group) / .91);
+}
+html:not(.winter) .exercise-card .muscle-tag {
+  background:rgb(var(--group) / .07);
+  border-color:rgb(var(--group) / .17);
+}
+html:not(.winter) #volumeMuscleGrid [data-muscle]>div:last-child>div {
+  background:rgb(var(--group) / .8);
+}
+html:not(.winter) :is(#statTonnage,#prMaxTonnage,[id^="exTonnage-"]) { color:#a0cef4; }
+html:not(.winter) #statDuration { color:#f5c58b; }
+html:not(.winter) #prBest1RM { color:#cec0f1; }
+html:not(.winter) .set-row-done:not(.set-row-warmup) {
+  background:linear-gradient(100deg,#b8ff3b18,#65e6ba0e);
+}
+html:not(.winter) .exercise-card[data-muscle] {
+  background-image:
+    radial-gradient(ellipse 20px 34px at left 28px, rgb(var(--group) / .24), transparent),
+    radial-gradient(ellipse 150px 75px at left 28px, rgb(var(--group) / .13), transparent);
 }

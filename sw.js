@@ -6,6 +6,8 @@ const LOCAL_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './frost.svg',
+  './aurora.svg',
   './manifest.json',
   './icon.svg',
   './icon-192.png',

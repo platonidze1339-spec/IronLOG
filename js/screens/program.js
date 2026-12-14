@@ -56,7 +56,7 @@ function renderProgramScreen() {
             ${MUSCLE_GROUPS.map(m=>`<option ${muscle===m?'selected':''}>${h(m)}</option>`).join('')}
           </select>
         </div>` : `<div class="day-item"><strong><span>${i+1}.</span> ${h(ex.name)}</strong>
-          <div class="ex-controls"><p>${h(muscle)} · Подходы <b>${h(ex.defaultSets)}</b></p>${swap}</div></div>`;
+          <div class="ex-controls"><p><span class="muscle-tag" data-muscle="${h(muscle)}">${h(muscle)}</span> · Подходы <b>${h(ex.defaultSets)}</b></p>${swap}</div></div>`;
       }).join('')}
     </article>`;
   }).join('');
