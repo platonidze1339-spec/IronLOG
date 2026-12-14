@@ -1,5 +1,5 @@
 function applySeason() {
-  const active = state.settings.winterTheme !== false;
+  const active = state.settings.winterTheme === true;
   document.documentElement.classList.toggle('winter',active);
   document.getElementById('winterToggle').checked = active;
   document.querySelector('meta[name="theme-color"]').content = active ? '#081627' : '#0c0d10';

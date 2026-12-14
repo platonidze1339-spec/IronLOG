@@ -15,7 +15,7 @@ function renderProgramScreen() {
   if (state.program.length === 0) {
     container.innerHTML = `
       <div class="bg-card rounded-2xl border border-borderSubtle p-8 text-center space-y-3">
-        <div class="text-3xl">📋</div>
+        <div class="plan-symbol text-3xl" aria-hidden="true">📋</div>
         <div class="text-sm font-bold text-white">Программа пока не задана</div>
         <div class="text-xs text-zinc-400">Составь свой план или выбери один из ${PROGRAM_TEMPLATES.length} готовых шаблонов.</div>
         <div class="flex flex-wrap justify-center gap-2 pt-1">

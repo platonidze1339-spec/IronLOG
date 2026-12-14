@@ -223,7 +223,7 @@ function initApp() {
   saveButton.addEventListener('click', () => {
     saveButton.classList.remove('saved');
     clearTimeout(feedbackTimeout);
-    if (!saveCurrentWorkout() || state.settings.winterTheme === false) return;
+    if (!saveCurrentWorkout() || state.settings.winterTheme !== true) return;
     saveButton.classList.add('saved');
     feedbackTimeout = setTimeout(() => saveButton.classList.remove('saved'), 1300);
   });

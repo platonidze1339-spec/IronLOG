@@ -514,14 +514,14 @@ body:has(#releaseDialog[open]) { overflow:hidden; }
 .winter .glass-tabs button.preview svg { color:#9de0ff; transform:translateY(-1px) scale(1.05); }
 .winter .mobile-dock {
   width:min(calc(100% - 28px),500px); padding:5px;
-  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));
 }
 .winter .phone-tabs { height:48px; }
 .winter .phone-tabs button { min-height:44px; gap:2px; line-height:1.2; }
 .winter .phone-tabs svg { width:20px; height:20px; stroke-width:1.75; }
 .winter .mobile-dock::before {
   content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:-16px -14px calc(-12px - env(safe-area-inset-bottom,0px));
+  inset:-16px -14px calc(-8px - env(safe-area-inset-bottom,0px));
   background:linear-gradient(transparent,#07111f45 40%,#07111fb3);
 }
 .winter #faqShortcut { color:#cdf3ff; border-color:#5184b0; background:linear-gradient(145deg,#244873,#102647); }
@@ -568,11 +568,11 @@ html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
   html:not(.winter) body>main { padding-bottom:var(--dock-space); }
   html:not(.winter) .mobile-dock {
     width:min(calc(100% - 28px),520px); padding:5px;
-    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
   }
   html:not(.winter) .mobile-dock::before {
     content:""; position:absolute; pointer-events:none; z-index:-1;
-    inset:-24px -14px calc(-12px - env(safe-area-inset-bottom,0px));
+    inset:-24px -14px calc(-8px - env(safe-area-inset-bottom,0px));
     background:linear-gradient(transparent,#0c0d104d 32%,#0c0d10aa 78%,#0c0d10f0);
   }
   html:not(.winter) .phone-tabs { height:56px; transition:height .25s ease; }
@@ -788,4 +788,109 @@ html:not(.winter) .exercise-card[data-muscle] {
   background-image:
     radial-gradient(ellipse 20px 34px at left 28px, rgb(var(--group) / .24), transparent),
     radial-gradient(ellipse 150px 75px at left 28px, rgb(var(--group) / .13), transparent);
+}
+
+/* Настройка программы в обычной теме */
+html:not(.winter) #workoutEmptySetup {
+  --plan-tint:rgba(184,255,59,.09);
+  --plan-edge:rgba(184,255,59,.35);
+}
+html:not(.winter) #workoutEmptySetup > .bg-card {
+  background-image:radial-gradient(ellipse 390px 130px at 0 0,rgba(184,255,59,.065),transparent);
+}
+html:not(.winter) #tab-workout #workoutEmptySetup .empty-setup-tab.text-black,
+html:not(.winter) #workoutEmptySetup #emptyPanelCustom .bp-save {
+  color:var(--action-ink); background:var(--action); border-color:transparent;
+  box-shadow:inset 0 1px 0 #ffffff45,0 3px 14px #b8ff3b0d;
+}
+html:not(.winter) #emptyPanelCustom .bp-line b { color:var(--action); font-size:16px; }
+html:not(.winter) #workoutEmptySetup #emptyPanelCustom button[aria-pressed=true] {
+  background:linear-gradient(120deg,#b8ff3b29,#b8ff3b12);
+  border-color:#b8ff3b88; color:#c6ff66; box-shadow:none;
+}
+html:not(.winter) #emptyPanelCustom [data-op=day][aria-pressed=true]::before {
+  content:""; display:inline-block; width:6px; height:6px; margin-right:6px;
+  border-radius:50%; vertical-align:2px; background:var(--action);
+}
+html:not(.winter) #workoutEmptySetup #emptyPanelCustom :is([data-op=plus],form button) {
+  background:var(--plan-tint); color:var(--action); border-color:var(--plan-edge);
+  font-size:18px; line-height:1;
+}
+html:not(.winter) #emptyPanelCustom .bp-label + div:empty { display:none; }
+html:not(.winter) #emptyPanelCustom .bp-list button { align-items:center; padding:11px 13px; color:#e1e3e8; }
+html:not(.winter) #emptyPanelCustom .bp-list span {
+  display:grid; place-items:center; flex:0 0 24px; height:24px;
+  border-radius:8px; background:var(--plan-tint); color:var(--action); font-size:16px;
+}
+html:not(.winter) #emptyPanelCustom .bp-list button:disabled {
+  opacity:1; color:#a0aaa4; background:#161e19;
+}
+html:not(.winter) #emptyPanelCustom .bp-list button:disabled span { color:#87e8b3; background:#78d5a415; }
+html:not(.winter) #workoutEmptySetup #emptyPanelCustom .bp-list button:not(:disabled):hover { background:#21291e; }
+html:not(.winter) #emptyPanelCustom :is(input,button):focus-visible {
+  outline:2px solid var(--action); outline-offset:1px;
+}
+html:not(.winter) #workoutEmptySetup #emptyPanelCustom .bp-save:hover { background:#c9ff70; }
+
+/* Прогресс и программа — обычная тема */
+html:not(.winter) :is(#tab-program,#tab-progress) {
+  --lime-soft:rgba(184,255,59,.085);
+  --lime-line:rgba(184,255,59,.34);
+}
+html:not(.winter) #tab-progress .metric-picker button,
+html:not(.winter) #tab-program #programEditorList button[data-action^="prog-empty"] {
+  min-height:40px;
+}
+html:not(.winter) #tab-progress .metric-picker button[aria-pressed=true],
+html:not(.winter) #tab-program #programAddDayBtn,
+html:not(.winter) #tab-program #programEditorList [data-action="prog-empty-add-day"] {
+  color:var(--action-ink); background:var(--action); border-color:transparent;
+  box-shadow:inset 0 1px 0 #ffffff45,0 3px 14px #b8ff3b0d;
+}
+html:not(.winter) #tab-progress .metric-picker button[aria-pressed=false]:hover,
+html:not(.winter) #tab-program #programEditBtn[aria-pressed=true],
+html:not(.winter) #tab-program #programEditorList :is([data-action="open-add-exercise"],button[aria-pressed=true],[data-action="prog-empty-templates"]),
+html:not(.winter) #tab-program :is(#exportDataBtn,#programOpenTemplatesBtn) {
+  color:#c6ff66; background:var(--lime-soft); border-color:var(--lime-line);
+  box-shadow:inset 0 0 0 1px #b8ff3b15;
+}
+html:not(.winter) #tab-program #exportDataBtn { border:1px solid var(--lime-line); }
+html:not(.winter) #tab-program #programEditorList .program-day {
+  background-image:radial-gradient(ellipse 280px 95px at top left,#b8ff3b11,transparent);
+}
+html:not(.winter) #tab-progress label[for="progressExerciseSelect"] { color:#c2ec79; }
+html:not(.winter) #tab-progress .record-grid > div {
+  --tone:184 255 59;
+  min-width:0; overflow-wrap:anywhere;
+  border-color:rgb(var(--tone) / .2);
+  background-image:radial-gradient(ellipse 165px 100px at left bottom,rgb(var(--tone) / .12),transparent);
+}
+html:not(.winter) #tab-progress .record-grid > div:nth-child(2) { --tone:206 192 241; }
+html:not(.winter) #tab-progress .record-grid > div:nth-child(3) { --tone:160 206 244; }
+html:not(.winter) #tab-progress .record-grid > div > :first-child { color:rgb(var(--tone) / .84); }
+html:not(.winter) #tab-progress #chartEmptyState {
+  padding:18px 0; max-width:480px; margin-inline:auto; color:#b5b8c2;
+}
+html:not(.winter) #tab-program #programEditorList > .bg-card {
+  background-image:radial-gradient(ellipse 245px 140px at 50% 0%,#b8ff3b12,transparent);
+}
+html:not(.winter) #tab-program .plan-symbol { font-size:0; line-height:0; }
+html:not(.winter) #tab-program .plan-symbol::before,
+html:not(.winter) #tab-progress #chartEmptyState::before {
+  content:""; display:block; width:46px; height:46px; margin:0 auto;
+  border:1px solid #b8ff3b38; border-radius:15px;
+  background:var(--lime-soft) center/25px 25px no-repeat;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23b8ff3b' fill='none' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 11h6m-3 3v5m-2.5-2.5h5'/%3E%3Crect x='8' y='2' width='8' height='5' rx='2'/%3E%3C/svg%3E");
+}
+html:not(.winter) #tab-progress #chartEmptyState::before {
+  margin-bottom:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23b8ff3b' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 17l6-6 4 4 8-9m-6 0h6v6'/%3E%3C/svg%3E");
+}
+@media (max-width:480px) {
+  html:not(.winter) #tab-progress .metric-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html:not(.winter) #tab-progress .record-grid { gap:6px; }
+  html:not(.winter) #tab-progress .record-grid > div { padding:12px 8px; }
+  html:not(.winter) #tab-progress .record-grid > div > :first-child { min-height:30px; letter-spacing:0; }
+  html:not(.winter) #tab-program #programEditorList > .bg-card { padding:22px 14px; }
+  html:not(.winter) #tab-program #programEditorList [data-action^="prog-empty"] { width:100%; min-height:44px; }
 }

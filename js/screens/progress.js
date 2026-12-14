@@ -40,6 +40,7 @@ function renderProgressScreen() {
 
   document.querySelectorAll('.metric-btn').forEach(btn => {
     const active = btn.dataset.metric === state.progressMetric;
+    btn.setAttribute('aria-pressed',String(active));
     btn.className = active
       ? 'metric-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-[#b8ff3b] text-black border border-[#b8ff3b] transition'
       : 'metric-btn py-2 px-2 rounded-xl text-xs font-bold bg-[#0c0d10] text-zinc-400 border border-borderSubtle hover:text-white transition';
