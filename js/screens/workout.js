@@ -18,9 +18,48 @@ function renderEmptySetupTabs() {
   }
 }
 
+let focusedDay = null;
+
+function enterSession() {
+  const draft = getActiveDraft();
+  if (state.editingWorkoutId || !draft?.exercises.length) return;
+  if (!draft.startedAt) {
+    draft.startedAt = Date.now();
+    if (!writeKey(STORAGE_KEYS.DRAFT,state.drafts)) {
+      draft.startedAt = null;
+      return;
+    }
+  }
+  focusedDay = String(state.activeDay);
+  renderWorkoutScreen();
+  window.scrollTo(0,0);
+}
+
+function leaveSession() {
+  focusedDay = null;
+  renderWorkoutScreen();
+  window.scrollTo(0,0);
+}
+
+function dayPreview(draft,title) {
+  const rows = draft.exercises.map((ex,i)=>{
+    const group = escapeHtml(getExerciseMuscle(ex));
+    return `<li data-muscle="${group}"><span>${String(i+1).padStart(2,'0')}</span><strong>${escapeHtml(ex.name)}</strong><small class="muscle-tag">${group}</small></li>`;
+  }).join('');
+  return `<article class="day-preview bg-card rounded-2xl border border-borderSubtle">
+    <header><h2>${escapeHtml(title)}</h2><small>Упражнений · ${draft.exercises.length}</small></header>
+    <ol>${rows}</ol>
+    ${draft.startedAt?'<p>Таймер идёт · <span id="previewClock"></span></p>':''}
+    <button type="button" data-action="begin-session">▶　${draft.startedAt?'Продолжить тренировку':'Начать тренировку'}</button>
+    <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}">+ Добавить упражнение</button>
+  </article>`;
+}
+
 function renderWorkoutScreen() {
   ensureProgramIntegrity();
 
+  if (state.editingWorkoutId || !state.program.length || focusedDay !== String(state.activeDay)) focusedDay = null;
+  document.body.classList.toggle('training-now',focusedDay !== null);
   const emptySetupEl = document.getElementById('workoutEmptySetup');
   const activeAreaEl = document.getElementById('workoutActiveArea');
   const editBanner = document.getElementById('editModeBanner');
@@ -89,6 +128,15 @@ function renderWorkoutScreen() {
   document.getElementById('workoutDate').value = draft.date || getTodayISO();
 
   const listEl = document.getElementById('exerciseList');
+
+  const dayTitle = getDayById(state.activeDay)?.title || 'Тренировка';
+  activeAreaEl.classList.toggle('preview-mode',focusedDay === null && !state.editingWorkoutId);
+  document.getElementById('sessionName').textContent = dayTitle;
+  if (focusedDay === null && !state.editingWorkoutId && draft.exercises.length) {
+    listEl.innerHTML = dayPreview(draft,dayTitle);
+    updateSessionTimerUI();
+    return;
+  }
 
   if (draft.exercises.length === 0) {
     listEl.innerHTML = `
@@ -246,7 +294,7 @@ function renderWorkoutScreen() {
     </button>
   ` : '';
 
-  listEl.innerHTML = exercisesHtml + addExFooterBtn;
+  listEl.innerHTML = exercisesHtml + (focusedDay === null ? addExFooterBtn : '');
   updateWorkoutSummary();
   updateSessionTimerUI();
 }
@@ -417,6 +465,8 @@ function saveCurrentWorkout() {
     const drafts = { ...state.drafts };
     delete drafts[String(state.activeDay)];
     if (!commitHistory([workout, ...state.history], drafts)) return;
+    if (focusedDay !== null) window.scrollTo(0,0);
+    focusedDay = null;
     updateProfileUI();
     showToast(durationSec > 0 ? `Сохранено (${formatDurationShort(durationSec)}) 🔥` : 'Тренировка сохранена! 🔥');
     renderWorkoutScreen();

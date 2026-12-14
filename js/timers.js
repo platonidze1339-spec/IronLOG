@@ -6,6 +6,8 @@ function updateSessionTimerUI() {
   const el = document.getElementById('statDuration');
   const dot = document.getElementById('sessionTimerDot');
   const resetBtn = document.getElementById('sessionTimerReset');
+  const focusClock = document.getElementById('focusClock');
+  if (focusClock) focusClock.textContent = '';
   if (!el) return;
 
   if (state.editingWorkoutId) {
@@ -28,6 +30,9 @@ function updateSessionTimerUI() {
   if (draft.startedAt) {
     const elapsed = Math.floor((Date.now() - draft.startedAt) / 1000);
     el.textContent = formatDurationClock(elapsed);
+    if (focusClock) focusClock.textContent = el.textContent;
+    const preview = document.getElementById('previewClock');
+    if (preview) preview.textContent = el.textContent;
     el.className = 'font-extrabold text-[#b8ff3b] tabular-nums';
     dot.classList.remove('hidden');
     resetBtn.classList.remove('hidden');

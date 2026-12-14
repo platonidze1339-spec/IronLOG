@@ -7,6 +7,8 @@ function initApp() {
   loadState();
   initHelp();
   initWinterBanner();
+  document.getElementById('sessionBack').onclick = leaveSession;
+  document.getElementById('sessionRest').onclick = () => document.getElementById('headerTimerBtn').click();
   updateProfileUI();
 
   // Навигация
@@ -179,7 +181,8 @@ function initApp() {
     const exIdx = parseInt(btn.dataset.exIdx, 10);
     const setIdx = parseInt(btn.dataset.setIdx, 10);
 
-    if (action === 'add-set') addSet(exIdx);
+    if (action === 'begin-session') enterSession();
+    else if (action === 'add-set') addSet(exIdx);
     else if (action === 'remove-set') removeSet(exIdx);
     else if (action === 'toggle-done') toggleSetDone(exIdx, setIdx);
     else if (action === 'toggle-warmup') toggleWarmup(exIdx, setIdx);
