@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironlog-pwa-v12';
+const CACHE_NAME = 'ironlog-pwa-v14';
 
 // После любого изменения файлов увеличивайте номер версии в CACHE_NAME
 const LOCAL_ASSETS = [

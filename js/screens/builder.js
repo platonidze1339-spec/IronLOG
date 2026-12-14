@@ -69,6 +69,25 @@ function savePlan() {
 function formatGroups(day) {
   return [...new Set(day.exercises.map(ex => ex.muscle))].join(', ');
 }
+function setCounter(ex,i,day = null) {
+  const count = Math.max(1,Math.min(20,Number(ex.defaultSets)||1));
+  const attr = day === null ? `data-i="${i}"` : `data-day-idx="${day}" data-ex-idx="${i}"`;
+  const control = day === null ? 'data-op' : 'data-action';
+  const field = day === null ? `data-sets="${i}"` : 'data-prog-field="defaultSets"';
+  return `<div class="ex-count"><span>Подходы</span>
+    <div class="ex-step">
+      <button type="button" ${control}="fewer" ${attr} aria-label="Убрать подход" ${count<=1?'disabled':''}>−</button>
+      <input ${field} ${attr} aria-label="Количество подходов" type="number" inputmode="numeric" min="1" max="20" value="${count}">
+      <button type="button" ${control}="more" ${attr} aria-label="Добавить подход" ${count>=20?'disabled':''}>+</button>
+    </div></div>`;
+}
+
+function showSetCount(input, count) {
+  input.value = count;
+  input.previousElementSibling.disabled = count <= 1;
+  input.nextElementSibling.disabled = count >= 20;
+}
+
 function drawPlan() {
   if (!plan) plan = readKey(builderKey, [blankDay()], v => Array.isArray(v) && v.length &&
     v.every(d => d && Array.isArray(d.exercises) && d.exercises.every(e => e && typeof e.name === 'string')));
@@ -86,11 +105,15 @@ function drawPlan() {
     <input id="bpTitle" value="${h(day.title)}" maxlength="70" aria-label="Название дня" placeholder="День ${dayIndex+1} — например, Верх тела">
     <div class="bp-label">${h(formatGroups(day)) || 'Выбери группу мышц и добавь упражнения'}</div>
     <div>${day.exercises.map((ex,i)=>`<div class="bp-row">
-      <strong>${i+1}. ${h(ex.name)}</strong>
-      <div class="bp-line"><label>Подходы <input data-sets="${i}" type="number" min="1" max="20" value="${ex.defaultSets}"></label>
-      <button data-op="up" data-i="${i}" aria-label="Выше" ${i?'':'disabled'}>↑</button>
-      <button data-op="down" data-i="${i}" aria-label="Ниже" ${i===day.exercises.length-1?'disabled':''}>↓</button>
-      <button data-op="remove" data-i="${i}" aria-label="Удалить">×</button></div></div>`).join('')}</div>
+      <div class="ex-heading"><strong><span>${i+1}.</span> ${h(ex.name)}</strong>
+        <button data-op="remove" data-i="${i}" aria-label="Удалить ${h(ex.name)}">×</button></div>
+      <div class="ex-controls">
+        ${setCounter(ex,i)}
+        <div class="ex-arrows">
+          <button data-op="up" data-i="${i}" aria-label="Выше" ${i?'':'disabled'}>↑</button>
+          <button data-op="down" data-i="${i}" aria-label="Ниже" ${i===day.exercises.length-1?'disabled':''}>↓</button>
+        </div>
+      </div></div>`).join('')}</div>
     <div class="bp-wrap">${MUSCLE_GROUPS.map(m=>`<button data-op="group" data-group="${m}" aria-pressed="${m===group}">${m}</button>`).join('')}</div>
     <div class="bp-list">${names.map(name=>`<button data-op="add" data-name="${h(name)}" ${picked.has(moveKey(name))?'disabled':''}>${h(name)}<span>${picked.has(moveKey(name))?'✓':'＋'}</span></button>`).join('')}</div>
     <form class="bp-line"><input required maxlength="90" placeholder="Своё упражнение · ${group}" aria-label="Своё упражнение"><button aria-label="Добавить своё упражнение">+</button></form>
@@ -144,7 +167,7 @@ function initBuilder() {
     savePlan();
   };
   panel.onchange = e => {
-    if (e.target.hasAttribute('data-sets')) e.target.value = plan[dayIndex].exercises[e.target.dataset.sets].defaultSets;
+    if (e.target.hasAttribute('data-sets')) showSetCount(e.target, plan[dayIndex].exercises[e.target.dataset.sets].defaultSets);
   };
   panel.onclick = e => {
     const btn = e.target.closest('[data-op]');
@@ -152,6 +175,13 @@ function initBuilder() {
     const {op,i,name} = btn.dataset;
     const list = plan[dayIndex].exercises;
     const index = Number(i);
+    if (op === 'fewer' || op === 'more') {
+      const ex = list[index];
+      ex.defaultSets = Math.max(1, Math.min(20, Number(ex.defaultSets) + (op === 'more' ? 1 : -1)));
+      showSetCount(btn.parentElement.querySelector('input'), ex.defaultSets);
+      savePlan();
+      return;
+    }
     if (op === 'save') return createPlan();
     if (op === 'add') return addMove(name);
     if (op === 'day') dayIndex = index;

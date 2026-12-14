@@ -64,26 +64,45 @@ function closeExerciseModal() {
 }
 
 let swapDay = null;
-function swapOptions(ex, list) {
-  return movesFor(getExerciseMuscle(ex), list);
+function refreshSwapOptions() {
+  const target = swapDay || getActiveDraft();
+  const muscle = document.getElementById('swapModalMuscle').value;
+  const names = movesFor(muscle, target.exercises);
+  const select = document.getElementById('swapQuickSelect');
+  select.replaceChildren(new Option(names.length ? 'Выбери упражнение' : 'Нет свободных вариантов', ''),
+    ...names.map(n => new Option(n,n)));
+  select.value = '';
+  select.disabled = !names.length;
+  document.getElementById('swapModalName').setCustomValidity('');
 }
 
 function openSwapModal(exIdx, day = null) {
   const target = day || getActiveDraft();
   const ex = target?.exercises[exIdx];
   if (!ex) return;
-  const names = swapOptions(ex, target.exercises);
-  if (!names.length) return showToast('Все упражнения этой группы уже в плане дня', 'info');
   swapDay = day;
   swapExerciseIdx = exIdx;
   document.querySelector('#swapModal h3').textContent = day ? 'Замена в программе' : 'Замена в тренировке';
   document.getElementById('swapModalSubtitle').textContent = 'Вместо «' + ex.name + '». ' +
     (day ? 'Заполненные подходы останутся в текущей тренировке.' : 'Программа не изменится.');
-  document.querySelector('label[for="swapQuickSelect"]').textContent = getExerciseMuscle(ex);
+  const muscle = document.getElementById('swapModalMuscle');
+  const manual = document.getElementById('swapModalName');
   const select = document.getElementById('swapQuickSelect');
-  select.replaceChildren(new Option('Выбери упражнение',''), ...names.map(n=>new Option(n,n)));
+  muscle.replaceChildren(...MUSCLE_GROUPS.map(m => new Option(m,m)));
+  muscle.value = getExerciseMuscle(ex);
+  manual.value = '';
+  muscle.onchange = refreshSwapOptions;
+  manual.oninput = () => {
+    manual.setCustomValidity('');
+    if (manual.value.trim()) select.value = '';
+  };
+  select.onchange = () => {
+    manual.setCustomValidity('');
+    if (select.value) manual.value = '';
+  };
+  refreshSwapOptions();
   document.getElementById('swapModal').classList.remove('hidden');
-  select.focus();
+  muscle.focus();
 }
 function closeSwapModal() {
   swapDay = null;
@@ -97,15 +116,23 @@ function submitSwap(event) {
   const target = day || getActiveDraft();
   const index = swapExerciseIdx;
   const old = target?.exercises[index];
-  const name = document.getElementById('swapQuickSelect').value;
-  if (!old || !swapOptions(old,target.exercises).includes(name)) return;
+  const muscle = document.getElementById('swapModalMuscle').value;
+  const manual = document.getElementById('swapModalName');
+  const name = manual.value.trim() || document.getElementById('swapQuickSelect').value;
+  if (!old || !MUSCLE_GROUPS.includes(muscle)) return;
+  if (!name || target.exercises.some(ex => moveKey(ex.name) === moveKey(name))) {
+    manual.setCustomValidity(name ? 'Это упражнение уже есть в этом дне.' : 'Выбери упражнение или введи название.');
+    manual.reportValidity();
+    return;
+  }
+  if (!manual.value.trim() && !movesFor(muscle, target.exercises).includes(name)) return;
   const id = findExerciseIdByName(name) || newId('ex');
-  const muscle = getExerciseMuscle(old);
   if (day) {
     const replacement = { ...old, name, id, muscle };
     const exercises = day.exercises.slice();
     exercises[index] = replacement;
-    const program = state.program.map(d=>d===day ? {...day, exercises} : d);
+    const muscles = day.muscles === formatGroups(day) ? formatGroups({exercises}) : day.muscles;
+    const program = state.program.map(d=>d===day ? {...day, exercises, muscles} : d);
     const draft = state.drafts[day.day];
     const drafts = {...state.drafts};
     if (draft) {

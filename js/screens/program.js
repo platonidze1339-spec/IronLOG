@@ -2,7 +2,14 @@
 // ЭКРАН 5: ПРОГРАММА И ДАННЫЕ
 // =========================================================================
 
+const editingDays = new Set();
+
 function renderProgramScreen() {
+  const edit = document.getElementById('programEditBtn');
+  const any = state.program.some(d => editingDays.has(String(d.day)));
+  edit.disabled = !state.program.length;
+  edit.textContent = any ? 'Готово' : 'Редактировать';
+  edit.setAttribute('aria-pressed', String(any));
   const container = document.getElementById('programEditorList');
 
   if (state.program.length === 0) {
@@ -20,49 +27,37 @@ function renderProgramScreen() {
     return;
   }
 
-  container.innerHTML = state.program.map((d, dIdx) => `
-    <div class="bg-card rounded-2xl border border-borderSubtle p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h3 class="font-extrabold text-base text-white truncate">${escapeHtml(d.title)}</h3>
-            <button type="button" data-action="edit-day" data-day-id="${escapeHtml(d.day)}" title="Переименовать день"
-              class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-white/10 border border-borderSubtle text-zinc-400 hover:text-white text-xs transition">✎</button>
-            <button type="button" data-action="delete-day" data-day-id="${escapeHtml(d.day)}" title="Удалить день"
-              class="px-2 py-0.5 rounded-lg bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs transition">✕</button>
-          </div>
-          <p class="text-xs text-zinc-400">${escapeHtml(d.muscles || 'Без описания')}</p>
-        </div>
-        <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(d.day)}"
-          class="px-3 py-1.5 rounded-xl bg-[#b8ff3b]/10 hover:bg-[#b8ff3b]/20 border border-[#b8ff3b]/30 text-[#b8ff3b] text-xs font-extrabold transition">
-          + Упражнение
-        </button>
+  container.innerHTML = state.program.map((d,di) => {
+    const editing = editingDays.has(String(d.day));
+    const key = `data-day-id="${escapeHtml(d.day)}"`;
+    const h = escapeHtml;
+    return `<article class="program-day">
+      <header><h3>${h(d.title)}</h3>
+        <p>${h(d.muscles || formatGroups(d))}</p>
+      </header>
+      <div class="day-tools">
+        <button data-action="toggle-edit" ${key} aria-pressed="${editing}">${editing?'Готово':'Редактировать'}</button>
+        <button data-action="open-add-exercise" ${key}>+ Упражнение</button>
       </div>
-
-      <div class="space-y-2">
-        ${d.exercises.length === 0 ? `
-          <div class="text-xs text-zinc-500 py-2">Пока нет упражнений. Нажми «+ Упражнение», чтобы добавить.</div>
-        ` : d.exercises.map((ex, eIdx) => `
-          <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
-            <input type="text" value="${escapeHtml(ex.name)}"
-              data-prog-field="name" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
-              class="col-span-12 sm:col-span-5 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none" />
-            <select data-prog-field="muscle" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
-              class="col-span-6 sm:col-span-4 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2.5 py-2 text-xs font-semibold text-zinc-200 focus:outline-none">
-              ${MUSCLE_GROUPS.map(m => `<option value="${escapeHtml(m)}" ${getExerciseMuscle(ex) === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
-            </select>
-            <input type="number" min="1" max="20" value="${ex.defaultSets}"
-              data-prog-field="defaultSets" data-day-idx="${dIdx}" data-ex-idx="${eIdx}"
-              title="Подходов по умолчанию"
-              class="col-span-4 sm:col-span-2 bg-[#0c0d10] border border-borderSubtle focus:border-[#b8ff3b] rounded-xl px-2 py-2 text-center text-xs sm:text-sm font-bold text-[#b8ff3b] focus:outline-none" />
-            <button type="button" data-action="remove-program-exercise" data-day-idx="${dIdx}" data-ex-idx="${eIdx}" title="Удалить упражнение"
-              class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-[#0c0d10] hover:bg-red-500/15 border border-borderSubtle text-zinc-400 hover:text-red-400 text-xs font-bold transition">
-              ✕
-            </button>
-            <button type="button" class="bp-swap" data-action="swap-program" data-day-idx="${dIdx}" data-ex-idx="${eIdx}">⇄ Заменить · ${escapeHtml(getExerciseMuscle(ex))}</button>
+      ${editing ? `<div class="day-options"><button data-action="edit-day" ${key}>Изменить день</button>
+        <button data-action="delete-day" ${key}>Удалить день</button></div>` : ''}
+      ${!d.exercises.length ? '<p>Здесь пока нет упражнений.</p>' : ''}
+      ${d.exercises.map((ex,i)=>{
+        const attr = `data-day-idx="${di}" data-ex-idx="${i}"`;
+        const muscle = getExerciseMuscle(ex);
+        const swap = `<button class="day-swap" data-action="swap-program" ${attr}>⇄ Заменить</button>`;
+        return editing ? `<div class="day-item">
+          <div class="ex-heading">
+            <input aria-label="Название упражнения" data-prog-field="name" ${attr} value="${h(ex.name)}">
+            <button type="button" data-action="remove-program-exercise" ${attr} aria-label="Удалить ${h(ex.name)}">×</button>
           </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+          <div class="ex-controls">${setCounter(ex,i,di)}${swap}</div>
+          <select aria-label="Целевая мышца" data-prog-field="muscle" ${attr}>
+            ${MUSCLE_GROUPS.map(m=>`<option ${muscle===m?'selected':''}>${h(m)}</option>`).join('')}
+          </select>
+        </div>` : `<div class="day-item"><strong><span>${i+1}.</span> ${h(ex.name)}</strong>
+          <div class="ex-controls"><p>${h(muscle)} · Подходы <b>${h(ex.defaultSets)}</b></p>${swap}</div></div>`;
+      }).join('')}
+    </article>`;
+  }).join('');
 }
