@@ -10,7 +10,7 @@ const STORAGE_KEYS = {
 
 let state = {
   activeTab: 'workout',
-  emptySetupTab: 'custom',
+  emptySetupTab: 'templates',
   profileTab: 'info',
   program: [],
   history: [],

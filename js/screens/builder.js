@@ -9,7 +9,29 @@ const EXTRA_MOVES = {
   'Икры': ['Жим носками в тренажёре','Подъём на носки в Смите','Подъём на носок одной ноги','Подъём на носки с гантелями','Подъём на носки на ступени','Подъём на носки в гакк-тренажёре']
 };
 
-const moveKey = name => normName(name).replace(/ё/g,'е').replace(/\s+/g,' ');
+const cleanMove = name => normName(name).replace(/ё/g,'е').replace(/\s+/g,' ');
+// Синонимы используются только для выбора и сравнения, без миграции истории.
+const moveAliases = new Map();
+for (const [label, ...variants] of [
+  ['Бабочка','Бабочка в тренажёре'],
+  ['Жим гантелей лёжа','Жим гантелей'],
+  ['Жим штанги лёжа','Жим лёжа'],
+  ['Тяга горизонтального блока','Горизонтальная тяга','Горизонтальная тяга блока','Горизонтальная тяга к поясу'],
+  ['Вертикальная тяга к груди','Вертикальная тяга','Тяга верхнего блока к груди'],
+  ['Вертикальная тяга к спине','Тяга к спине'],
+  ['Разгибания ног в тренажёре','Разгибания ног сидя','Разгибания ног'],
+  ['Румынская тяга со штангой','Румынская тяга'],
+  ['Махи гантелями в стороны','Махи','Махи в стороны'],
+  ['Задняя дельта в тренажёре','Задняя дельта'],
+  ['Бицепс со штангой','Бицепс с грифом'],
+  ['Разгибание гантели из-за головы','Трицепс из-за головы','Сгибание из-за головы'],
+  ['Разгибание трицепса на блоке','Сгибание трицепса'],
+  ['Молотки с гантелями','Молотки','Молотковые сгибания']
+]) {
+  for (const variant of [label,...variants]) moveAliases.set(cleanMove(variant),label);
+}
+const moveKey = name => cleanMove(moveAliases.get(cleanMove(name)) || name);
+
 function movesFor(group, excluded = []) {
   const seen = new Set(excluded.map(ex => moveKey(ex.name)));
   const result = [];
@@ -19,13 +41,17 @@ function movesFor(group, excluded = []) {
     seen.add(key);
     result.push(name.trim());
   }
-  function collect(day) {
-    day.exercises.forEach(ex => { if (getExerciseMuscle(ex) === group) add(ex.name); });
+  function collect(day, builtin = false) {
+    for (const ex of day.exercises) {
+      const label = moveAliases.get(cleanMove(ex.name));
+      const muscle = label === 'Молотки с гантелями' ? 'Бицепс' : getExerciseMuscle(ex);
+      if (muscle === group) add(builtin === true && label ? label : ex.name);
+    }
   }
-  state.program.forEach(collect);
-  state.history.forEach(collect);
-  if (plan && !state.program.length) plan.forEach(collect);
-  PROGRAM_TEMPLATES.forEach(t => t.days.forEach(collect));
+  state.program.forEach(day => collect(day));
+  state.history.forEach(day => collect(day));
+  if (plan && !state.program.length) plan.forEach(day => collect(day));
+  PROGRAM_TEMPLATES.forEach(t => t.days.forEach(day => collect(day,true)));
   EXTRA_MOVES[group].forEach(add);
   return result.sort((a,b) => a.localeCompare(b,'ru'));
 }

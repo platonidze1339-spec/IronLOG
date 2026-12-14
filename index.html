@@ -103,11 +103,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+            <button type="button" data-empty-tab="templates" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
+              Выбрать готовую программу
+            </button>
             <button type="button" data-empty-tab="custom" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
               Составить свою программу
-            </button>
-            <button type="button" data-empty-tab="templates" class="empty-setup-tab py-2.5 px-2 rounded-lg text-xs sm:text-sm font-extrabold transition">
-              Готовая программа
             </button>
           </div>
 
@@ -396,14 +396,17 @@
       </button>
     </div>
 
-    <!-- Вкладки внутри профиля: Профиль и вес | Программы -->
+    <!-- Вкладки внутри профиля: Профиль и вес | Итоги | Программы -->
     <div class="px-4 sm:px-5 pt-3 pb-2 border-b border-borderSubtle/70">
-      <div class="grid grid-cols-2 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
+      <div class="grid grid-cols-3 gap-1.5 bg-[#0c0d10] p-1 rounded-xl border border-borderSubtle">
         <button type="button" data-profile-tab="info" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
           Профиль и вес
         </button>
+        <button type="button" data-profile-tab="stats" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
+          Итоги
+        </button>
         <button type="button" data-profile-tab="programs" class="profile-drawer-tab py-2 rounded-lg text-xs font-extrabold transition">
-          Программы (11)
+          Программы
         </button>
       </div>
     </div>
@@ -498,7 +501,9 @@
         </div>
       </div>
 
-      <!-- ПОДВКЛАДКА 2: КАТАЛОГ ГОТОВЫХ ПРОГРАММ -->
+      <section id="profileTabStats" class="hidden" aria-label="Итоги за всё время"></section>
+
+      <!-- ПОДВКЛАДКА 3: КАТАЛОГ ГОТОВЫХ ПРОГРАММ -->
       <div id="profileTabPrograms" class="hidden space-y-3">
         <p class="text-xs text-zinc-400 leading-relaxed">
           Нажми на любую программу, чтобы посмотреть все дни и упражнения. При применении шаблона история твоих тренировок сохранится.

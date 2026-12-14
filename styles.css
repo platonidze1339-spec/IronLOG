@@ -95,3 +95,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .bp-swap { grid-column:1/-1; justify-self:start; font-size:12px; font-weight:700; padding:6px; }
 #exerciseModalForm,#swapModalForm { max-height:90dvh; overflow:auto; }
 #exPreset { margin-top:5px; font-size:14px; }
+
+/* Профиль — итоги */
+#profileTabStats { font-variant-numeric:tabular-nums; }
+#profileTabStats h3 { font-size:17px; font-weight:850; margin-bottom:12px; }
+#profileTabStats p { color:#a1a1aa; font-size:12px; line-height:1.55; margin:10px 0 22px; }
+.life-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.life-grid > div,.life-leader { background:#0c0d10; border:1px solid #303139; padding:14px; border-radius:15px; }
+#profileTabStats span { font-size:12px; font-weight:600; color:#b5b5bf; display:block; }
+#profileTabStats strong { display:block; font-size:clamp(16px,4.6vw,20px); font-weight:850; line-height:1.25; margin-top:6px; overflow-wrap:anywhere; }
+.life-grid .life-total { grid-column:1/-1; background:linear-gradient(115deg,#212b16,#11150e); border-color:#45572b; }
+#profileTabStats .life-total strong { color:#b8ff3b; font-size:clamp(24px,7vw,32px); }
+.life-grid > div:nth-child(2) { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; }
+#profileTabStats .life-grid > div:nth-child(2) strong { margin:0; }
+.life-leader { margin-top:8px; }
+.life-leader b { display:block; font-size:13px; color:#b8ff3b; margin-top:5px; }
+.life-leader + .life-leader b { color:#ff955f; }

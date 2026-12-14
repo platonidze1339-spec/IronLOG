@@ -183,6 +183,9 @@ function renderWeightLogUI() {
 // =========================================================================
 
 function switchProfileDrawerTab(tabName) {
+  const statsPanel = document.getElementById('profileTabStats');
+  statsPanel.parentElement.scrollTop = 0;
+  statsPanel.classList.toggle('hidden', tabName !== 'stats');
   state.profileTab = tabName;
   document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
     const active = btn.dataset.profileTab === tabName;
@@ -196,6 +199,8 @@ function switchProfileDrawerTab(tabName) {
 
   if (tabName === 'info') {
     renderWeightLogUI();
+  } else if (tabName === 'stats') {
+    renderLifetimeStats();
   } else {
     document.getElementById('profileTemplatesList').innerHTML = buildTemplatesCardsHtml('prof');
   }
@@ -253,4 +258,78 @@ function openProfileDrawer(targetTab = 'info') {
 function closeProfileDrawer() {
   document.getElementById('profileBackdrop').classList.add('hidden');
   document.getElementById('profileDrawer').classList.add('translate-x-full');
+}
+
+// Итоги пересчитываются из истории при каждом открытии вкладки.
+function lifetimeStats(history) {
+  let seconds = 0, timed = 0, totalTenths = 0;
+  const groups = new Map();
+  for (const workout of history) {
+    const duration = Number(workout.durationSec);
+    if (Number.isFinite(duration) && duration > 0) {
+      seconds += duration;
+      timed++;
+    }
+    const onlyDone = usesChecks(workout.exercises);
+    for (const ex of workout.exercises || []) {
+      const stats = calcExerciseStats(ex.sets, onlyDone);
+      const muscle = getExerciseMuscle(ex);
+      const row = groups.get(muscle) || { sets: 0, tenths: 0 };
+      const tenths = Math.round(stats.tonnage * 10);
+      row.sets += stats.countedSets;
+      row.tenths += tenths;
+      totalTenths += tenths;
+      groups.set(muscle, row);
+    }
+  }
+  function leaders(field) {
+    let best = 0;
+    const names = [];
+    for (const [muscle, row] of groups) {
+      if (row[field] > best) {
+        best = row[field];
+        names.length = 0;
+      }
+      if (best && row[field] === best) names.push(muscle);
+    }
+    return { names, value: field === 'tenths' ? best / 10 : best };
+  }
+  return {
+    count: history.length, timed, seconds,
+    average: timed ? Math.round(seconds / timed) : 0,
+    kg: totalTenths / 10,
+    bySets: leaders('sets'), byWeight: leaders('tenths')
+  };
+}
+
+function renderLifetimeStats() {
+  const data = lifetimeStats(state.history);
+  const number = n => n.toLocaleString('ru-RU');
+  const duration = n => n ? formatDurationShort(n) : '—';
+  const setsLabel = new Intl.PluralRules('ru').select(data.bySets.value);
+  const unit = { one:'подход', few:'подхода', many:'подходов' }[setsLabel] || 'подходов';
+  function leader(label, result, suffix) {
+    const names = result.names.map(escapeHtml).join(', ');
+    const prefix = result.names.length > 1 ? 'по ' : '';
+    return `<div class="life-leader"><span>${label}</span>
+      <strong>${names || '—'}</strong>
+      ${names ? `<b>${prefix}${number(result.value)} ${suffix}</b>` : ''}
+    </div>`;
+  }
+  const timeNote = !data.count ? 'Сохрани первую тренировку, чтобы увидеть итоги.'
+    : !data.timed ? 'Запусти таймер тренировки, чтобы учитывать время.'
+    : `Время записано у ${number(data.timed)} из ${number(data.count)} тренировок. Среднее рассчитано только по этим записям.`;
+  document.getElementById('profileTabStats').innerHTML = `
+    <h3>Итоги за всё время</h3>
+    <div class="life-grid">
+      <div class="life-total"><span>Всего поднято</span><strong>${number(data.kg)} кг</strong></div>
+      <div><span>Тренировок</span><strong>${number(data.count)}</strong></div>
+      <div><span>Общее время</span><strong>${duration(data.seconds)}</strong></div>
+      <div><span>Среднее время</span><strong>${duration(data.average)}</strong></div>
+    </div>
+    <p>${timeNote}</p>
+    <h3>Любимые группы мышц</h3>
+    ${leader('Больше всего подходов', data.bySets, unit)}
+    ${leader('Самый большой тоннаж', data.byWeight, 'кг')}
+    <p>Тоннаж — сумма веса × повторений во всех рабочих подходах. Разминка не учитывается.</p>`;
 }
