@@ -16,7 +16,7 @@ function openDayModal(mode = 'add', dayId = null) {
     titleInput.value = d ? d.title : '';
     musclesInput.value = d ? (d.muscles || '') : '';
   } else {
-    heading.textContent = 'Новый тренировочный день';
+    heading.textContent = 'Новый день';
     titleInput.value = `День ${state.program.length + 1}`;
     musclesInput.value = '';
   }
@@ -232,8 +232,10 @@ function initModalEvents() {
 
     })) return;
     showToast('День сохранён');
+    const added = dayModalContext.mode === 'add';
     closeDayModal();
-    renderActiveTab();
+    if (added && state.activeTab === 'program') revealProgramDay(state.activeDay);
+    else renderActiveTab();
   });
 
   // Модалка Упражнения

@@ -117,8 +117,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 #profileTabStats strong { display:block; font-size:clamp(16px,4.6vw,20px); font-weight:850; line-height:1.25; margin-top:6px; overflow-wrap:anywhere; }
 .life-grid .life-total { grid-column:1/-1; background:linear-gradient(115deg,#212b16,#11150e); border-color:#45572b; }
 #profileTabStats .life-total strong { color:var(--base-primary); font-size:clamp(24px,7vw,32px); }
-.life-grid > div:nth-child(2) { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; }
-#profileTabStats .life-grid > div:nth-child(2) strong { margin:0; }
 .life-leader { margin-top:8px; }
 .life-leader b { display:block; font-size:13px; color:var(--base-primary); margin-top:5px; }
 .life-leader + .life-leader b { color:#ff955f; }
@@ -185,10 +183,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes flakes { to { transform:translateY(90px); } }
 @media(prefers-reduced-motion:reduce) { .winter-scene::before,.winter-scene::after { animation:none; } }
 .season-switch { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; background:#0b1524; border:1px solid #334258; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer; }
-:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled) { appearance:none; width:46px; height:26px; border-radius:99px; background:#525868; padding:3px; cursor:pointer; flex:none; }
-:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled)::before { content:""; display:block; width:20px; height:20px; border-radius:50%; background:white; transition:transform .18s; }
-:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked { background:var(--base-primary); }
-:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked::before { transform:translateX(20px); background:#102036; }
+#profileTabSettings [role=switch] { appearance:none; width:46px; height:26px; border-radius:99px; background:#525868; padding:3px; cursor:pointer; flex:none; }
+#profileTabSettings [role=switch]::before { content:""; display:block; width:20px; height:20px; border-radius:50%; background:white; transition:transform .18s; }
+#profileTabSettings [role=switch]:checked { background:var(--base-primary); }
+#profileTabSettings [role=switch]:checked::before { transform:translateX(20px); background:#102036; }
 
 /* FAQ */
 #tab-faq { max-width:720px; margin-inline:auto; }
@@ -202,7 +200,7 @@ html.winter { --faq-base:#091827; --faq-edge:#243c52; --faq-selected:#18344a; --
 .help-tabs button { flex:1; font-size:13px; font-weight:750; min-height:44px; border-radius:10px; color:var(--faq-muted); transition:background-color .15s,color .15s; }
 .help-tabs button:hover { color:var(--faq-text); }
 .help-tabs [aria-pressed=true] { color:var(--faq-text); background:var(--faq-selected); box-shadow:inset 0 0 0 1px var(--faq-ring); }
-.help-tabs button:focus-visible,:is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):focus-visible,#helpSearch:focus-visible { outline:2px solid #98dceb; outline-offset:2px; }
+.help-tabs button:focus-visible,#profileTabSettings [role=switch]:focus-visible,#helpSearch:focus-visible { outline:2px solid #98dceb; outline-offset:2px; }
 .winter .help-head span,.winter #helpNews b { color:#b5e3ef; background:#18344a; }
 .winter #helpGuide summary::after { color:#99d9e8; }
 .winter #helpGuide details[open] { border-color:#376077; }
@@ -278,8 +276,8 @@ html.winter {
 .winter [class*="hover:border-primary"]:hover,.winter .bp button:not(:disabled):hover,
 .winter :is(input,textarea,select):focus { border-color:#77b7d2; }
 .winter input[type=checkbox] { accent-color:#8ed4ec; }
-.winter :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked { background:#90d3ea; }
-.winter :is(#sideToggle,#weightHints,#recoveryEnabled,#ratingEnabled,#gainsEnabled,#strengthEnabled,#awardsEnabled):checked::before { background:#10283b; }
+.winter #profileTabSettings [role=switch]:checked { background:#90d3ea; }
+.winter #profileTabSettings [role=switch]:checked::before { background:#10283b; }
 .winter #workoutProgressBar { background:linear-gradient(90deg,#579dcb,#9de6ea); }
 .winter .set-row-done:not(.set-row-warmup) { background:linear-gradient(90deg,#183d51,#102739); border-color:#396c82!important; }
 .winter .set-row-done:not(.set-row-warmup) button.bg-primary { background:#30617b; color:#e4fcff; border-color:#74bfd5; }
@@ -289,7 +287,7 @@ html.winter {
 
 /* Обычная тема. Кнопки используют те же цвета, что и вкладки FAQ. */
 html:not(.winter) :is(.empty-setup-tab,.profile-drawer-tab,
-  .metric-btn,.history-filter-btn,.timer-preset-btn,.day-swap,.bp button,
+  .history-filter-btn,.timer-preset-btn,.day-swap,.bp button,
   button.bg-surfaceInput,button.bg-card,button[data-action="select-volume-muscle"],
   label.bg-surfaceInput,.day-tools button,#programEditBtn,
   button.bg-primary\/10:not([data-action="add-set"]),button.bg-primary\/20) {
@@ -723,9 +721,9 @@ html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
 }
 .winter .session-summary { background:linear-gradient(120deg,#1c203c,#101c32 50%,#102d35); border-color:#39465e; }
 .winter #workoutProgressBar { background:linear-gradient(90deg,#ac98ff,#77d5fb 54%,#71f0c5); }
-.winter :is(#statSetsDone,#volWeekTotalSets,#prMaxWeight) { color:#84efce; }
-.winter :is(#statTonnage,#prMaxTonnage,[id^="exTonnage-"]) { color:#cbbaff; }
-.winter :is(#statDuration,#prBest1RM,[id^="ex1RM-"]) { color:#ffce90; }
+.winter #statSetsDone { color:#84efce; }
+.winter :is(#statTonnage,[id^="exTonnage-"]) { color:#cbbaff; }
+.winter :is(#statDuration,[id^="ex1RM-"]) { color:#ffce90; }
 .winter #tab-workout #saveWorkoutBtn { background:linear-gradient(110deg,#174346,#19354a); box-shadow:inset 0 0 0 1px #498b89; color:#c3ffed; }
 .winter #tab-workout #saveWorkoutBtn:hover { background:#235058; }
 
@@ -746,7 +744,6 @@ html [data-muscle="Икры"] { --group:255 167 132; }
   color:rgb(var(--group)); background:rgb(var(--group) / .095);
   border:1px solid rgb(var(--group) / .23); border-radius:7px; padding:2px 7px; font-weight:700;
 }
-.winter #volumeMuscleGrid [data-muscle]>div:last-child>div { background:rgb(var(--group)); }
 .winter .exercise-card .set-row-done:not(.set-row-warmup) {
   background:linear-gradient(95deg,#13403e,#102933); border-color:#337165!important;
 }
@@ -760,26 +757,22 @@ html [data-muscle="Икры"] { --group:255 167 132; }
 /* Сетка не зависит от видимости индикатора и кнопки сброса. */
 .session-summary { container-type:inline-size; }
 .session-line {
-  display:grid; grid-template-columns:minmax(0,1fr) 244px;
-  width:100%; max-width:404px; gap:10px;
+  display:grid; grid-template-columns:clamp(116px,38%,137px) minmax(0,1fr);
+  width:100%; max-width:415px; gap:12px;
 }
-.session-line #workoutDate { min-width:0; width:100%; }
+.session-line #workoutDate { min-width:0; width:100%; font-size:14px; padding-inline:7px; font-variant-numeric:tabular-nums; }
 .session-metrics {
-  display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1.1fr) 1px 91px;
-  gap:6px; align-items:center;
+  display:grid; grid-template-columns:minmax(0,.92fr) 1px minmax(0,1.08fr);
+  align-items:center; gap:5px; text-align:center; font-size:17px; line-height:1.26;
 }
-.session-clock { display:grid; grid-template-columns:minmax(0,1fr) 26px; gap:2px; }
-#sessionTimerToggle { position:relative; white-space:nowrap; min-height:34px; }
-#sessionTimerDot { position:absolute; left:41px; top:5px; }
-#sessionTimerReset { width:26px; height:30px; margin:0; padding:0; font-size:14px; }
-@container (max-width:395px) {
-  .session-line { grid-template-columns:minmax(0,1fr) 211px; gap:7px; }
-  .session-line #workoutDate { padding-inline:5px; font-size:12px; }
-  .session-metrics { grid-template-columns:minmax(0,1fr) 1px minmax(0,1.1fr) 1px 81px; gap:5px; font-size:12px; }
-}
-@container (max-width:329px) {
-  .session-line { grid-template-columns:100%; gap:8px; }
-  .session-line #workoutDate { max-width:148px; }
+.session-metrics .uppercase { font-size:11px; letter-spacing:.04em; margin-bottom:2px; }
+.session-metrics .tabular-nums { overflow-wrap:anywhere; }
+.session-metrics .text-xs { font-size:13px; }
+@container (max-width:310px) {
+  .session-line {gap:6px;grid-template-columns:112px minmax(0,1fr)}
+  .session-line #workoutDate {font-size:13px;padding-inline:4px}
+  .session-metrics {font-size:15px;gap:3px}
+  .session-metrics .uppercase {font-size:10px}
 }
 
 /* Небольшие акценты на графитовом фоне */
@@ -790,12 +783,8 @@ html:not(.winter) .exercise-card .muscle-tag {
   background:rgb(var(--group) / .07);
   border-color:rgb(var(--group) / .17);
 }
-html:not(.winter) #volumeMuscleGrid [data-muscle]>div:last-child>div {
-  background:rgb(var(--group) / .8);
-}
-html:not(.winter) :is(#statTonnage,#prMaxTonnage,[id^="exTonnage-"]) { color:#a0cef4; }
+html:not(.winter) :is(#statTonnage,[id^="exTonnage-"]) { color:#a0cef4; }
 html:not(.winter) #statDuration { color:#f5c58b; }
-html:not(.winter) #prBest1RM { color:#cec0f1; }
 html:not(.winter) .set-row-done:not(.set-row-warmup) {
   background:linear-gradient(100deg,#b8ff3b18,#65e6ba0e);
 }
@@ -847,69 +836,6 @@ html:not(.winter) #emptyPanelCustom :is(input,button):focus-visible {
 }
 html:not(.winter) #workoutEmptySetup #emptyPanelCustom .bp-save:hover { background:#c9ff70; }
 
-/* Прогресс и программа — обычная тема */
-html:not(.winter) :is(#tab-program,#tab-progress) {
-  --lime-soft:rgba(184,255,59,.085);
-  --lime-line:rgba(184,255,59,.34);
-}
-html:not(.winter) #tab-progress .metric-picker button,
-html:not(.winter) #tab-program #programEditorList button[data-action^="prog-empty"] {
-  min-height:40px;
-}
-html:not(.winter) #tab-progress .metric-picker button[aria-pressed=true],
-html:not(.winter) #tab-program #programAddDayBtn,
-html:not(.winter) #tab-program #programEditorList [data-action="prog-empty-add-day"] {
-  color:var(--action-ink); background:var(--action); border-color:transparent;
-  box-shadow:inset 0 1px 0 #ffffff45,0 3px 14px #b8ff3b0d;
-}
-html:not(.winter) #tab-progress .metric-picker button[aria-pressed=false]:hover,
-html:not(.winter) #tab-program #programEditBtn[aria-pressed=true],
-html:not(.winter) #tab-program #programEditorList :is([data-action="open-add-exercise"],button[aria-pressed=true],[data-action="prog-empty-templates"]),
-html:not(.winter) #tab-program :is(#exportDataBtn,#programOpenTemplatesBtn) {
-  color:#c6ff66; background:var(--lime-soft); border-color:var(--lime-line);
-  box-shadow:inset 0 0 0 1px #b8ff3b15;
-}
-html:not(.winter) #tab-program #exportDataBtn { border:1px solid var(--lime-line); }
-html:not(.winter) #tab-program #programEditorList .program-day {
-  background-image:radial-gradient(ellipse 280px 95px at top left,#b8ff3b11,transparent);
-}
-html:not(.winter) #tab-progress label[for="progressExerciseSelect"] { color:#c2ec79; }
-html:not(.winter) #tab-progress .record-grid > div {
-  --tone:184 255 59;
-  min-width:0; overflow-wrap:anywhere;
-  border-color:rgb(var(--tone) / .2);
-  background-image:radial-gradient(ellipse 165px 100px at left bottom,rgb(var(--tone) / .12),transparent);
-}
-html:not(.winter) #tab-progress .record-grid > div:nth-child(2) { --tone:206 192 241; }
-html:not(.winter) #tab-progress .record-grid > div:nth-child(3) { --tone:160 206 244; }
-html:not(.winter) #tab-progress .record-grid > div > :first-child { color:rgb(var(--tone) / .84); }
-html:not(.winter) #tab-progress #chartEmptyState {
-  padding:18px 0; max-width:480px; margin-inline:auto; color:#b5b8c2;
-}
-html:not(.winter) #tab-program #programEditorList > .bg-card {
-  background-image:radial-gradient(ellipse 245px 140px at 50% 0%,#b8ff3b12,transparent);
-}
-html:not(.winter) #tab-program .plan-symbol { font-size:0; line-height:0; }
-html:not(.winter) #tab-program .plan-symbol::before,
-html:not(.winter) #tab-progress #chartEmptyState::before {
-  content:""; display:block; width:46px; height:46px; margin:0 auto;
-  border:1px solid #b8ff3b38; border-radius:15px;
-  background:var(--lime-soft) center/25px 25px no-repeat;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23b8ff3b' fill='none' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 11h6m-3 3v5m-2.5-2.5h5'/%3E%3Crect x='8' y='2' width='8' height='5' rx='2'/%3E%3C/svg%3E");
-}
-html:not(.winter) #tab-progress #chartEmptyState::before {
-  margin-bottom:12px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23b8ff3b' fill='none' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 17l6-6 4 4 8-9m-6 0h6v6'/%3E%3C/svg%3E");
-}
-@media (max-width:480px) {
-  html:not(.winter) #tab-progress .metric-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  html:not(.winter) #tab-progress .record-grid { gap:6px; }
-  html:not(.winter) #tab-progress .record-grid > div { padding:12px 8px; }
-  html:not(.winter) #tab-progress .record-grid > div > :first-child { min-height:30px; letter-spacing:0; }
-  html:not(.winter) #tab-program #programEditorList > .bg-card { padding:22px 14px; }
-  html:not(.winter) #tab-program #programEditorList [data-action^="prog-empty"] { width:100%; min-height:44px; }
-}
-
 /* План дня и режим занятия */
 .session-bar,.preview-mode .session-summary { display:none; }
 .day-preview { padding:16px; background-image:radial-gradient(ellipse at 0 0,rgba(var(--action-rgb),.07),transparent 54%); }
@@ -947,7 +873,6 @@ html body.training-now>main { padding-top:env(safe-area-inset-top,0px); padding-
 #sideHint { color:#abb3c2; font-size:13px; line-height:1.55; }
 html:not(.winter) .season-switch { background:#14151b; border-color:#30313b; }
 #profileDrawer [data-profile-tab] { min-height:40px; }
-#profileDrawer [data-profile-tab].text-black { background:var(--action); color:var(--action-ink); box-shadow:none; }
 #menuOpen { display:none; }
 @media(max-width:767px) {
   html.side-mode :is(.mobile-dock,#sideProfileTab,#faqShortcut) { display:none; }
@@ -1117,13 +1042,6 @@ html .phone-tabs button:is([data-tab=strength],[data-tab=awards]) span { font-si
   html .phone-tabs button[data-tab=awards] span { font-size:0; }
   html .phone-tabs button[data-tab=awards] span::after { content:'Цели'; font-size:9px; }
 }
-html .desktop-tabs.many-tabs [data-tab=awards] {font-size:0;}
-html .desktop-tabs.many-tabs [data-tab=awards]::after {content:"Награды";font-size:11px;}
-@media (min-width:768px) and (max-width:980px){
-  html .app-header .desktop-tabs.many-tabs [data-tab=awards] {font-size:0;}
-  html .app-header .desktop-tabs.many-tabs [data-tab=workout] {font-size:0;}
-  html .app-header .desktop-tabs.many-tabs [data-tab=workout]::after {content:"Треня";font-size:10px;}
-}
 #tab-strength [hidden] {display:none!important}
 .compare-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 #powerDiff { background:rgba(var(--action-rgb),.05); padding:6px 12px; border-radius:12px; }
@@ -1153,7 +1071,7 @@ html .desktop-tabs.many-tabs [data-tab=awards]::after {content:"Награды";
 }
 #themePicker label{display:grid;place-items:center;position:relative;min-height:44px;color:var(--faq-muted);font-size:clamp(11px,3.2vw,13px);font-weight:700}
 #themePicker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#themePicker input:checked+span{color:var(--action-ink)}
+#themePicker input:checked~span{color:var(--action-ink)}
 #themePicker label:has(:focus-visible){outline:2px solid var(--faq-text);border-radius:12px}
 @media(prefers-reduced-motion:no-preference){#themePicker::before{transition:transform .22s ease-out}}
 
@@ -1205,21 +1123,20 @@ html[data-theme=white] {
   & .glass-tabs button, & .glass-tabs button svg {color:var(--sub)}
   & .glass-tabs:not(.dragging) button[aria-current=page], & .glass-tabs:not(.dragging) button[aria-current=page] svg, & .glass-tabs button.preview, & .glass-tabs button.preview svg {color:var(--ink)}
   & .mobile-dock::before {background:linear-gradient(transparent,#eef0ef 90%)}
-  & #tab-workout .exercise-card, & #tab-progress .record-grid>div {background:var(--paper);border-color:var(--edge)}
+  & #tab-workout .exercise-card {background:var(--paper);border-color:var(--edge)}
   & #tab-workout .muscle-tag, & .muscle-tag {color:#394432;background:#f1f4ec;border-color:var(--edge)}
   & #tab-workout .set-row-done:not(.set-row-warmup) {background:#f2ffdf;border-color:#bcdf81!important}
   & #tab-workout .set-row-warmup {background:#fff5e9}
-  & #tab-workout :is(.rir-label,input[data-input=rir],#statTonnage,[id^=exTonnage-]), & #prBest1RM {color:#64469b}
+  & #tab-workout :is(.rir-label,input[data-input=rir],#statTonnage,[id^=exTonnage-]) {color:#64469b}
   & #tab-workout input[data-input=rir]::placeholder {color:#76628d}
   & #statDuration, & .cal-stats div:last-child b {color:#9e4b10}
-  & #prMaxTonnage, & .cal-stats div:nth-child(3) b {color:#266599}
-  & #tab-workout button[data-action=add-set], & #tab-program :is(#exportDataBtn,#programOpenTemplatesBtn,#programEditBtn[aria-pressed=true]), & #tab-program #programEditorList button[data-action=open-add-exercise], & #tab-progress label[for=progressExerciseSelect], & #emptyPanelCustom .bp-line b, & #workoutEmptySetup #emptyPanelCustom button[aria-pressed=true] {color:var(--green)}
+  & .cal-stats div:nth-child(3) b {color:#266599}
+  & #tab-workout button[data-action=add-set], & #tab-program :is(#exportDataBtn,#programOpenTemplatesBtn,#programEditBtn[aria-pressed=true]), & #tab-program #programEditorList button[data-action=open-add-exercise], & #emptyPanelCustom .bp-line b, & #workoutEmptySetup #emptyPanelCustom button[aria-pressed=true] {color:var(--green)}
   & #tab-workout #saveWorkoutBtn, & #tab-workout [data-action=select-day][aria-current=true], & #tab-workout button[data-action=toggle-done].text-black, & .bp .bp-save, & .day-tools button:last-child, & .day-tools button[aria-pressed=true], & .cal-switch button[aria-pressed=true], & .rec-options button[aria-pressed=true], & .trend-tabs button[aria-pressed=true], & .bp button[aria-pressed=true] {
     color:var(--action-ink);background:var(--action);border-color:transparent;box-shadow:none
   }
   & #tab-workout [data-action=select-day][aria-current=true] :is(button,div,span){color:var(--action-ink)}
-  & #tab-progress .record-grid>div>:first-child, & #tab-progress #chartEmptyState {color:var(--sub)}
-  & #tab-progress #chartEmptyState::before, & #tab-program .plan-symbol::before {background-color:#22321b}
+  & #tab-program .plan-symbol::before {background-color:#22321b}
   & #tab-program .program-tools #programEditBtn:not([aria-pressed=true]), & .day-tools button:not(:last-child):not([aria-pressed=true]) {background:var(--field);color:var(--ink);border-color:var(--edge)}
   & .cal-switch button:not([aria-pressed=true]), & .cal-toolbar button {color:var(--sub)}
   & .cal-grid button[data-level="1"] {background:#e5f7c7;color:var(--green)}

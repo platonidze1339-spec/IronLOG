@@ -13,7 +13,7 @@ browserTest(async page=>{
   });
   await page.clock.setFixedTime(new Date('2026-03-31T12:00:00Z'));
   await page.reload();await page.waitForFunction(()=>window.ironlogReady);
-  assert.deepEqual(await page.evaluate(()=>window.earlyTheme),['white',false,'#f8f9f8']);
+  assert.deepEqual(await page.evaluate(()=>window.earlyTheme),['white',false,'#f2f2f7']);
   await page.evaluate(()=>{calendarDate=getTodayISO();switchTab('history')});
   await page.clock.setFixedTime(new Date('2026-04-01T12:00:00Z'));
   assert.ok(await page.evaluate(()=>{

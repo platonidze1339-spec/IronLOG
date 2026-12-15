@@ -61,7 +61,8 @@ async function run(){
       audioCtx={state:'suspended',currentTime:0,resume:()=>delay,
         createOscillator:()=>({frequency:{setValueAtTime(){}},connect(){},start(){start++},stop(){}}),
         createGain:()=>({gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}})};
-      stopTimer();
+      document.getElementById('restTimerEnabled').click();
+    stopTimer();
       const pending=playBeepSound();
       Date.now=()=>now()+60000;
       audioCtx.state='running';resolve();await pending;

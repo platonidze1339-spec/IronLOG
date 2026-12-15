@@ -3,50 +3,47 @@
 // =========================================================================
 
 function updateSessionTimerUI() {
-  const el = document.getElementById('statDuration');
-  const dot = document.getElementById('sessionTimerDot');
-  const resetBtn = document.getElementById('sessionTimerReset');
-  const focusClock = document.getElementById('focusClock');
-  if (focusClock) focusClock.textContent = '';
-  if (!el) return;
-
   if (state.editingWorkoutId) {
-    const w = state.history.find(item => item.id === state.editingWorkoutId);
-    el.textContent = w && w.durationSec ? formatDurationClock(w.durationSec) : '—';
-    el.className = 'font-extrabold text-zinc-300 tabular-nums';
-    dot.classList.add('hidden');
-    resetBtn.classList.add('hidden');
+    const saved = state.history.find(item => item.id === state.editingWorkoutId);
+    document.getElementById('statDuration').textContent = saved?.durationSec ? formatDurationClock(saved.durationSec) : '';
     return;
   }
-
-  const draft = state.activeDay==null ? null : state.drafts[String(state.activeDay)];
-  if (!draft) {
-    el.textContent = '00:00';
-    dot.classList.add('hidden');
-    resetBtn.classList.add('hidden');
-    return;
-  }
-
-  if (draft.startedAt) {
-    const elapsed = Math.floor((Date.now() - draft.startedAt) / 1000);
-    el.textContent = formatDurationClock(elapsed);
-    if (focusClock) focusClock.textContent = el.textContent;
-    const preview = document.getElementById('previewClock');
-    if (preview) preview.textContent = el.textContent;
-    el.className = 'font-extrabold text-highlight tabular-nums';
-    dot.classList.remove('hidden');
-    resetBtn.classList.remove('hidden');
-  } else {
-    el.textContent = '00:00';
-    el.className = 'font-extrabold text-zinc-400 group-hover:text-white tabular-nums transition';
-    dot.classList.add('hidden');
-    resetBtn.classList.add('hidden');
-  }
+  const draft = state.activeDay == null ? null : state.drafts[String(state.activeDay)];
+  const running = !!draft?.startedAt;
+  const time = running ? formatDurationClock(Math.floor((Date.now() - draft.startedAt) / 1000)) : '';
+  const toggle = document.getElementById('sessionTimerToggle');
+  toggle.disabled = running;
+  toggle.title = running ? 'Время тренировки' : 'Запустить таймер тренировки';
+  document.getElementById('focusClock').textContent = time || 'Старт';
+  document.getElementById('sessionTimerReset').hidden = !running;
+  const preview = document.getElementById('previewClock');
+  if (preview) preview.textContent = time;
 }
 
 // =========================================================================
 // ТАЙМЕР ОТДЫХА
 // =========================================================================
+
+function isRestTimerEnabled() {
+  return state.settings.restTimerEnabled === true;
+}
+
+function syncRestTimerSetting() {
+  const enabled = isRestTimerEnabled();
+  document.getElementById('restTimerEnabled').checked = enabled;
+  document.getElementById('autoRestOption').hidden = !enabled;
+  for (const id of ['profileAutoRest','autoStartTimerCheckbox']) {
+    document.getElementById(id).checked = state.settings.autoStartTimer === true;
+  }
+  for (const id of ['headerTimerBtn','sessionRest','timerWidget']) {
+    document.getElementById(id).hidden = !enabled;
+  }
+  if (!enabled) {
+    document.getElementById('timerWidget').classList.add('hidden');
+    timerState.secondsLeft = timerState.defaultSeconds;
+    stopTimer();
+  }
+}
 
 let audioCtx = null;
 let restGeneration=0;
@@ -54,6 +51,7 @@ const beepWindowMs=2000;
 
 // iOS разрешает звук только если контекст создан или разбужен по касанию
 async function unlockAudio() {
+  if (!isRestTimerEnabled()) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -66,7 +64,7 @@ async function unlockAudio() {
 
 async function playBeepSound(deadline=Date.now()) {
   const generation=restGeneration;
-  const expired=()=>generation!==restGeneration || timerState.running || Date.now()-deadline>beepWindowMs;
+  const expired=()=>!isRestTimerEnabled() || generation!==restGeneration || timerState.running || Date.now()-deadline>beepWindowMs;
   if(expired()) return;
   try {
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -96,7 +94,14 @@ function formatTimer(sec) {
 
 function updateTimerUI() {
   const formatted = formatTimer(timerState.secondsLeft);
-  document.getElementById('timerDisplay').textContent = formatted;
+  document.getElementById('headerTimerText').classList.toggle('ios-running',timerState.running);
+  const dial = document.getElementById('timerDisplay');
+  dial.textContent = formatted;
+  const fraction = Math.min(1, timerState.secondsLeft / Math.max(1, timerState.defaultSeconds));
+  dial.style.setProperty('--elapsed', (100*fraction)+'%');
+  for(const btn of document.querySelectorAll('.timer-preset-btn')){
+    btn.setAttribute('aria-pressed',String(Number(btn.dataset.preset)===timerState.defaultSeconds));
+  }
   document.getElementById('headerTimerText').textContent = timerState.running ? formatted : 'Таймер';
   document.getElementById('timerToggleBtn').textContent = timerState.running ? 'Пауза' : 'Старт';
 }
@@ -117,6 +122,7 @@ function syncTimerTick() {
 }
 
 function startTimer(seconds = null) {
+  if (!isRestTimerEnabled()) return;
   restGeneration++;
   if (seconds !== null) {
     timerState.secondsLeft = seconds;
@@ -149,6 +155,7 @@ function rememberRest() {
   } catch {}
 }
 function restoreRest() {
+  if (!isRestTimerEnabled()) return rememberRest();
   let end;
   try { end=Number(sessionStorage.getItem(restKey)); } catch { return; }
   if (!Number.isFinite(end) || end<=Date.now()) { rememberRest(); return; }
@@ -187,7 +194,7 @@ function initTimerEvents() {
 
   // Таймер отдыха
   const timerWidget = document.getElementById('timerWidget');
-  document.getElementById('headerTimerBtn').addEventListener('click', () => timerWidget.classList.toggle('hidden'));
+  document.getElementById('headerTimerBtn').addEventListener('click', () => isRestTimerEnabled() && timerWidget.classList.toggle('hidden'));
   document.getElementById('closeTimerWidget').addEventListener('click', () => timerWidget.classList.add('hidden'));
   document.querySelectorAll('.timer-preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -229,12 +236,14 @@ function initTimerEvents() {
     }
   });
 
-  const autoTimerCb = document.getElementById('autoStartTimerCheckbox');
-  autoTimerCb.checked = state.settings.autoStartTimer;
-  autoTimerCb.addEventListener('change', (e) => {
-    state.settings.autoStartTimer = e.target.checked;
-    saveSettings();
-  });
+  for (const id of ['restTimerEnabled','profileAutoRest','autoStartTimerCheckbox']) {
+    document.getElementById(id).addEventListener('change', e => {
+      const key = id === 'restTimerEnabled' ? id : 'autoStartTimer';
+      const next = {...state.settings, [key]:e.target.checked};
+      if (writeKey(STORAGE_KEYS.SETTINGS, next)) state.settings = next;
+      syncRestTimerSetting();
+    });
+  }
 
   timerState.defaultSeconds = state.settings.defaultRestSeconds || 90;
   timerState.secondsLeft = timerState.defaultSeconds;

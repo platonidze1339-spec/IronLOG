@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const browserTest=require('./browser.cjs');
+const release=require('node:fs').readFileSync(path.join(__dirname,'../js/release.js'),'utf8');
+const version=release.match(/version:\s*'([^']+)'/)[1];
 if(!process.env.IRONLOG_ROOT) throw Error('Set IRONLOG_ROOT to the previous release directory');
 browserTest(async page=>{
   await page.evaluate(async()=>{
@@ -20,7 +22,7 @@ browserTest(async page=>{
   for(let i=0;i<2;i++){
     await page.reload();
     await page.waitForFunction(()=>window.ironlogReady);
-    assert.deepEqual(await page.evaluate(()=>[IRONLOG_RELEASE.version,state.history[0].exercises[0].sets[0].weight,state.editDraft.exercises[0].sets[0].weight,state.drafts[state.activeDay].exercises[0].sets[0].weight,localStorage.getItem(STORAGE_KEYS.DRAFT),localStorage.getItem(STORAGE_KEYS.EDIT)]),['v19.0.4','55','63','73',null,null]);
+    assert.deepEqual(await page.evaluate(()=>[IRONLOG_RELEASE.version,state.history[0].exercises[0].sets[0].weight,state.editDraft.exercises[0].sets[0].weight,state.drafts[state.activeDay].exercises[0].sets[0].weight,localStorage.getItem(STORAGE_KEYS.DRAFT),localStorage.getItem(STORAGE_KEYS.EDIT)]),[version,'55','63','73',null,null]);
   }
   assert.ok(await page.evaluate(()=>{if(releaseDialog.open)releaseDialog.close();return saveCurrentWorkout()}));
   await page.reload();

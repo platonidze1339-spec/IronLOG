@@ -1,74 +1,155 @@
-// =========================================================================
-// ЭКРАН 5: ПРОГРАММА И ДАННЫЕ
-// =========================================================================
-
+// Программа и резервные копии
 const editingDays = new Set();
+const openProgramDays = new Set();
 
-function renderProgramScreen() {
-  const locked=state.editingWorkoutId!=null;
-  document.querySelector('#tab-program .program-tools').inert=locked;
-  document.getElementById('programEditorList').inert=locked;
-  document.getElementById('programLock').hidden=!locked;
-  const edit = document.getElementById('programEditBtn');
-  const any = state.program.some(d => editingDays.has(String(d.day)));
-  edit.disabled = !state.program.length;
-  edit.textContent = any ? 'Готово' : 'Редактировать';
-  edit.setAttribute('aria-pressed', String(any));
-  const container = document.getElementById('programEditorList');
-
-  if (state.program.length === 0) {
-    container.innerHTML = `
-      <div class="bg-card rounded-2xl border border-borderSubtle p-8 text-center space-y-3">
-        <div class="plan-symbol text-3xl" aria-hidden="true">📋</div>
-        <div class="text-sm font-bold text-white">Программа пока не задана</div>
-        <div class="text-xs text-zinc-400">Составь свой план или выбери один из ${PROGRAM_TEMPLATES.length} готовых шаблонов.</div>
-        <div class="flex flex-wrap justify-center gap-2 pt-1">
-          <button type="button" data-action="prog-empty-add-day" class="px-4 py-2 rounded-xl bg-primary text-black text-xs font-extrabold">Составить свою программу</button>
-          <button type="button" data-action="prog-empty-templates" class="px-4 py-2 rounded-xl bg-surfaceInput border border-borderSubtle text-white text-xs font-bold">Готовые программы</button>
-        </div>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = state.program.map((d,di) => {
-    const editing = editingDays.has(String(d.day));
-    const key = `data-day-id="${escapeHtml(d.day)}"`;
-    const h = escapeHtml;
-    return `<article class="program-day">
-      <header><h3>${h(d.title)}</h3>
-        <p>${h(d.muscles || formatGroups(d))}</p>
-      </header>
-      <div class="day-tools">
-        <button data-action="toggle-edit" ${key} aria-pressed="${editing}">${editing?'Готово':'Редактировать'}</button>
-        <button data-action="open-add-exercise" ${key}>+ Упражнение</button>
-      </div>
-      ${editing ? `<div class="day-options"><button data-action="edit-day" ${key}>Изменить день</button>
-        <button data-action="delete-day" ${key}>Удалить день</button></div>` : ''}
-      ${!d.exercises.length ? '<p>Здесь пока нет упражнений.</p>' : ''}
-      ${d.exercises.map((ex,i)=>{
-        const attr = `data-day-idx="${di}" data-ex-idx="${i}"`;
-        const muscle = getExerciseMuscle(ex);
-        const swap = `<button class="day-swap" data-action="swap-program" ${attr}>⇄ Заменить</button>`;
-        return editing ? `<div class="day-item">
-          <div class="ex-heading">
-            <input aria-label="Название упражнения" data-prog-field="name" ${attr} value="${h(ex.name)}">
-            <button type="button" data-action="remove-program-exercise" ${attr} aria-label="Удалить ${h(ex.name)}">×</button>
-          </div>
-          <div class="ex-controls">${setCounter(ex,i,di)}${swap}</div>
-          <select aria-label="Целевая мышца" data-prog-field="muscle" ${attr}>
-            ${MUSCLE_GROUPS.map(m=>`<option ${muscle===m?'selected':''}>${h(m)}</option>`).join('')}
-          </select>
-        </div>` : `<div class="day-item"><strong><span>${i+1}.</span> ${h(ex.name)}</strong>
-          <div class="ex-controls"><p><span class="muscle-tag" data-muscle="${h(muscle)}">${h(muscle)}</span> · Подходы <b>${h(ex.defaultSets)}</b></p>${swap}</div></div>`;
-      }).join('')}
-    </article>`;
-  }).join('');
+function programSummary() {
+  const count = state.program.length;
+  const exercises = state.program.flatMap(d => d.exercises);
+  const sets = exercises.reduce((sum,ex) => sum + plannedSets(ex),0);
+  document.getElementById('programTitle').textContent = count ? planDays(count) : 'Новый план';
+  document.getElementById('programTotals').innerHTML = count
+    ? `<span>${iosSymbol('barbell')}${exerciseCount(exercises.length)}</span>
+       <span>${iosSymbol('layers')}${planQuantity(sets,['подход','подхода','подходов'])}</span>`
+    : '<p>Добавь день или выбери готовую программу.</p>';
 }
 
+function programDaySummary(day) {
+  const groups = new Map();
+  let total = 0;
+  for (const ex of day.exercises) {
+    const muscle = getExerciseMuscle(ex);
+    const count = plannedSets(ex);
+    groups.set(muscle,(groups.get(muscle) || 0) + count);
+    total += count;
+  }
+  const description = day.muscles || [...groups.keys()].join(', ');
+  const info = total
+    ? exerciseCount(day.exercises.length) + ' · ' + planQuantity(total,['подход','подхода','подходов'])
+    : 'Добавь первое упражнение';
+  const legend = [...groups].map(([m,n])=>m+' — '+n).join(', ');
+  return `<span class="program-ring" aria-hidden="true" title="${escapeHtml(legend)}">
+    <svg viewBox="0 0 80 80" fill="none" stroke-width="8">
+      <circle cx="40" cy="40" r="35" stroke="var(--subpanel)"/>${muscleRingArcs(groups,total)}
+    </svg>
+    ${iosSymbol(total ? 'barbell' : 'plus')}
+  </span>
+  <span class="program-day-copy"><strong>${escapeHtml(day.title)}</strong>
+    ${description ? `<span>${escapeHtml(description)}</span>` : ''}
+    <small>${info}</small>
+  </span>${iosSymbol('down')}`;
+}
+
+function programExercise(ex, i, dayIndex, editing, locked) {
+  const attr = `data-day-idx="${dayIndex}" data-ex-idx="${i}"`;
+  const muscle = getExerciseMuscle(ex);
+  const name = escapeHtml(ex.name);
+  const swap = `<button type="button" class="day-swap" data-action="swap-program" ${attr}
+    title="Заменить упражнение" aria-label="Заменить — ${name}" aria-haspopup="dialog">${iosSymbol('swap')}</button>`;
+  if (!editing) {
+    return `<div class="program-move" data-muscle="${escapeHtml(muscle)}">
+      <span class="program-number">${String(i+1).padStart(2,'0')}</span>
+      <span class="program-name"><strong>${name}</strong><small>${escapeHtml(muscle)}</small></span>
+      <span class="program-sets">${planQuantity(plannedSets(ex),['подход','подхода','подходов'])}</span>
+      ${locked ? '' : swap}
+    </div>`;
+  }
+  return `<div class="program-field" data-muscle="${escapeHtml(muscle)}">
+    <div class="program-field-head">
+      <input aria-label="Название упражнения" data-prog-field="name" ${attr} value="${name}">
+      ${swap}
+      <button type="button" data-action="remove-program-exercise" ${attr} aria-label="Удалить — ${name}" title="Удалить упражнение">${iosSymbol('trash')}</button>
+    </div>
+    <div class="program-field-options">
+      <label><span>Группа мышц</span>
+        <select aria-label="Целевая мышца" data-prog-field="muscle" ${attr}>
+          ${MUSCLE_GROUPS.map(m=>`<option ${muscle===m?'selected':''}>${escapeHtml(m)}</option>`).join('')}
+        </select>
+      </label>
+      ${setCounter(ex,i,dayIndex)}
+    </div>
+  </div>`;
+}
+
+function programDayCard(day, index, locked) {
+  const id = String(day.day);
+  const key = `data-day-id="${escapeHtml(id)}"`;
+  const editing = !locked && editingDays.has(id);
+  const open = locked || editing || openProgramDays.has(id);
+  const actions = `<div class="program-buttons">
+    <button type="button" data-action="toggle-edit" ${key} aria-pressed="${editing}">
+      ${editing ? iosSymbol('check')+'Готово' : iosSymbol('pencil')+'Изменить'}
+    </button>
+    <button type="button" data-action="open-add-exercise" ${key} aria-haspopup="dialog">${iosSymbol('plus')}Упражнение</button>
+  </div>`;
+  return `<article class="program-day" id="program-day-${index}">
+    <h4><button type="button" class="program-toggle" data-action="toggle-day" ${key}
+      aria-expanded="${open}" aria-controls="program-body-${index}">${programDaySummary(day)}</button></h4>
+    <div class="program-body" id="program-body-${index}" ${open ? '' : 'hidden'}>
+      ${open ? `${locked ? '' : actions}
+        ${day.exercises.map((ex,i)=>programExercise(ex,i,index,editing,locked)).join('')}
+        ${editing ? `<div class="program-options">
+          <button type="button" data-action="edit-day" ${key} aria-haspopup="dialog">${iosSymbol('calendar')}Изменить день</button>
+          <button type="button" data-action="delete-day" ${key} aria-haspopup="dialog">${iosSymbol('trash')}Удалить день</button>
+        </div>` : ''}` : ''}
+    </div>
+  </article>`;
+}
+
+function renderProgramScreen() {
+  const locked = state.editingWorkoutId != null;
+  const empty = !state.program.length;
+  const valid = new Set(state.program.map(day => String(day.day)));
+  for (const group of [editingDays, openProgramDays]) {
+    for (const id of group) if (!valid.has(id)) group.delete(id);
+  }
+  if (locked) editingDays.clear();
+  const editing = editingDays.size > 0;
+  const allOpen = state.program.every(d => openProgramDays.has(String(d.day)) || editingDays.has(String(d.day)));
+  const edit = document.getElementById('programEditBtn');
+  const expand = document.getElementById('programExpand');
+  const clear = document.getElementById('clearProgramBtn');
+  const container = document.getElementById('programEditorList');
+  document.querySelector('#tab-program .program-tools').inert = locked;
+  container.inert = locked;
+  document.getElementById('programLock').hidden = !locked;
+  document.getElementById('programDaysHead').hidden = empty;
+  edit.hidden = clear.hidden = locked || empty;
+  edit.innerHTML = editing ? iosSymbol('check')+'Готово' : iosSymbol('pencil')+'Изменить';
+  edit.setAttribute('aria-pressed',String(editing));
+  expand.hidden = locked || state.program.length < 2;
+  expand.textContent = allOpen ? 'Свернуть все' : 'Раскрыть все';
+  expand.setAttribute('aria-expanded',String(allOpen));
+  programSummary();
+  container.innerHTML = empty
+    ? `<button type="button" data-action="prog-empty-add-day">
+        ${iosSymbol('layers')}<span>Конструктор программы<small>Выбери дни, упражнения и подходы</small></span>${iosSymbol('next')}
+       </button>`
+    : state.program.map((d,i)=>programDayCard(d,i,locked)).join('');
+}
+
+function revealProgramDay(dayId) {
+  openProgramDays.add(String(dayId));
+  if (editingDays.size) editingDays.add(String(dayId));
+  renderProgramScreen();
+  const index = state.program.findIndex(d=>String(d.day)===String(dayId));
+  const card = document.getElementById('program-day-'+index);
+  card?.querySelector('[data-action="open-add-exercise"]')?.focus({preventScroll:true});
+  card?.scrollIntoView({block:'center'});
+}
 
 function initProgramEvents() {
-  // Экран 5: Программа
+  document.querySelectorAll('#tab-program [data-plan-icon]').forEach(icon => {
+    icon.innerHTML = iosSymbol(icon.dataset.planIcon);
+  });
+  document.getElementById('programImport').onclick = () => document.getElementById('importDataInput').click();
+  document.getElementById('programExpand').onclick = e => {
+    const close = e.currentTarget.getAttribute('aria-expanded') === 'true';
+    if (close) {
+      editingDays.clear();
+      openProgramDays.clear();
+    } else state.program.forEach(day => openProgramDays.add(String(day.day)));
+    renderProgramScreen();
+  };
   document.getElementById('programEditBtn').onclick = () => {
     const close = state.program.some(d=>editingDays.has(String(d.day)));
     editingDays.clear();
@@ -99,11 +180,27 @@ function initProgramEvents() {
     if (!btn) return;
     const action = btn.dataset.action;
 
-    if (action === 'toggle-edit') {
+    if (action === 'toggle-edit' || action === 'toggle-day') {
       const id = btn.dataset.dayId;
-      if (editingDays.has(id)) editingDays.delete(id);
-      else editingDays.add(id);
+      const index = state.program.findIndex(d=>String(d.day)===id);
+      if (index < 0) return;
+      if (action === 'toggle-edit') {
+        openProgramDays.add(id);
+        if (editingDays.has(id)) editingDays.delete(id);
+        else editingDays.add(id);
+      } else if (editingDays.has(id) || openProgramDays.has(id)) {
+        openProgramDays.delete(id);
+        editingDays.delete(id);
+      } else openProgramDays.add(id);
       renderProgramScreen();
+      const card = document.getElementById('program-day-'+index);
+      card.querySelector(`[data-action="${action}"]`).focus({preventScroll:true});
+      if (action === 'toggle-day' && openProgramDays.has(id)) {
+        card.classList.add('just-opened');
+        if (card.getBoundingClientRect().top > innerHeight * .42) {
+          card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+        }
+      }
       return;
     }
     if (action === 'more' || action === 'fewer') {
@@ -117,7 +214,6 @@ function initProgramEvents() {
     else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
     else if (action === 'prog-empty-add-day') { state.emptySetupTab='custom'; switchTab('workout'); }
     else if (action === 'swap-program') openSwapModal(Number(btn.dataset.exIdx),state.program[btn.dataset.dayIdx]);
-    else if (action === 'prog-empty-templates') openProfileDrawer('programs');
     else if (action === 'remove-program-exercise') {
       const dIdx = parseInt(btn.dataset.dayIdx, 10);
       const eIdx = parseInt(btn.dataset.exIdx, 10);
@@ -166,9 +262,16 @@ function initProgramEvents() {
     })) return;
     if (field === 'name') {
       progEditor.querySelectorAll('[data-prog-field="name"]').forEach(input => {
-        input.value = state.program[input.dataset.dayIdx].exercises[input.dataset.exIdx].name;
+        const name = state.program[input.dataset.dayIdx].exercises[input.dataset.exIdx].name;
+        input.value = name;
+        input.parentElement.querySelector('.day-swap').setAttribute('aria-label','Заменить — '+name);
+        input.parentElement.querySelector('[data-action=remove-program-exercise]').setAttribute('aria-label','Удалить — '+name);
       });
     }
+    programSummary();
+    const card = document.getElementById('program-day-'+dIdx);
+    if (card) card.querySelector('.program-toggle').innerHTML = programDaySummary(state.program[dIdx]);
+    if (field === 'muscle') el.closest('.program-field').dataset.muscle = el.value;
     showToast('Программа обновлена');
   });
 }

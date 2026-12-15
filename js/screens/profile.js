@@ -55,11 +55,14 @@ function renderWeightLogUI() {
   const chartCont = document.getElementById('weightChartContainer');
   const listEl = document.getElementById('weightLogList');
 
+  weightChartInstance?.destroy();
+  weightChartInstance = null;
+  const period = document.getElementById('trendPeriod');
+  period.textContent='За неделю';
   if (series.length === 0) {
     latestEl.textContent = '—';
     avg7El.textContent = '—';
     trendEl.textContent = '—';
-    trendEl.className = 'text-sm sm:text-base font-black text-zinc-400 mt-0.5 tabular-nums';
     emptyEl.classList.remove('hidden');
     chartCont.classList.add('hidden');
     listEl.innerHTML = '';
@@ -72,25 +75,16 @@ function renderWeightLogUI() {
 
   const prevWindow=previousWeightWeek(state.weightLog,last.date);
 
-  if (prevWindow.length > 0) {
-    const prevAvg = prevWindow.reduce((s, x) => s + x.weight, 0) / prevWindow.length;
-    const delta = Math.round((last.avg7 - prevAvg) * 10) / 10;
-    const sign = delta > 0 ? '+' : '';
-    trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
-    trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
-      delta > 0 ? 'text-warmupText' : (delta < 0 ? 'text-highlight' : 'text-zinc-300')
-    }`;
+  let change = null;
+  if (prevWindow.length) {
+    const prevAvg = prevWindow.reduce((sum, entry) => sum + entry.weight, 0) / prevWindow.length;
+    change = last.avg7 - prevAvg;
   } else if (series.length >= 2) {
-    const delta = Math.round((last.weight - series[0].weight) * 10) / 10;
-    const sign = delta > 0 ? '+' : '';
-    trendEl.textContent = `${sign}${delta.toFixed(1)} кг`;
-    trendEl.className = `text-sm sm:text-base font-black mt-0.5 tabular-nums ${
-      delta > 0 ? 'text-warmupText' : (delta < 0 ? 'text-highlight' : 'text-zinc-300')
-    }`;
-  } else {
-    trendEl.textContent = '—';
-    trendEl.className = 'text-sm sm:text-base font-black text-zinc-400 mt-0.5 tabular-nums';
+    period.textContent='С начала';
+    change = last.weight - series[0].weight;
   }
+  const delta = Math.round(change * 10) / 10;
+  trendEl.textContent = change === null ? '—' : (delta>0 ? '+' : '') + delta.toFixed(1) + ' кг';
 
   if (typeof Chart === 'undefined') {
     emptyEl.textContent = 'График станет доступен после загрузки с интернетом.';
@@ -102,7 +96,10 @@ function renderWeightLogUI() {
 
     const recent = series.slice(-30);
     const ctx = document.getElementById('weightChart').getContext('2d');
-    if (weightChartInstance) weightChartInstance.destroy();
+    const dot = chartColor('#94d4ff','#2162d8');
+    const fill = ctx.createLinearGradient(0,0,0,chartCont.clientHeight || 176);
+    fill.addColorStop(0, chartAccent(0.28));
+    fill.addColorStop(1, chartAccent(0));
 
     weightChartInstance = new Chart(ctx, {
       type: 'line',
@@ -112,23 +109,23 @@ function renderWeightLogUI() {
           {
             label: 'Вес (кг)',
             data: recent.map(p => p.weight),
-            borderColor: 'rgba(161, 161, 170, 0.55)',
-            backgroundColor: 'rgba(161, 161, 170, 0.2)',
+            borderColor: dot,
+            backgroundColor: dot,
             borderWidth: 1.5,
             borderDash: [4, 4],
             pointRadius: 3,
-            pointBackgroundColor: '#e4e4e7',
+            pointBackgroundColor: dot,
             tension: 0.2
           },
           {
             label: 'Средняя 7 дн. (кг)',
             data: recent.map(p => p.avg7),
             borderColor: chartAccent(),
-            backgroundColor: chartAccent(0.12),
+            backgroundColor: fill,
             borderWidth: 2.5,
             pointRadius: 3.5,
             pointBackgroundColor: chartAccent(),
-            pointBorderColor: '#0c0d10',
+            pointBorderColor: chartColor('#15161b','#ffffff'),
             pointBorderWidth: 1.5,
             fill: true,
             tension: 0.35
@@ -141,7 +138,7 @@ function renderWeightLogUI() {
         plugins: {
           legend: {
             display: true,
-            labels: { color: '#a1a1aa', boxWidth: 10, font: { size: 10, weight: 'bold' } }
+            position:'bottom', labels: { color: chartColor('#b2b5c2','#505562'), usePointStyle:true, pointStyle:'circle', boxWidth:6, boxHeight:6, font: { size: 10, weight: 'bold' } }
           },
           tooltip: {
             backgroundColor: '#16181f',
@@ -153,25 +150,21 @@ function renderWeightLogUI() {
           }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { color: chartColor('#71717a','#51594c'), font: { size: 10 }, maxTicksLimit: 6 } },
-          y: { beginAtZero: false, grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { color: chartColor('#9ca3af','#51594c'), font: { size: 10 } } }
+          x: { grid: { display: false }, ticks: { color: chartColor('#71717a','#51594c'), font: { size: 10 }, maxTicksLimit: 4, maxRotation: 0 } },
+          y: { beginAtZero: false, grace:'10%', grid: { color: chartColor('rgba(255,255,255,0.06)','#18201419') }, ticks: { maxTicksLimit:5, color: chartColor('#9ca3af','#51594c'), font: { size: 10 } } }
         }
       }
     });
   }
 
-  const reversed = [...series].reverse();
-  listEl.innerHTML = reversed.map(item => `
-    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surfaceInput border border-borderSubtle text-xs">
-      <span class="text-zinc-400 font-semibold tabular-nums">${formatDateRU(item.date)}</span>
-      <div class="flex items-center gap-2.5">
-        <span class="font-extrabold text-white tabular-nums">${item.weight.toFixed(1)} кг</span>
-        <span class="px-1.5 py-0.5 rounded bg-primary/10 text-highlight text-[10px] font-bold tabular-nums" title="Средняя за 7 дней">7д: ${item.avg7.toFixed(1)}</span>
-        <button type="button" data-action="delete-weight-entry" data-date="${escapeHtml(item.date)}" title="Удалить запись"
-          class="text-zinc-500 hover:text-red-400 font-bold px-1 transition">✕</button>
-      </div>
-    </div>
-  `).join('');
+  listEl.innerHTML = [...series].reverse().map(item => `
+    <div class="weight-row">
+      <time datetime="${item.date}">${formatDateRU(item.date)}</time>
+      <strong>${item.weight.toFixed(1)} кг</strong>
+      <span title="Среднее за 7 дней">7д · ${item.avg7.toFixed(1)}</span>
+      <button type="button" data-action="delete-weight-entry" data-date="${escapeHtml(item.date)}"
+        aria-label="Удалить взвешивание за ${formatDateRU(item.date)}">${iosSymbol('trash')}</button>
+    </div>`).join('');
 }
 
 // =========================================================================
@@ -183,16 +176,16 @@ function switchProfileDrawerTab(tabName) {
   statsPanel.parentElement.scrollTop = 0;
   statsPanel.classList.toggle('hidden', tabName !== 'stats');
   document.getElementById('profileTabSettings').classList.toggle('hidden', tabName !== 'settings');
+  const changed = state.profileTab !== tabName;
   state.profileTab = tabName;
   if(tabName==='settings') renderStorageInfo();
   document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
     const active = btn.dataset.profileTab === tabName;
+    btn.setAttribute('aria-pressed',String(active));
     if (active) document.getElementById('profileSectionTitle').textContent = btn.textContent.trim();
-    btn.className = active
-      ? 'profile-drawer-tab py-2 rounded-lg text-xs font-extrabold bg-primary text-black transition'
-      : 'profile-drawer-tab py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
   });
 
+  profileSlider?.moveToActive(changed);
   document.getElementById('profileTabInfo').classList.toggle('hidden', tabName !== 'info');
   document.getElementById('profileTabPrograms').classList.toggle('hidden', tabName !== 'programs');
 
@@ -201,25 +194,27 @@ function switchProfileDrawerTab(tabName) {
   } else if (tabName === 'stats') {
     renderLifetimeStats();
   } else if (tabName === 'programs') {
-    document.getElementById('profileTemplatesList').innerHTML = buildTemplatesCardsHtml('prof');
+    if(!document.getElementById('profilePlanFilter').children.length) initProfilePrograms();
   }
 }
 
 function updateProfileUI() {
   const p = state.profile;
   const name = (p.name || '').trim();
+  const initial = Array.from(name)[0]?.toUpperCase() || '';
   const weight = parseWeight(p.weight);
   const height = parseInt(p.height, 10) || 0;
   const age = parseInt(p.age, 10) || 0;
 
-  document.getElementById('headerProfileAvatar').textContent = name ? name[0].toUpperCase() : '👤';
+  document.getElementById('headerProfileAvatar').textContent = initial;
   document.getElementById('headerProfileName').textContent = name || 'Профиль';
-  document.getElementById('drawerAvatar').textContent = name ? name[0].toUpperCase() : '⚡';
+  document.getElementById('drawerAvatar').textContent = initial || 'IL';
 
+  document.getElementById('profileDefaultTitle').textContent=name || 'Мой профиль';
   const parts = [
     weight > 0 ? `${weight} кг` : null,
     height > 0 ? `${height} см` : null,
-    age > 0 ? `${age} лет` : null
+    age > 0 ? planQuantity(age,['год','года','лет']) : null
   ].filter(Boolean);
 
   document.getElementById('headerSubtext').textContent = name
@@ -322,7 +317,7 @@ function lifetimeStats(history) {
     return { names, value: field === 'tenths' ? best / 10 : best };
   }
   return {
-    count: history.length, timed, seconds,
+    count: history.length, timed, seconds, groups,
     average: timed ? Math.round(seconds / timed) : 0,
     kg: totalTenths / 10,
     bySets: leaders('sets'), byWeight: leaders('tenths')
@@ -333,34 +328,64 @@ function renderLifetimeStats() {
   const data = historyStats(lifetimeStats);
   const number = n => n.toLocaleString('ru-RU');
   const duration = n => n ? formatDurationShort(n) : '—';
-  const setsLabel = new Intl.PluralRules('ru').select(data.bySets.value);
-  const unit = { one:'подход', few:'подхода', many:'подходов' }[setsLabel] || 'подходов';
-  function leader(label, result, suffix) {
+  const setsLabel = n => quantityForm(n,['подход','подхода','подходов']);
+  function leader(label, result, suffix, icon) {
     const names = result.names.map(escapeHtml).join(', ');
     const prefix = result.names.length > 1 ? 'по ' : '';
-    return `<div class="life-leader"><span>${label}</span>
-      <strong>${names || '—'}</strong>
-      ${names ? `<b>${prefix}${number(result.value)} ${suffix}</b>` : ''}
-    </div>`;
+    return `<div class="life-leader"><i>${iosSymbol(icon)}</i>
+      <div><span>${label}</span><strong>${names || '—'}</strong></div>
+      <b>${names ? prefix+number(result.value)+' '+suffix : ''}</b></div>`;
   }
   const timeNote = !data.count ? 'Сохрани первую тренировку, чтобы увидеть итоги.'
-    : !data.timed ? 'Запусти таймер тренировки, чтобы учитывать время.'
-    : `Время записано у ${number(data.timed)} из ${number(data.count)} тренировок. Среднее рассчитано только по этим записям.`;
-  document.getElementById('profileTabStats').innerHTML = `
+    : !data.timed ? 'Для расчёта времени начни тренировку кнопкой «Начать тренировку».'
+    : `В расчёте среднего учтено ${number(data.timed)} из ${number(data.count)} тренировок.`;
+  const awards = historyStats(awardData);
+  const root = document.getElementById('profileTabStats');
+  root.innerHTML = `
     <h3>Итоги за всё время</h3>
     <div class="life-grid">
-      <div class="life-total"><span>Всего поднято</span><strong>${number(data.kg)} кг</strong></div>
-      <div><span>Тренировок</span><strong>${number(data.count)}</strong></div>
-      <div><span>Общее время</span><strong>${duration(data.seconds)}</strong></div>
-      <div><span>Среднее время</span><strong>${duration(data.average)}</strong></div>
+      <div class="life-total"><span>Всего поднято</span><strong>${number(data.kg)} кг</strong>
+        <small>${iosSymbol('barbell')}${planQuantity(data.count,['тренировка','тренировки','тренировок'])}</small>
+      </div>
+      <div class="life-time"><span>${iosSymbol('clock')}Общее время</span><strong>${duration(data.seconds)}</strong></div>
+      <div class="life-time"><span>${iosSymbol('history')}В среднем</span><strong>${duration(data.average)}</strong></div>
     </div>
     <p>${timeNote}</p>
-    <h3>Любимые группы мышц</h3>
-    ${leader('Больше всего подходов', data.bySets, unit)}
-    ${leader('Самый большой тоннаж', data.byWeight, 'кг')}
-    <p>Тоннаж — сумма веса × повторений во всех рабочих подходах. Разминка не учитывается.</p>`;
+    <button type="button" class="profile-link" data-profile-link="awards">${iosSymbol('cup')}Достижения<b>${awards.filter(a=>a.done).length} из ${awards.length}</b>${iosSymbol('next')}</button>
+    ${data.bySets.value ? `<h3>Группы мышц</h3>
+      <div class="life-panel">
+        ${leader('Лидер по подходам', data.bySets, setsLabel(data.bySets.value), 'layers')}
+        ${leader('Лидер по тоннажу', data.byWeight, 'кг', 'barbell')}
+      </div>
+      <div class="life-bars">${[...data.groups].filter(([,row])=>row.sets).sort((a,b)=>b[1].sets-a[1].sets)
+        .map(([name,row])=>`<div><strong>${escapeHtml(name)}</strong><b>${number(row.sets)} ${setsLabel(row.sets)}</b>
+          <progress aria-label="${escapeHtml(name)}" value="${row.sets}" max="${data.bySets.value}"></progress></div>`).join('')}</div>
+      <p>Тоннаж — сумма произведений веса и повторений в рабочих подходах. Разминка не учитывается.</p>` : ''}`;
 }
 
+let profileSlider;
+function initProfilePrograms() {
+  const list = document.getElementById('profileTemplatesList');
+  const bar = document.getElementById('profilePlanFilter');
+  const days = [...new Set(PROGRAM_TEMPLATES.map(t=>t.days.length))].sort((a,b)=>a-b);
+  bar.innerHTML = [0,...days].map(n=>`<button type="button" data-days="${n}" aria-pressed="${!n}">${n ? planDays(n) : 'Все'}</button>`).join('');
+  const slider = initSegmentSlider(bar, button => {
+    for(const option of bar.children) option.setAttribute('aria-pressed',String(option===button));
+    slider.moveToActive();
+    filterPrograms();
+  });
+  function filterPrograms() {
+    const selected = Number(bar.querySelector('[aria-pressed=true]').dataset.days);
+    let count = 0;
+    for(const row of list.querySelectorAll('.plan-row')) {
+      row.hidden = !!selected && Number(row.dataset.days)!==selected;
+      if(!row.hidden) count++;
+    }
+    document.getElementById('profilePlanCount').textContent = count;
+  }
+  list.innerHTML = buildTemplatesCardsHtml('prof');
+  filterPrograms();
+}
 
 function initProfileEvents() {
   document.addEventListener('keydown',e=>{
@@ -387,8 +412,14 @@ function initProfileEvents() {
   document.getElementById('closeProfileBtn').addEventListener('click', closeProfileDrawer);
   document.getElementById('profileBackdrop').addEventListener('click', closeProfileDrawer);
 
-  document.querySelectorAll('.profile-drawer-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchProfileDrawerTab(btn.dataset.profileTab));
+  const drawer = document.getElementById('profileDrawer');
+  for(const node of drawer.querySelectorAll('[data-symbol]')) node.innerHTML = iosSymbol(node.dataset.symbol);
+  profileSlider = initSegmentSlider(document.querySelector('#profileTabs>div'), btn=>switchProfileDrawerTab(btn.dataset.profileTab));
+  drawer.addEventListener('click', e=>{
+    const button = e.target.closest('[data-profile-link]');
+    if (!button) return;
+    closeProfileDrawer();
+    switchTab(button.dataset.profileLink);
   });
 
   document.getElementById('profileForm').addEventListener('submit', (e) => {

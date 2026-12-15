@@ -4,7 +4,7 @@ const server=http.createServer((req,res)=>{
   const name=req.url==='/'?'index.html':req.url.slice(1);
   if(!/^[a-z0-9_./-]+$/i.test(name)||name.includes('..')||!fs.statSync(name,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
   let body=fs.readFileSync(name);
-  if(next&&name==='js/release.js')body=String(body).replace('v19-0-4-mobile','v19-0-4-mobile-test2');
+  if(next&&name==='js/release.js')body=String(body).replace(/(build:\s*'[^']+)'/, "$1-test2'");
   if(next&&name==='sw.js')body+='\n// update';
   res.setHeader('content-type',({'.js':'text/javascript','.html':'text/html','.css':'text/css'})[path.extname(name)]||'application/octet-stream');
   res.setHeader('cache-control','no-store');res.end(body);
@@ -37,6 +37,14 @@ server.listen(0,'127.0.0.1',async()=>{
   if(!await other.evaluate(async()=>!(await (await fetch('./js/release.js')).text()).includes('test2'))) throw Error('old client lost its cache');
   await p.reload();
   await p.waitForFunction(()=>window.ironlogReady&&getActiveDraft().exercises[0].sets[0].weight==='77');
+  await p.evaluate(async()=>{
+    const files=['./ios.css','./icon-180.png','./assets/flow.svg',
+      ...Array.from({length:11},(_,i)=>'./assets/lift-'+i+'.webp')];
+    for(const file of files) {
+      const response=await fetch(file);
+      if(!response.ok || !(await response.blob()).size) throw Error('Offline asset missing '+file);
+    }
+  });
   await p.context().setOffline(false);
   await p.evaluate(()=>new Promise(resolve=>{
     const db=indexedDB.open('ironlog-history');

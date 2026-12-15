@@ -64,6 +64,7 @@ browserTest(async page=>{
     audioCtx={state:'interrupted',currentTime:0,resume:()=>wait,
       createOscillator:()=>({frequency:{setValueAtTime(){}},connect(){},start(){start++},stop(){}}),
       createGain:()=>({gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}})};
+    document.getElementById('restTimerEnabled').click();
     stopTimer();
     const playing=playBeepSound();
     if(start)return false;

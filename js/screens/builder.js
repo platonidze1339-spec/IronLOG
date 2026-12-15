@@ -69,8 +69,12 @@ function savePlan() {
 function formatGroups(day) {
   return [...new Set(day.exercises.map(ex => ex.muscle))].join(', ');
 }
+function plannedSets(ex) {
+  return Math.max(1,Math.min(20,Number(ex.defaultSets) || 1));
+}
+
 function setCounter(ex,i,day = null) {
-  const count = Math.max(1,Math.min(20,Number(ex.defaultSets)||1));
+  const count = plannedSets(ex);
   const attr = day === null ? `data-i="${i}"` : `data-day-idx="${day}" data-ex-idx="${i}"`;
   const control = day === null ? 'data-op' : 'data-action';
   const field = day === null ? `data-sets="${i}"` : 'data-prog-field="defaultSets"';

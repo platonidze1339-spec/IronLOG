@@ -84,7 +84,6 @@ async function restoreBackup(data) {
   if(!await HistoryDB.save(data.history,backupValues(data),{backup:backupSnapshot()})) return false;
   if(!blockedKeys.size) document.getElementById('storageWarning').hidden=true;
   calendarDate=null;
-  state.selectedHeatmapDate=null;
   state.historyFilter="all";
   state.volumeWeekOffset=0;
   focusedDay=null;
@@ -165,7 +164,6 @@ function initBackupEvents() {
             stopTimer();
             timerState.defaultSeconds = state.settings.defaultRestSeconds || 90;
             timerState.secondsLeft = timerState.defaultSeconds;
-            document.getElementById('autoStartTimerCheckbox').checked = state.settings.autoStartTimer;
             updateTimerUI();
             updateProfileUI();
             renderActiveTab();

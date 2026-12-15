@@ -13,15 +13,22 @@ function renderActiveTab() {
   if (state.activeTab === 'program') renderProgramScreen();
 }
 
+let progressPaneSlider;
 let lastMainTab = 'workout';
 let returnScroll = 0;
+
+function mainRoute(name) {
+  return name==='strength'?'progress':name;
+}
 
 function switchTab(tabName) {
   if (!tabAvailable(tabName)) tabName='workout';
   const openingHelp = tabName === 'faq';
-  const restore = state.activeTab === 'faq' && tabName === lastMainTab;
-  if (openingHelp && state.activeTab !== 'faq') returnScroll = window.scrollY;
-  if (!openingHelp) lastMainTab = tabName;
+  const secondary = openingHelp || tabName==='awards';
+  const wasSecondary = ['faq','awards'].includes(state.activeTab);
+  const restore = wasSecondary && tabName === lastMainTab;
+  if (secondary && !wasSecondary) returnScroll = window.scrollY;
+  if (!secondary) lastMainTab = tabName;
   if (state.activeTab !== tabName) window.scrollTo(0,0);
   if(state.activeTab==='workout' && tabName!=='workout') flushDraftInput();
   if(tabName!=='workout'){
@@ -34,13 +41,21 @@ function switchTab(tabName) {
   document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
   document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
+  const header=document.getElementById('progressHeader');
+  const wasHidden=header.hidden;
+  header.hidden=mainRoute(tabName)!=='progress';
+  header.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pane===tabName)));
+  if(!header.hidden) progressPaneSlider?.moveToActive(!wasHidden);
+  const cup=document.getElementById('awardsShortcut');
+  cup.setAttribute('aria-current',tabName==='awards'?'page':'false');
+  cup.setAttribute('aria-label',tabName==='awards'?'Закрыть достижения и вернуться':'Достижения');
   const help = document.getElementById('faqShortcut');
   help.setAttribute('aria-current', openingHelp ? 'page' : 'false');
   help.setAttribute('aria-label', openingHelp ? 'Закрыть FAQ и вернуться' : 'Открыть FAQ');
   document.querySelectorAll('.glass-tabs').forEach(bar => {
-    bar.classList.toggle('showing-help', openingHelp);
+    bar.classList.toggle('showing-help', secondary);
     visibleTabs(bar).forEach((btn, index) => {
-      const active = btn.dataset.tab === tabName;
+      const active = btn.dataset.tab === mainRoute(tabName);
       btn.setAttribute('aria-current', active ? 'page' : 'false');
       if (active) {
         bar.style.setProperty('--tab-index', index);
@@ -91,7 +106,7 @@ function enableGlassDrag(bar) {
       tabs.forEach(tab => tab.classList.remove('preview'));
       const next = tabs[g.index].dataset.tab;
       if (commit && next !== state.activeTab) switchTab(next);
-      else glassMotion.get(bar)?.(Math.max(0,tabs.findIndex(t=>t.dataset.tab===state.activeTab)));
+      else glassMotion.get(bar)?.(Math.max(0,tabs.findIndex(t=>t.dataset.tab===mainRoute(state.activeTab))));
     }
     if (g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
   }
@@ -251,7 +266,7 @@ function initSideMenu() {
   document.getElementById('menuOpen').onclick = () => {
     if(menu.open) return;
     menu.querySelectorAll('[data-route]').forEach(btn =>
-      btn.setAttribute('aria-current',btn.dataset.route === state.activeTab ? 'page' : 'false'));
+      btn.setAttribute('aria-current',btn.dataset.route === mainRoute(state.activeTab) ? 'page' : 'false'));
     menu.showModal();
   };
   document.getElementById('menuClose').onclick = () => menu.close();
@@ -267,9 +282,168 @@ function initSideMenu() {
 }
 
 
+// Общий ползунок фильтров истории и прогресса. Выбор фиксируется при отпускании.
+function initSegmentSlider(bar, onSelect){
+  const buttons = Array.from(bar.querySelectorAll('button'));
+  bar.classList.add('has-slider');
+  const abort = new AbortController();
+  const { signal } = abort;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+  const bounds = btn => ({ l: btn.offsetLeft, r: btn.offsetLeft + btn.offsetWidth });
+  const left = { x:0, v:0 }, right = { x:0, v:0 };
+  let targetL = 0, targetR = 0, frame = 0, last = 0, dragging = false, gesture = null, suppressClick = false, sized = false;
+
+  function syncScrollable(){
+    bar.classList.toggle('is-scrollable', bar.scrollWidth > bar.clientWidth + 2);
+  }
+  function paint(){
+    const w = Math.max(0, right.x - left.x);
+    const baseW = Math.max(24, targetR - targetL);
+    const extra = clamp((w - baseW) / baseW, -.08, .35);
+    const sy = 1 - clamp(extra * .34, -.06, .28);
+    bar.style.setProperty('--hf-x', left.x.toFixed(2) + 'px');
+    bar.style.setProperty('--hf-w', w.toFixed(2) + 'px');
+    bar.style.setProperty('--hf-sy', sy.toFixed(4));
+    const thumbCenter = (left.x + right.x) / 2;
+    const strength = Math.min(1, Math.abs(left.v + right.v) / 900 + Math.abs(extra));
+    buttons.forEach(btn => {
+      const distance = (btn.offsetLeft + btn.offsetWidth / 2 - thumbCenter) / baseW;
+      const push = Math.sign(distance) * Math.max(0, 1 - Math.abs(Math.abs(distance) - .68)) * strength;
+      btn.style.setProperty('--nudge', (push * 2.2).toFixed(2) + 'px');
+    });
+  }
+  function snap(){
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+    const active = bar.querySelector('button[aria-pressed=true]') || buttons[0];
+    const b = bounds(active);
+    left.x = targetL = b.l;
+    right.x = targetR = b.r;
+    left.v = right.v = 0;
+    sized = bar.clientWidth > 0 && active.offsetWidth > 0;
+    paint();
+    buttons.forEach(btn => btn.style.setProperty('--nudge', '0px'));
+  }
+  function step(now){
+    frame = 0;
+    if(reduced.matches || !bar.clientWidth) return snap();
+    const dt = last ? Math.min((now - last) / 1000, .033) : 1 / 60;
+    last = now;
+    const forward = (targetL + targetR) >= (left.x + right.x);
+    function advance(edge, dest, leading){
+      const rate = dragging ? (leading ? 57 : 36) : (leading ? 26 : 20);
+      const damping = dragging ? .92 : .74;
+      const n = Math.max(1, Math.ceil(dt * 240));
+      for(let i = 0; i < n; i++){
+        edge.v += ((dest - edge.x) * rate * rate - 2 * damping * rate * edge.v) * dt / n;
+        edge.x += edge.v * dt / n;
+      }
+    }
+    advance(left, targetL, !forward);
+    advance(right, targetR, forward);
+    if(Math.abs(left.x - targetL) < .4 && Math.abs(right.x - targetR) < .4 && Math.abs(left.v) < 4 && Math.abs(right.v) < 4) return snap();
+    paint();
+    frame = requestAnimationFrame(step);
+  }
+  function moveToBounds(l, r, held = false){
+    targetL = l; targetR = r; dragging = held;
+    if(reduced.matches || !bar.clientWidth) return snap();
+    if(!frame) frame = requestAnimationFrame(step);
+  }
+  function moveToActive(animate = true){
+    const active = bar.querySelector('button[aria-pressed=true]') || buttons[0];
+    const b = bounds(active);
+    if(bar.scrollWidth > bar.clientWidth + 2){
+      const leftPos = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2);
+      bar.scrollTo({ left: leftPos, behavior: animate && sized && !reduced.matches ? 'smooth' : 'auto' });
+    }
+    if(animate && sized) moveToBounds(b.l, b.r, false);
+    else snap();
+  }
+  function track(event){
+    const g = gesture;
+    if(Math.abs(event.clientX - g.start) < 5 && !g.dragging) return;
+    if(!g.dragging){
+      g.dragging = true;
+      bar.classList.add('dragging');
+    }
+    const px = event.clientX - bar.getBoundingClientRect().left + bar.scrollLeft;
+    let bestIdx = 0, bestDist = Infinity;
+    buttons.forEach((btn, i) => {
+      const dist = Math.abs(btn.offsetLeft + btn.offsetWidth / 2 - px);
+      if(dist < bestDist){ bestDist = dist; bestIdx = i; }
+    });
+    g.index = bestIdx;
+    buttons.forEach((btn, i) => btn.classList.toggle('preview', i === bestIdx));
+    const w = buttons[bestIdx].offsetWidth;
+    const minL = buttons[0].offsetLeft;
+    const maxR = buttons[buttons.length - 1].offsetLeft + buttons[buttons.length - 1].offsetWidth;
+    const clampedL = clamp(px - w / 2, minL, Math.max(minL, maxR - w));
+    moveToBounds(clampedL, clampedL + w, true);
+  }
+  function end(commit){
+    const g = gesture;
+    if(!g) return;
+    gesture = null;
+    if(g.dragging){
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+      bar.classList.remove('dragging');
+      buttons.forEach(btn => btn.classList.remove('preview'));
+      const next = buttons[g.index];
+      if(commit && !next.disabled && next.getAttribute('aria-pressed') !== 'true') onSelect(next);
+      else moveToActive(true);
+    }
+    if(g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
+  }
+  bar.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if(!button || button.disabled || (event.detail && suppressClick)) return;
+    if(button.getAttribute('aria-pressed') !== 'true') onSelect(button);
+  }, { signal });
+  bar.addEventListener('pointerdown', event => {
+    if(gesture || !event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    const button = event.target.closest('button');
+    if(!button || buttons.some(b => b.disabled)) return;
+    const scrollable = bar.scrollWidth > bar.clientWidth + 2;
+    if(scrollable && button.getAttribute('aria-pressed') !== 'true') return;
+    gesture = {
+      id: event.pointerId, button, index: buttons.indexOf(button),
+      start: event.clientX, dragging: false
+    };
+    button.setPointerCapture(event.pointerId);
+  }, { signal });
+  bar.addEventListener('pointermove', e => { if(gesture?.id === e.pointerId) track(e); }, { signal });
+  bar.addEventListener('pointerup', e => {
+    if(gesture?.id !== e.pointerId) return;
+    track(e);
+    end(true);
+  }, { signal });
+  for(const type of ['pointercancel', 'lostpointercapture']){
+    bar.addEventListener(type, e => { if(gesture?.id === e.pointerId) end(false); }, { signal });
+  }
+  window.addEventListener('blur', () => end(false), { signal });
+  window.addEventListener('resize', () => { end(false); syncScrollable(); snap(); }, { signal });
+  const ro = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => { syncScrollable(); if(!frame && !gesture && bar.clientWidth) snap(); })
+    : null;
+  ro?.observe(bar);
+  syncScrollable();
+  snap();
+  return {
+    moveToActive, snap,
+    destroy(){ abort.abort(); ro?.disconnect(); cancelAnimationFrame(frame); }
+  };
+}
+
 function initNavigationEvents() {
   // Навигация
   initCompactDock();
+  document.getElementById('awardsShortcut').onclick=()=>switchTab(state.activeTab==='awards'?lastMainTab:'awards');
+  progressPaneSlider=initSegmentSlider(document.querySelector('#progressHeader .progress-switch'),
+    button=>switchTab(button.dataset.pane));
   document.querySelectorAll('.glass-tabs').forEach(bar => {
     initGlassMotion(bar);
     enableGlassDrag(bar);

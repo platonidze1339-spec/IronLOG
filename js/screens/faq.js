@@ -1,5 +1,6 @@
 function applySeason() {
   syncTrainingOptions();
+  syncRestTimerSetting();
   const side = state.settings.sideMenu === true;
   document.documentElement.classList.toggle('side-mode',side);
   document.getElementById('sideToggle').checked = side;
@@ -11,7 +12,7 @@ function applySeason() {
   root.classList.toggle('dark',choice !== 'white');
   document.querySelector('#themePicker input[value="'+choice+'"]').checked = true;
   document.querySelector('meta[name="theme-color"]').content =
-    {white:'#f8f9f8',winter:'#081627',default:'#0c0d10'}[choice];
+    {white:'#f2f2f7',winter:'#091425',default:'#0a0a0c'}[choice];
 }
 
 function initHelp() {
@@ -46,29 +47,85 @@ function initHelp() {
     if (state.activeTab === 'progress') updateProgressChartAndPRs();
     if (state.activeTab === 'volume') renderVolumeScreen();
   };
-  const tabs = document.querySelectorAll('.help-tabs button');
-  for (const tab of tabs) tab.onclick = () => {
-    for (const button of tabs) {
+  const guide = document.getElementById('helpGuide');
+  const tabs = document.querySelector('.help-tabs');
+  const slider = initSegmentSlider(tabs, tab=>{
+    for(const button of tabs.querySelectorAll('button')){
       button.setAttribute('aria-pressed',String(button===tab));
       document.getElementById(button.getAttribute('aria-controls')).hidden = button!==tab;
     }
-  };
-  const normalize = s => s.trim().toLowerCase().replace(/ё/g,'е');
-  document.getElementById('helpSearch').oninput = e => {
-    const words = normalize(e.target.value).split(/\s+/);
+    slider.moveToActive();
+  });
+  const normalize = s => s.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+  const search = document.getElementById('helpSearch');
+  const clear = document.getElementById('helpClear');
+  const topics = document.getElementById('helpTopics');
+  const list = document.getElementById('helpTopicsList');
+  let selected = null;
+  const sections = [...guide.querySelectorAll('section')].map((section, index)=>{
+    const heading = section.querySelector('h3');
+    const title = heading.textContent;
+    const icon = iosSymbol(section.dataset.symbolName);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = icon+'<span>'+title+'</span>';
+    button.onclick = ()=>{
+      selected = selected===index ? null : index;
+      toggleList(false);
+      filter();
+      topics.focus({preventScroll:true});
+    };
+    list.append(button);
+    heading.innerHTML = '<i>'+icon+'</i><span>'+title+'</span><b></b>';
+    const entries = [...section.querySelectorAll('details')].map(item=>({
+      item, words:normalize(title+' '+[...item.querySelectorAll('summary,p')].map(node=>node.textContent).join(' '))
+    }));
+    return {section,title,button,entries,counter:heading.querySelector('b')};
+  });
+  function toggleList(open){
+    list.hidden=!open;
+    topics.setAttribute('aria-expanded',String(open));
+  }
+  function filter(){
+    const query = normalize(search.value);
+    const words = query.split(' ');
     let total = 0;
-    for (const section of document.querySelectorAll('#helpGuide section')) {
+    for(const [index,group] of sections.entries()){
+      group.button.setAttribute('aria-pressed',String(selected===index));
       let count = 0;
-      for (const item of section.querySelectorAll('details')) {
-        const text = normalize(item.textContent);
-        item.hidden = !words.every(word => text.includes(word));
-        if (!item.hidden) count++;
+      for(const entry of group.entries){
+        entry.item.hidden = (selected!==null && selected!==index) || !words.every(word=>entry.words.includes(word));
+        if(!entry.item.hidden) count++;
       }
-      section.hidden = !count;
+      group.counter.textContent = count;
+      group.section.hidden = !count;
       total += count;
     }
+    topics.classList.toggle('selected',selected!==null);
+    clear.hidden = !search.value;
+    document.getElementById('helpResult').hidden = !query && selected===null;
+    const prefix = selected===null ? '' : sections[selected].title+' · ';
+    document.getElementById('helpTotal').textContent = prefix+planQuantity(total,['вопрос','вопроса','вопросов']);
     document.getElementById('helpEmpty').hidden = total>0;
+  }
+  topics.onclick = ()=>toggleList(list.hidden);
+  search.oninput = filter;
+  clear.onclick = ()=>{search.value='';filter();search.focus()};
+  document.getElementById('helpReset').onclick = ()=>{
+    search.value='';
+    selected=null;
+    toggleList(false);
+    filter();
+    topics.focus({preventScroll:true});
   };
+  document.getElementById('helpTimerSettings').onclick = ()=>{
+    openProfileDrawer('settings');
+    const toggle=document.getElementById('restTimerEnabled');
+    toggle.scrollIntoView({block:'nearest'});
+    toggle.focus({preventScroll:true});
+  };
+  for (const node of guide.querySelectorAll('[data-symbol]')) node.innerHTML = iosSymbol(node.dataset.symbol);
+  filter();
 }
 
 // Одна сводка для FAQ и первого запуска новой сборки.
@@ -92,6 +149,10 @@ function setupRelease(release = IRONLOG_RELEASE) {
     return;
   }
   const dialog = document.getElementById('releaseDialog');
+  if(!state.program.length && !state.history.length) {
+    try { localStorage.setItem(key,release.build); } catch {}
+    return;
+  }
   if (dialog.open || typeof dialog.showModal !== 'function') return;
   document.getElementById('releaseVersion').textContent = 'IronLog · ' + release.version;
   document.getElementById('releaseTitle').textContent = release.title;

@@ -25,8 +25,8 @@ async function history(page) {
   assert.equal(await run(()=>state.historyFilter),'all');
   assert.ok(await page.locator('#hist-body-w440').isVisible());
   assert.equal(await page.locator('[data-action=edit-history]').count(),1);
-  await run(()=>document.querySelector('[data-view=map]').click());
-  assert.equal(await page.locator('[data-action=heatmap-day]').count(),126);
+  assert.equal(await page.locator('#activityCalendar [data-view],#mapPanel').count(),0);
+  assert.ok(await page.locator('#monthPanel [data-iso]').count()>=28);
   await run(()=>{state.history=[];switchTab('history')});
   assert.equal(await page.locator('[data-action=toggle-history]').count(),0);
   await run(()=>{state.history=[sample(0)];switchTab('progress')});
@@ -36,7 +36,7 @@ async function history(page) {
 
 async function training(page) {
   const run=fn=>page.evaluate(fn);
-  await run(()=>{state.settings.autoStartTimer=true;enterSession();toggleSetDone(0,0)});
+  await run(()=>{document.getElementById('restTimerEnabled').click();state.settings.autoStartTimer=true;enterSession();toggleSetDone(0,0)});
   assert.equal(await run(()=>timerState.running),false);
   for(let i=0;i<2;i++){
     for(const [key,value] of [['weight','60'],['reps','8']]){

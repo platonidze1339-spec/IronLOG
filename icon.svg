@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#b8ff3b" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#b8ff3b" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-  <rect width="180" height="180" fill="#0c0d10" />
-  <rect width="180" height="180" fill="url(#glow)" />
-  <rect x="32" y="32" width="116" height="116" rx="28" fill="#b8ff3b" />
-  <polygon points="98,48 62,96 88,96 82,132 118,84 92,84" fill="#0c0d10" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs><linearGradient id="t" x2="0" y2="1"><stop stop-color="#c1ff69"/><stop offset="1" stop-color="#a1ee32"/></linearGradient></defs>
+  <rect width="24" height="24" fill="url(#t)"/>
+  <g transform="translate(3 3) scale(.75)"><g transform="rotate(-38 12 12)" fill="#0f170b" stroke="none"><rect x="1" y="8.5" width="2.6" height="7" rx="1.2"/><rect x="4.3" y="5" width="4" height="14" rx="1.7"/><rect x="7.5" y="10.35" width="9" height="3.3"/><rect x="15.7" y="5" width="4" height="14" rx="1.7"/><rect x="20.4" y="8.5" width="2.6" height="7" rx="1.2"/></g></g>
 </svg>

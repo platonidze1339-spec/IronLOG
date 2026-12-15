@@ -6,10 +6,24 @@ const LOCAL_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './ios.css',
+  './assets/flow.svg',
+  './assets/lift-0.webp',
+  './assets/lift-1.webp',
+  './assets/lift-10.webp',
+  './assets/lift-2.webp',
+  './assets/lift-3.webp',
+  './assets/lift-4.webp',
+  './assets/lift-5.webp',
+  './assets/lift-6.webp',
+  './assets/lift-7.webp',
+  './assets/lift-8.webp',
+  './assets/lift-9.webp',
   './frost.svg',
   './aurora.svg',
   './manifest.json',
   './icon.svg',
+  './icon-180.png',
   './icon-192.png',
   './icon-512.png',
   './tailwind.css',
@@ -45,30 +59,11 @@ const LOCAL_ASSETS = [
   './js/app.js'
 ];
 
-const CDN_ASSETS = [
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap'
-];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       // cache: 'reload' берёт свежие файлы, минуя HTTP-кэш браузера
       await cache.addAll(LOCAL_ASSETS.map((url) => new Request(url, { cache: 'reload' })));
-      await Promise.allSettled(
-        CDN_ASSETS.map(async (url) => {
-          try {
-            const res = await fetch(url, { mode: 'cors' });
-            if (res && (res.status === 200 || res.type === 'opaque')) {
-              await cache.put(url, res);
-            }
-          } catch (_) {
-            try {
-              const res = await fetch(url, { mode: 'no-cors' });
-              if (res) await cache.put(url, res);
-            } catch (__) {}
-          }
-        })
-      );
     })
   );
 });

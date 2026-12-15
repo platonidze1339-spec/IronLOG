@@ -64,7 +64,6 @@ const TabSync=(()=>{
       if(settings){
         state.settings={...initialSettings,...readKey(keys.SETTINGS,{},isObject)};
         applySeason();
-        document.getElementById('autoStartTimerCheckbox').checked=!!state.settings.autoStartTimer;
         const idle=!timerState.running && timerState.secondsLeft===timerState.defaultSeconds;
         timerState.defaultSeconds=state.settings.defaultRestSeconds||90;
         if(idle) timerState.secondsLeft=timerState.defaultSeconds;
@@ -77,7 +76,6 @@ const TabSync=(()=>{
       }
       if(imported){
         calendarDate=null;
-        state.selectedHeatmapDate=null;
         state.volumeWeekOffset=0;
         state.historyFilter='all';
         if(!blockedKeys.size && !inputDelay && !HistoryDB.hasLocalChanges())

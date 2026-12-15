@@ -56,14 +56,21 @@ function ratingLabel(data) {
   const value=workoutRating(data);
   return value===null?'Заполни все 6 оценок для рейтинга':'★ '+value.toFixed(2).replace('.',',')+' / 5';
 }
-function recoveryForm(data) {
+function recoveryCount(data){
+  return Object.keys(recoveryMetrics).filter(k=>Number.isInteger(data[k])).length;
+}
+function recoveryForm(data,compact=false) {
   data=fivePoint(data);
-  return (experimentEnabled('rating') ? `<output class="session-score">${ratingLabel(data)}</output>` : '')+'<p class="rec-note">1 — очень плохо, 5 — отлично. Для стресса 1 — минимум, 5 — максимум.</p>'+
-    Object.entries(recoveryFields).map(([key,title])=>{
-      const choices = key==='caffeine'?['Да','Нет']:Array.from({length:5},(_,i)=>i+1);
-      return `<fieldset><legend>${title}</legend><div class="rec-options">${choices.map(value=>
-        `<button type="button" data-field="${key}" data-score="${value}" aria-pressed="${data?.[key]===value}">${value}</button>`).join('')}</div></fieldset>`;
-    }).join('');
+  const score=state.settings.ratingEnabled ? `<output class="session-score" ${compact&&workoutRating(data)===null?'hidden':''}>${ratingLabel(data)}</output>` : '';
+  const note=compact?'1 — плохо, 5 — отлично. Для стресса 5 — максимум.':'1 — очень плохо, 5 — отлично. Для стресса 1 — минимум, 5 — максимум.';
+  return score+'<p class="rec-note">'+note+'</p>'+Object.entries(recoveryFields).map(([key,title])=>{
+    const choices=key==='caffeine'?['Да','Нет']:[1,2,3,4,5];
+    const label=compact?({mood:'До занятия',after:'После занятия',energy:'Энергия',caffeine:'Кофеин до занятия'}[key]||title):title;
+    const [, ,color,path]=recoveryMetrics[key]||[null,null,'#dca575','M4 6h13v8a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM17 8h2a3 3 0 0 1 0 6h-2M3 22h16'];
+    const icon=compact?`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`:'';
+    return `<fieldset style="--metric:${color}"><legend>${icon}${label}</legend><div class="rec-options">${choices.map(value=>
+      `<button type="button" data-field="${key}" data-score="${value}" aria-label="${title}, ${value}" aria-pressed="${data[key]===value}">${value}</button>`).join('')}</div></fieldset>`;
+  }).join('');
 }
 function bindRecovery(root, read, save) {
   root.onclick = e=>{
@@ -82,17 +89,22 @@ function bindRecovery(root, read, save) {
     else next[field]=value;
     if (!await save(next)) return;
     const output=root.querySelector('.session-score');
-    if (output) output.textContent=ratingLabel(next);
+    const count=root.querySelector('.rec-count');
+    if(count) count.textContent=recoveryCount(next)+' / 6';
+    if (output) {
+      output.textContent=ratingLabel(next);
+      output.hidden=!!count && workoutRating(next)===null;
+    }
     button.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button && next[field]===value)));
   };
 }
 function renderSessionRecovery(draft) {
   const box=document.getElementById('sessionRecovery');
-  const enabled=experimentEnabled('recovery') && (focusedDay!==null || state.editingWorkoutId);
+  const enabled=state.settings.ratingEnabled && (focusedDay!==null || state.editingWorkoutId);
   const expanded=box.querySelector('details')?.open;
   box.innerHTML='';
   if (!enabled) return;
-  box.innerHTML=`<details class="rec-box" ${expanded?'open':''}><summary>Восстановление · Оценить состояние</summary>${recoveryForm(draft.recovery)}</details>`;
+  box.innerHTML=`<details class="rec-box" ${expanded?'open':''}><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Оценка тренировки<span class="rec-count">${recoveryCount(fivePoint(draft.recovery))} / 6</span>${iosSymbol('down')}</summary>${recoveryForm(draft.recovery,true)}</details>`;
   bindRecovery(box,()=>draft.recovery,async next=>{
     if(draft!==getActiveDraft()) return false;
     const previous=draft.recovery;
@@ -131,17 +143,15 @@ function renderRecoveryScreen() {
 }
 function syncTrainingOptions() {
   document.getElementById('sideOptions').hidden=state.settings.sideMenu!==true;
-  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled','strengthEnabled','awardsEnabled']) document.getElementById(key).checked=state.settings[key]===true;
+  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) document.getElementById(key).checked=state.settings[key]===true;
   const enabled=experimentEnabled('recovery');
   document.documentElement.classList.toggle('has-recovery',enabled);
   syncLabTabs();
 }
 function initTrainingOptions() {
-  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled','strengthEnabled','awardsEnabled']) {
+  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) {
     document.getElementById(key).onchange=e=>{
       const next={...state.settings,[key]:e.target.checked};
-      if (key==='ratingEnabled' && next.ratingEnabled) next.recoveryEnabled=true;
-      if (key==='recoveryEnabled' && !next.recoveryEnabled) next.ratingEnabled=false;
       if (writeKey(STORAGE_KEYS.SETTINGS,next)) state.settings=next;
       syncTrainingOptions();
       if (state.activeTab==='history') renderHistoryScreen();
@@ -154,7 +164,7 @@ function initTrainingOptions() {
 let recoveryMetric='sleep';
 function drawRecoveryOverview() {
   const box=document.getElementById('recOverview');
-  if (!experimentEnabled('rating') && recoveryMetric==='all') recoveryMetric='sleep';
+  if (!state.settings.ratingEnabled && recoveryMetric==='all') recoveryMetric='sleep';
   const all=recoveryMetric==='all';
   const recent=HistoryData.index(state.history).newest.slice(0,7).reverse();
   const values=key=>recent.map(w=>fivePoint(w.recovery)[key]).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);
@@ -174,7 +184,7 @@ function drawRecoveryOverview() {
   box.style.setProperty('--tone',all?'#ffcf78':recoveryMetrics[recoveryMetric][2]);
   box.innerHTML=`<article class="rec-box"><h3>Средние оценки · из 5</h3><p class="rec-note">Последние 7 тренировок · пропуски не учитываются</p>
     <div class="trend-tabs">${cards}</div>
-    ${experimentEnabled('rating')?`<button class="all-score" data-trend="all" aria-pressed="${all}">★　Все показатели · Рейтинг</button>`:''}
+    ${state.settings.ratingEnabled?`<button class="all-score" data-trend="all" aria-pressed="${all}">★　Все показатели · Рейтинг</button>`:''}
     <h4>${all?'Рейтинг тренировки':recoveryFields[recoveryMetric]}${recoveryMetric==="stress"?" · 5 — максимум":""}</h4>
     <div class="trend-bars">${columns||'<p class="rec-note">Сохрани тренировку, чтобы увидеть динамику.</p>'}</div>
     <p class="rec-note">${recent.length?'Нажми на дату, чтобы открыть запись. ':''}Кофеин · ${caffeine.length?caffeine.filter(x=>x==='Да').length+' из '+caffeine.length+' ответов «Да»':'нет ответов'}</p></article>`;

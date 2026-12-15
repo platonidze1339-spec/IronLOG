@@ -25,8 +25,9 @@ let state = {
   progressMetric: 'maxWeight',
   volumeWeekOffset: 0,
   volumeMuscle: 'all',
-  selectedHeatmapDate: null,
   settings: {
+    ratingEnabled: true,
+    restTimerEnabled: false,
     autoStartTimer: false,
     defaultRestSeconds: 90
   }

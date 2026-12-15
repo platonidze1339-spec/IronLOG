@@ -2,7 +2,7 @@ function experimentEnabled(key){
   return state.settings.sideMenu===true && state.settings[key+'Enabled']===true;
 }
 function tabAvailable(key){
-  return !['recovery','strength','awards'].includes(key)||experimentEnabled(key);
+  return key!=='recovery'||experimentEnabled(key);
 }
 function visibleTabs(bar){
   return [...bar.querySelectorAll('[data-tab]')].filter(b=>tabAvailable(b.dataset.tab));
@@ -13,7 +13,7 @@ function syncLabTabs(){
     const tabs=visibleTabs(bar);
     bar.style.setProperty('--count',tabs.length);
     bar.classList.toggle('many-tabs',tabs.length>6);
-    const index=tabs.findIndex(t=>t.dataset.tab===state.activeTab);
+    const index=tabs.findIndex(t=>t.dataset.tab===mainRoute(state.activeTab));
     if(index>=0){
       bar.style.setProperty('--tab-index',index);
       glassMotion.get(bar)?.(index);
@@ -90,9 +90,13 @@ function renderStrength(preserve=false){
   const missing=[!['m','f'].includes(sex)&&'пол',!kg&&'вес',!age&&'возраст'].filter(Boolean);
   const profile=missing.length?'Заполнить профиль · '+missing.join(', '):
     [sex==='m'?'Мужской':'Женский',labNum(kg)+' кг',age+' лет'].join(' · ');
-  root.innerHTML=`<h2>Сила</h2>
-    <button class="lab-profile" type="button">${profile}　✎</button>
-    <article><label>Упражнение<select id="powerEx">${['В программе','База и классика'].map(group=>{
+  root.innerHTML=`
+    <button class="lab-profile" type="button">
+      <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+      <span>${profile}</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>
+    </button>
+    <article class="progress-card"><label class="exercise-picker" for="powerEx"><span>Упражнение</span><strong id="powerName" aria-hidden="true"></strong><select id="powerEx">${['В программе','База и классика'].map(group=>{
       const items=records.filter(r=>r.group===group);
       return items.length?`<optgroup label="${group}">${items.map(r=>`<option value="${escapeHtml(moveKey(r.name))}">${escapeHtml(r.name)}</option>`).join('')}</optgroup>`:'';
     }).join('')}</select></label>
@@ -135,6 +139,7 @@ function renderStrength(preserve=false){
   ex.onchange=()=>{
     const r=records.find(item=>moveKey(item.name)===ex.value);
     if(!r) return;
+    get('powerName').textContent=r.name;
     key=benchmarkKey(r.name);
     body=Object.hasOwn(repStandards,key);
     get('weightWrap').hidden=body;
@@ -188,15 +193,114 @@ function awardData(){
   ];
   return groups.flatMap(([label,value,goals,names],i)=>goals.map((goal,j)=>({label,value,goal,name:names.split('|')[j],level:j+1,group:i,done:value>=goal})));
 }
+const goalSymbols=[
+  ['#b2fb49','M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12'],
+  ['#81ccff','M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4'],
+  ['#ffa765','M4 10V6h16l-3-3m3 11v4H4l3 3'],
+  ['#bba0ff','M9 8a3 3 0 1 1 6 0M6 8h12l3 12H3z'],
+  ['#4bd9c1','M21 13a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v5l3 2M10 1h4'],
+  ['#ff89a1','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+  ['#83abff','M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 15l3 3 5-5'],
+  ['#ffca69','M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'],
+  ['#89e7ff','M4 4h16v16H4zM8 9h8m-8 5h5'],
+  ['#fe878c','M2 12h5l3-9 4 18 3-9h5']
+];
+function goalRow(a){
+  const [color,path]=goalSymbols[a.group];
+  return `<article class="goal-row ${a.done?'won':''}" style="--medal:${color}">
+    <span class="goal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></span>
+    <div><div class="goal-title"><h3>${a.name}</h3>
+      <span>${a.done ? iosSymbol('check')+'Получено' : 'Ур. '+a.level}</span></div>
+      <p>${a.label}</p>
+      <div class="goal-track"><progress aria-label="${a.name}" value="${Math.min(a.value,a.goal)}" max="${a.goal}"></progress><b>${labNum(Math.min(a.value,a.goal))} / ${labNum(a.goal)}</b></div>
+    </div>
+  </article>`;
+}
+
+function nextGoalText(goal) {
+  if(!goal) return 'У тебя вся коллекция!';
+  const rest = Math.max(0.1,Math.round((goal.goal-goal.value)*10)/10);
+  const forms = [
+    ['тренировка','тренировки','тренировок'],['подход','подхода','подходов'],
+    ['повторение','повторения','повторений'],'кг','мин',
+    ['упражнение','упражнения','упражнений'],['активная неделя','активные недели','активных недель'],
+    ['активный месяц','активных месяца','активных месяцев'],['заметка','заметки','заметок'],
+    ['оценка','оценки','оценок']
+  ][goal.group];
+  return `До «${goal.name}» — ещё <b>${labNum(rest)} ${Array.isArray(forms)?quantityForm(rest,forms):forms}</b>`;
+}
+
+function trophyIcon(){
+  return `<svg viewBox="0 0 140 140" aria-hidden="true">
+    <defs>
+      <linearGradient id="goldCup" x2="1" y2=".24">
+        <stop stop-color="#b35b0e"/><stop offset=".18" stop-color="#ffc444"/><stop offset=".32" stop-color="#fff3a7"/>
+        <stop offset=".47" stop-color="#ffce54"/><stop offset=".75" stop-color="#eb8716"/><stop offset=".92" stop-color="#ffcd56"/><stop offset="1" stop-color="#fff6bb"/>
+      </linearGradient>
+      <linearGradient id="goldRim" x2=".12" y2="1">
+        <stop stop-color="#fff9ce"/><stop offset=".56" stop-color="#ffc244"/><stop offset="1" stop-color="#af4f04"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(10 70 70)">
+      <path d="M37 33H16Q18 71 52 72M103 33h21q-2 38-36 39" fill="none" stroke="url(#goldRim)" stroke-linejoin="round" stroke-width="8"/>
+      <g fill="url(#goldCup)">
+        <path d="M62 78h16v16q0 10 16 11v9H46v-9q16-1 16-11z"/>
+        <path d="M34 22h72q-1 59-36 62Q35 81 34 22"/>
+        <rect x="42" y="106" width="56" height="15" rx="4"/>
+      </g>
+      <path d="M37 26h65c-3 36-32 48-57 37q12 22 27 21 29-8 32-58" fill="#ad4a08" opacity=".21"/>
+      <rect x="30" y="15" width="80" height="12" rx="6" fill="url(#goldRim)"/>
+      <ellipse cx="70" cy="17" rx="37" ry="3" fill="#ffa31a" stroke="#fff1a0" stroke-width="2"/>
+      <rect x="58" y="81" width="24" height="7" rx="3" fill="url(#goldRim)"/>
+      <rect x="37" y="117" width="66" height="9" rx="4" fill="url(#goldRim)"/>
+      <path d="m70 33 5 11 13 2-9 9 2 13-11-6-11 6 2-13-9-9 13-2z" stroke="#ffe199" stroke-width="1.5" fill="#b46012"/>
+      <path fill="#fff" opacity=".56" d="M40 29h5l4 24q-7-8-9-24"/>
+    </g>
+    <path fill="#fff7c0" d="M18 80l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm86-71 2 8 8 2-8 2-2 8-2-8-8-2 8-2zm9 74 1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+  </svg>`;
+}
+
+let awardSlider;
 function renderAwards(){
-  const root=document.getElementById('tab-awards'),items=historyStats(awardData),got=items.filter(a=>a.done).length;
-  root.innerHTML=`<h2>Достижения</h2><article><h3>Твоя коллекция</h3><b class="lab-value">${got} / ${items.length}</b><progress value="${got}" max="${items.length}"></progress><p>За всю сохранённую историю. Активные недели и месяцы не обязательно идут подряд.</p></article>
-    <div class="cal-switch"><button data-filter-award="near">Ближайшие</button><button data-filter-award="won">Получены</button><button data-filter-award="all">Все</button></div><div class="award-list"></div>`;
+  const root=document.getElementById('tab-awards');
+  const items=historyStats(awardData);
+  const won=items.filter(a=>a.done);
+  const near=items.filter((a,i)=>!a.done&&(a.level===1||items[i-1].done))
+    .sort((a,b)=>b.value/b.goal-a.value/a.goal);
+  const previous=root.querySelector('[data-filter-award][aria-pressed=true]')?.dataset.filterAward;
+  awardSlider?.destroy();
+  root.innerHTML=`<h2>Достижения</h2>
+    <div class="goals-cover">
+      <div class="goal-score"><span>Получено наград</span>
+        <strong>${won.length} <small>из ${items.length}</small></strong>
+        <div><progress value="${won.length}" max="${items.length}" aria-label="Получено наград"></progress>
+        <b>${Math.round(won.length/items.length*100)}%</b></div>
+      </div>
+      ${trophyIcon()}
+      <div class="goal-next">${iosSymbol('star')}<span>${nextGoalText(near[0])}</span></div>
+    </div>
+    <div class="goal-filter progress-switch" role="group" aria-label="Достижения">
+      <button data-filter-award="near">Ближайшие</button>
+      <button data-filter-award="won">Получены</button>
+      <button data-filter-award="all">Все</button>
+    </div>
+    <div class="award-list"></div>`;
   function show(filter){
     root.querySelectorAll('[data-filter-award]').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.filterAward)));
-    const list=filter==='all'?items:filter==='won'?items.filter(a=>a.done):items.filter((a,i)=>!a.done&&(a.level===1||items[i-1].done)).sort((a,b)=>b.value/b.goal-a.value/a.goal);
-    root.querySelector('.award-list').innerHTML=list.map(a=>`<article class="${a.done?'won':''}"><small>${a.done?'★ Получено':'◇ Уровень '+a.level}</small><h3>${a.name}</h3><p>${a.label}</p><progress value="${Math.min(a.value,a.goal)}" max="${a.goal}"></progress><b>${labNum(a.value)} / ${labNum(a.goal)}</b></article>`).join('')||'<p>'+(got?'Все награды получены!':'Здесь появятся твои награды.')+'</p>';
+    const list=filter==='all'?items:filter==='won'?won:near;
+    root.querySelector('.award-list').innerHTML=list.map(a=>{
+      let heading='';
+      if(filter==='all' && a.level===1){
+        const group=items.filter(item=>item.group===a.group);
+        heading=`<div class="goal-group"><h3>${a.label}</h3><span>${group.filter(item=>item.done).length} / ${group.length}</span></div>`;
+      }
+      return heading+goalRow(a);
+    }).join('') || `<div class="goal-empty">${iosSymbol('cup')}<strong>${won.length?'Все награды получены!':'Здесь появятся твои награды'}</strong>
+      <p>${won.length?'Открой «Все», чтобы посмотреть коллекцию.':'Сохрани тренировку с рабочим подходом, чтобы получить первую награду.'}</p></div>`;
   }
-  root.querySelectorAll('[data-filter-award]').forEach(b=>b.onclick=()=>show(b.dataset.filterAward));
-  show('all');
+  show(previous||'near');
+  awardSlider=initSegmentSlider(root.querySelector('.goal-filter'),button=>{
+    show(button.dataset.filterAward);
+    awardSlider.moveToActive();
+  });
 }
