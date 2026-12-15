@@ -1,20 +1,3 @@
-import { HistoryData, exerciseCatalog, historyStats } from '../history-data.js';
-import { glassMotion, switchTab } from '../navigation.js';
-import { moveKey } from './builder.js';
-import { openProfileDrawer } from './profile.js';
-import { workoutRating } from './recovery.js';
-import { benchmarks, repStandards } from '../standards.js';
-import { state } from '../state.js';
-import {
-  calcEpley1RM,
-  escapeHtml,
-  getWeekKeyFromISO,
-  isCountedSet,
-  parseReps,
-  parseWeight,
-  usesChecks
-} from '../utils.js';
-
 function experimentEnabled(key){
   return state.settings.sideMenu===true && state.settings[key+'Enabled']===true;
 }
@@ -217,12 +200,3 @@ function renderAwards(){
   root.querySelectorAll('[data-filter-award]').forEach(b=>b.onclick=()=>show(b.dataset.filterAward));
   show('all');
 }
-
-export {
-  experimentEnabled,
-  renderAwards,
-  renderStrength,
-  syncLabTabs,
-  tabAvailable,
-  visibleTabs
-};

@@ -22,7 +22,7 @@ browserTest(async page=>{
     switchTab('volume');
     return [volumeChartInstance.data.labels.at(-1),formatWeekRangeShort(monday),volumeChartInstance.data.datasets[0].data];
   }).then(([a,b,c])=>[a===b,c]),[true,[0,0,0,0,0,0,0,1]]);
-  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload();await page.waitForFunction(()=>window.ironlogReady);
   assert.ok(await run(async()=>{
     const ex=state.program[0].exercises[0];
     const w={id:'legacy',date:'2026-01-01',createdAt:1,exercises:[{name:ex.name,sets:[{weight:'88',reps:'7',done:true}]}]};
@@ -40,7 +40,7 @@ browserTest(async page=>{
     if(failed||state.history[0].exercises[0].exId||state.program[0].exercises[0].name==='Переименование')return false;
     return changeProgram(rename);
   }));
-  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload();await page.waitForFunction(()=>window.ironlogReady);
   assert.deepEqual(await run(()=>{
     switchTab('progress');
     return [progressExerciseSelect.value,prMaxWeight.textContent,state.program[0].exercises[0].id===state.history[0].exercises[0].exId];

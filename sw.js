@@ -1,8 +1,7 @@
-// Сохраняем классический worker для обновления ранее установленных версий.
-const BUILD = 'v19-1-esm';
-const CACHE_NAME = 'ironlog-pwa-' + BUILD;
+importScripts('./js/release.js');
+const CACHE_NAME = 'ironlog-pwa-' + IRONLOG_RELEASE.build;
 
-// После любого изменения файлов обновляйте BUILD здесь и build в js/release.js
+// После любого изменения файлов обновляйте build в js/release.js
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -15,7 +14,6 @@ const LOCAL_ASSETS = [
   './icon-512.png',
   './tailwind.css',
   './vendor/chart.umd.js',
-  './js/charts.js',
   './js/release.js',
   './js/templates.js',
   './js/state.js',
@@ -26,8 +24,6 @@ const LOCAL_ASSETS = [
   './js/history-db.js',
   './js/history-data.js',
   './js/storage.js',
-  './js/local-store.js',
-  './js/store-events.js',
   './js/backup.js',
   './js/screens/templates-catalog.js',
   './js/screens/profile.js',
@@ -78,7 +74,7 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('message',event=>{
   if(event.data?.type==='IRONLOG_ACTIVATE') event.waitUntil(self.skipWaiting());
-  if(event.data?.type==='IRONLOG_BUILD') event.ports[0]?.postMessage(BUILD);
+  if(event.data?.type==='IRONLOG_BUILD') event.ports[0]?.postMessage(IRONLOG_RELEASE.build);
 });
 
 // Закрепляем старые ресурсы за открытыми страницами до их перезагрузки.

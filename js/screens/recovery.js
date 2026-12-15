@@ -1,13 +1,3 @@
-import { HistoryData } from '../history-data.js';
-import { renderHistoryScreen } from './history.js';
-import { experimentEnabled, syncLabTabs } from './labs.js';
-import { focusedDay, renderWorkoutScreen } from './workout.js';
-import { STORAGE_KEYS, state } from '../state.js';
-import { commitHistory, getActiveDraft, saveDrafts } from '../storage.js';
-import { writeKey } from '../local-store.js';
-import { escapeHtml, exerciseIds, getTodayISO, hasSetData, sameExercise } from '../utils.js';
-import { withHistoryLock } from '../write-queue.js';
-
 function weightSuggestion(ex,recentHistory=null,date=getTodayISO()) {
   if (state.settings.weightHints !== true || state.editingWorkoutId) return '';
   const ids=exerciseIds(ex);
@@ -203,13 +193,3 @@ function drawRecoveryOverview() {
     }
   };
 }
-
-export {
-  initTrainingOptions,
-  ratingLabel,
-  renderRecoveryScreen,
-  renderSessionRecovery,
-  syncTrainingOptions,
-  weightSuggestion,
-  workoutRating
-};

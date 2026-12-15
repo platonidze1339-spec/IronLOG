@@ -1,9 +1,3 @@
-import { state, timerState } from './state.js';
-import { getOrCreateDraft, saveDrafts, saveSettings } from './storage.js';
-import { formatDurationClock, showToast } from './utils.js';
-
-let sessionTimerInterval = null;
-
 // =========================================================================
 // ТАЙМЕР ДЛИТЕЛЬНОСТИ ТРЕНИРОВКИ (СЕССИИ)
 // =========================================================================
@@ -249,5 +243,3 @@ function initTimerEvents() {
   ['pointerdown', 'touchend', 'keydown'].forEach(type =>
     document.addEventListener(type, unlockAudio, { passive: true }));
 }
-
-export { initTimerEvents, startTimer, stopTimer, updateSessionTimerUI, updateTimerUI };

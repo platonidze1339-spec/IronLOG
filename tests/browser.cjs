@@ -13,7 +13,7 @@ async function browserTest(test,seed,beforeReady) {
     await context.route('**/*',route=>{
       const target=route.request().url();
       if (!target.startsWith(url)) return route.abort();
-      return require('./serve.cjs')(route,root,target.slice(url.length)||'index.html');
+      return route.fulfill({path:path.join(root,target.slice(url.length)||'index.html')});
     });
     const errors=[];
     if(seed) await context.addInitScript(seed);
@@ -23,7 +23,7 @@ async function browserTest(test,seed,beforeReady) {
       page.setDefaultTimeout(5000);
       await page.goto(url);
       if(beforeReady) await beforeReady(page);
-      await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady || window.ironlogReady || !document.querySelector('script[type=module]') && typeof HistoryDB==='undefined');
+      await page.waitForFunction(()=>window.ironlogReady || typeof HistoryDB==='undefined');
       await page.evaluate(()=>{if(releaseDialog.open) releaseDialog.close()});
       return page;
     };

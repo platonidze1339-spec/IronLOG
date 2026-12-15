@@ -1,13 +1,3 @@
-import { renderActiveTab, switchTab } from '../navigation.js';
-import { formatGroups, moveKey, setCounter, showSetCount } from './builder.js';
-import { deleteDayById, openDayModal, openExerciseModal, openSwapModal } from './modals.js';
-import { openProfileDrawer } from './profile.js';
-import { state } from '../state.js';
-import { storeEvents } from '../store-events.js';
-import { changeProgram, syncDraftWithProgram } from '../storage.js';
-import { MUSCLE_GROUPS, PROGRAM_TEMPLATES } from '../templates.js';
-import { escapeHtml, getExerciseMuscle, showConfirmModal, showToast } from '../utils.js';
-
 // =========================================================================
 // ЭКРАН 5: ПРОГРАММА И ДАННЫЕ
 // =========================================================================
@@ -78,7 +68,6 @@ function renderProgramScreen() {
 
 
 function initProgramEvents() {
-  storeEvents.addEventListener('program-rollback',renderProgramScreen);
   // Экран 5: Программа
   document.getElementById('programEditBtn').onclick = () => {
     const close = state.program.some(d=>editingDays.has(String(d.day)));
@@ -183,5 +172,3 @@ function initProgramEvents() {
     showToast('Программа обновлена');
   });
 }
-
-export { editingDays, initProgramEvents, renderProgramScreen };

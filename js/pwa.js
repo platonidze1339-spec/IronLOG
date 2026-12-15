@@ -1,12 +1,3 @@
-import { HistoryDB } from './history-db.js';
-import { IRONLOG_RELEASE } from './release.js';
-import { closeProfileDrawer } from './screens/profile.js';
-import { editingDays } from './screens/program.js';
-import { focusedDay } from './screens/workout.js';
-import { state, timerState } from './state.js';
-import { inputDelay, programBusy } from './storage.js';
-import { showToast } from './utils.js';
-
 // =========================================================================
 // PWA: ИКОНКА iOS, SERVICE WORKER И ОФЛАЙН-СТАТУС
 // =========================================================================
@@ -98,7 +89,7 @@ async function initUpdates(recovery=false){
   }
   function unsafe(){
     if(recovery) return document.getElementById('rescue').inert || !!document.querySelector('dialog[open]');
-    return !document.documentElement.dataset.ironlogReady || focusedDay!==null || state.editingWorkoutId!=null ||
+    return !window.ironlogReady || focusedDay!==null || state.editingWorkoutId!=null ||
       timerState.running || programBusy || editingDays.size>0 || inputDelay!==null ||
       document.querySelector('dialog[open]') || !document.getElementById('profileDrawer').inert ||
       !document.getElementById('storageWarning').hidden ||
@@ -190,5 +181,3 @@ async function initUpdates(recovery=false){
     }
   }catch(error){console.warn('IronLog PWA',error);}
 }
-
-export { initPWA, initUpdates };

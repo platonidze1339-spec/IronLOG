@@ -1,16 +1,3 @@
-import { applySeason } from './screens/faq.js';
-import { renderHistoryScreen } from './screens/history.js';
-import { renderAwards, renderStrength, tabAvailable, visibleTabs } from './screens/labs.js';
-import { openProfileDrawer } from './screens/profile.js';
-import { renderProgramScreen } from './screens/program.js';
-import { renderProgressScreen } from './screens/progress.js';
-import { renderRecoveryScreen } from './screens/recovery.js';
-import { renderVolumeScreen } from './screens/volume.js';
-import { focusedDay, renderWorkoutScreen } from './screens/workout.js';
-import { STORAGE_KEYS, state } from './state.js';
-import { flushDraftInput } from './storage.js';
-import { writeKey } from './local-store.js';
-
 // =========================================================================
 // НАВИГАЦИЯ
 // =========================================================================
@@ -294,5 +281,3 @@ function initNavigationEvents() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 }
-
-export { glassMotion, initNavigationEvents, initSideMenu, renderActiveTab, switchTab };

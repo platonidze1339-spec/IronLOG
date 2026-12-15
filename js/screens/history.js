@@ -1,28 +1,3 @@
-import { HistoryData } from '../history-data.js';
-import { HistoryDB } from '../history-db.js';
-import { switchTab } from '../navigation.js';
-import { HistoryList } from './history-list.js';
-import { experimentEnabled } from './labs.js';
-import { updateProfileUI } from './profile.js';
-import { ratingLabel, workoutRating } from './recovery.js';
-import { STORAGE_KEYS, state } from '../state.js';
-import { commitHistory, saveDrafts } from '../storage.js';
-import { sanitizeExercises, writeKey } from '../local-store.js';
-import {
-  escapeHtml,
-  formatDateRU,
-  formatDurationShort,
-  formatISODate,
-  getTodayISO,
-  getWeekMonday,
-  parseISODateLocal,
-  showConfirmModal,
-  showToast,
-  usesChecks
-} from '../utils.js';
-import { setError, workoutRevision } from '../workout-model.js';
-import { withHistoryLock } from '../write-queue.js';
-
 // =========================================================================
 // ЭКРАН 2: ИСТОРИЯ + КАРТА АКТИВНОСТИ
 // =========================================================================
@@ -188,10 +163,6 @@ function renderHistoryScreen() {
 }
 
 let calendarDate = null;
-function resetCalendar(){ calendarDate=null; }
-function advanceCalendar(previous,today){
-  if(calendarDate===previous) calendarDate=today;
-}
 function monthData(iso) {
   const d=parseISODateLocal(iso), y=d.getFullYear(), m=d.getMonth();
   const first=new Date(y,m,1), length=new Date(y,m+1,0).getDate();
@@ -374,12 +345,3 @@ function initHistoryEvents() {
     }
   });
 }
-
-export {
-  advanceCalendar,
-  initHistoryEvents,
-  renderActivityHeatmap,
-  renderCalendar,
-  renderHistoryScreen,
-  resetCalendar
-};

@@ -1,17 +1,3 @@
-import { STORAGE_KEYS, state } from './state.js';
-import {
-  blockedKeys,
-  historyConflict,
-  isObject,
-  programVersion,
-  sanitizeHistory,
-  setProgramVersion,
-  storageWarning,
-  writeBatch
-} from './local-store.js';
-import { notifyCommit } from './store-events.js';
-import { newId, showToast } from './utils.js';
-
 // Порядок записей сохраняется независимо от даты тренировки.
 const HistoryDB = (() => {
   let db, revision, ranks, base, remoteEdit=null;
@@ -218,9 +204,9 @@ const HistoryDB = (() => {
       return next;
     });
     if(!result) return historyConflict();
-    if(STORAGE_KEYS.PROGRAM in local) setProgramVersion(JSON.stringify(local[STORAGE_KEYS.PROGRAM]));
+    if(STORAGE_KEYS.PROGRAM in local) programVersion=JSON.stringify(local[STORAGE_KEYS.PROGRAM]);
     base=result;
-    notifyCommit(STORAGE_KEYS.PROGRAM in local?'all':'draft');
+    TabSync.publish(STORAGE_KEYS.PROGRAM in local?'all':'draft');
     return true;
   }
 
@@ -355,7 +341,7 @@ const HistoryDB = (() => {
       return {order,version:version+1,next};
     });
     if(!result) return historyConflict();
-    if(STORAGE_KEYS.PROGRAM in local) setProgramVersion(JSON.stringify(local[STORAGE_KEYS.PROGRAM]));
+    if(STORAGE_KEYS.PROGRAM in local) programVersion=JSON.stringify(local[STORAGE_KEYS.PROGRAM]);
     base=result.next;
     if(backup){
       for(const key of Object.keys(local)) blockedKeys.delete(key);
@@ -364,7 +350,7 @@ const HistoryDB = (() => {
     else result.order();
     revision=result.version;
     state.history=list;
-    notifyCommit(backup?'import':STORAGE_KEYS.PROGRAM in local?'all':'history');
+    TabSync.publish(backup?'import':STORAGE_KEYS.PROGRAM in local?'all':'history');
     return true;
   }
   // Аварийный импорт не загружает повреждённые записи в рабочую модель.
@@ -379,7 +365,7 @@ const HistoryDB = (() => {
       meta.put(Number.isSafeInteger(version)?version+1:Date.now(),'revision');
       storeLocal(local,onAbort,true);
     });
-    notifyCommit('import');
+    TabSync.publish('import');
     return true;
   }
   function hasLocalChanges(){
@@ -387,5 +373,3 @@ const HistoryDB = (() => {
   }
   return {hasLocalChanges,remoteEditId:()=>remoteEdit?.workoutId,recoverBackup,init,read,save,persist,syncView,idle:()=>tail,refreshInactiveDrafts,session:()=>structuredClone(base)};
 })();
-
-export { HistoryDB };

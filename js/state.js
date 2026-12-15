@@ -8,7 +8,7 @@ const STORAGE_KEYS = {
   EDIT: 'ironlog_edit_v1'
 };
 
-const state = {
+let state = {
   activeTab: 'workout',
   emptySetupTab: 'templates',
   profileTab: 'info',
@@ -32,8 +32,11 @@ const state = {
   }
 };
 
+let dayModalContext = { mode: 'add', dayId: null };
+let exerciseModalDayId = null;
+let swapExerciseIdx = null;
 
-const timerState = {
+let timerState = {
   secondsLeft: 90,
   defaultSeconds: 90,
   running: false,
@@ -41,4 +44,8 @@ const timerState = {
   intervalId: null
 };
 
-export { STORAGE_KEYS, state, timerState };
+let sessionTimerInterval = null;
+let progressChartInstance = null;
+let volumeChartInstance = null;
+let weightChartInstance = null;
+let toastTimeout = null;

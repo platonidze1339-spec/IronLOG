@@ -1,8 +1,3 @@
-import { state } from './state.js';
-import { MUSCLE_GROUPS } from './templates.js';
-
-let toastTimeout = null;
-
 // =========================================================================
 // УТИЛИТЫ, ДАТЫ И ФОРМАТИРОВАНИЕ
 // =========================================================================
@@ -316,40 +311,3 @@ function chartAccent(alpha = 1, secondary = false) {
 function chartColor(original,light) {
   return document.documentElement.dataset.theme==='white'?light:original;
 }
-
-export {
-  calcEpley1RM,
-  calcExerciseStats,
-  chartAccent,
-  chartColor,
-  escapeHtml,
-  exerciseIds,
-  findExerciseIdByName,
-  formatDateRU,
-  formatDateShortRU,
-  formatDurationClock,
-  formatDurationShort,
-  formatISODate,
-  formatWeekRangeShort,
-  formatWeekRangeText,
-  getExerciseMuscle,
-  getTodayISO,
-  getWeekKeyFromISO,
-  getWeekMonday,
-  hasSetData,
-  idsForName,
-  inferMuscleForExercise,
-  isCountedSet,
-  linkHistoryToProgram,
-  newId,
-  normName,
-  parseISODateLocal,
-  parseReps,
-  parseWeight,
-  sameExercise,
-  showConfirmModal,
-  showToast,
-  uniqueExerciseIds,
-  usesChecks,
-  workoutTotals
-};

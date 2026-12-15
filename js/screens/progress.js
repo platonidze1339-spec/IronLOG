@@ -1,23 +1,3 @@
-import { HistoryData } from '../history-data.js';
-import { state } from '../state.js';
-import {
-  calcExerciseStats,
-  chartAccent,
-  chartColor,
-  escapeHtml,
-  formatDateRU,
-  idsForName,
-  isCountedSet,
-  normName,
-  parseReps,
-  parseWeight,
-  sameExercise,
-  usesChecks
-} from '../utils.js';
-import { Chart } from '../charts.js';
-
-let progressChartInstance = null;
-
 // =========================================================================
 // ЭКРАН 3: ПРОГРЕСС (ТОЛЬКО УПРАЖНЕНИЯ ТЕКУЩЕЙ ПРОГРАММЫ + ДОБАВЛЕННЫЕ ТОБОЙ)
 // =========================================================================
@@ -220,5 +200,3 @@ function initProgressEvents() {
     });
   });
 }
-
-export { initProgressEvents, renderProgressScreen, updateProgressChartAndPRs };

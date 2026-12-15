@@ -12,7 +12,7 @@ function seed(){
   localStorage.setItem('ironlog_profile_v1',JSON.stringify({name:'Иван'}));
 }
 browserTest(async page=>{
-  const reload=async()=>{await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady)};
+  const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.ironlogReady)};
   const check=()=>page.evaluate(()=>[state.history.length,state.history[0].id,state.history.at(-1).id,
     state.history[999].exercises[0].sets[0].rir,state.profile.name,localStorage.getItem(STORAGE_KEYS.HISTORY)]);
   const expected=[2000,'old0','old1999','2','Иван',null];

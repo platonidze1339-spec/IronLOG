@@ -6,9 +6,6 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
-const modules=['state','workout-model','utils','history-data','local-store','storage','backup','screens/recovery','screens/profile'];
-const api=Object.assign({},...modules.map(name=>require('../js/'+name+'.js')));
-const initial=structuredClone(api.state);
 function fixture(){
   const data=new Map();
   const localStorage={
@@ -16,12 +13,13 @@ function fixture(){
     setItem:(key,value)=>data.set(key,value),
     removeItem:key=>data.delete(key)
   };
-  Object.assign(api.state,structuredClone(initial));
-  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:localStorage});
-  globalThis.document={getElementById:()=>({classList:{add(){},remove(){}}})};
-  const ctx=vm.createContext({...api,localStorage,console});
+  const ctx=vm.createContext({localStorage,console});
   const run=code=>vm.runInContext(code,ctx);
+  for(const name of ['state','workout-model','templates','utils','history-data','storage','backup','screens/recovery','screens/workout','screens/profile']){
+    run(read('js/'+name+'.js'));
+  }
   run(`
+    showToast=()=>{};
     const row=(weight,reps,done=true,isWarmup=false)=>({weight,reps,rir:'3',done,isWarmup});
     const make=(i,sets)=>({id:'s'+i,date:'2026-01-0'+i,createdAt:i,day:1,exercises:[{name:'Жим',sets}]});
     const a=make(1,[row('60','8'),row('60','8')]);
@@ -79,24 +77,12 @@ test('Сбой второй записи возвращает предыдуще
 });
 test('Все локальные скрипты приложения входят в офлайн-комплект',()=>{
   const cache=read('sw.js');
-  const html=read('index.html');
-  assert.deepEqual([...html.matchAll(/<script[^>]* src="([^"]+)"/g)].map(m=>m[1]),['./js/app.js']);
-  assert.match(html,/<script type="module" src=".\/js\/app.js">/);
-  const visited=new Set();
-  function visit(file){
-    if(visited.has(file)) return;
-    visited.add(file);
-    assert.ok(cache.includes("'./"+file+"'"),file);
-    if(file.startsWith('vendor/'))return;
-    for(const [,dep] of read(file).matchAll(/^import\s+(?:[^;]+?\s+from\s+)?['"]([^'"]+)['"]/gm)){
-      visit(path.posix.join(path.posix.dirname(file),dep));
-    }
+  const scripts=[...read('index.html').matchAll(/<script src="([^"]+)"/g)];
+  assert.ok(scripts.length>20);
+  for(const [,src] of scripts){
+    assert.ok(src.startsWith('./')&&cache.includes("'"+src+"'"),src);
+    assert.ok(fs.existsSync(path.join(root,src)),src);
   }
-  visit('js/app.js');
-  const files=fs.readdirSync(path.join(root,'js'),{recursive:true}).filter(f=>f.endsWith('.js'));
-  for(const file of files) assert.ok(visited.has('js/'+file.replaceAll('\\','/')),file);
-  assert.ok(visited.has('vendor/chart.umd.js'));
-  assert.ok(cache.includes("const BUILD = '"+require('../js/release.js').IRONLOG_RELEASE.build+"'"));
 });
 test('Семь календарных дней, пропуски, дубли и границы месяца',()=>{
   const {run}=fixture();

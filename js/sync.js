@@ -1,32 +1,3 @@
-import { HistoryDB } from './history-db.js';
-import { renderActiveTab } from './navigation.js';
-import { applySeason } from './screens/faq.js';
-import { resetCalendar } from './screens/history.js';
-import { renderStrength } from './screens/labs.js';
-import { updateProfileUI } from './screens/profile.js';
-import { editingDays } from './screens/program.js';
-import { focusedDay, renderWorkoutScreen } from './screens/workout.js';
-import { STORAGE_KEYS, state, timerState } from './state.js';
-import {
-  completeProgram,
-  getDayById,
-  initialProfile,
-  initialSettings,
-  inputDelay,
-  normalizeWeightLog,
-  programBusy
-} from './storage.js';
-import {
-  blockedKeys,
-  isObject,
-  programVersion,
-  readKey,
-  sanitizeProgram,
-  setProgramVersion,
-  storageWarning
-} from './local-store.js';
-import { updateTimerUI } from './timers.js';
-
 // Передаём только сигналы после фиксации данных. Содержимое дневника остаётся в хранилищах.
 const TabSync=(()=>{
   let channel, timer, running=false;
@@ -84,7 +55,7 @@ const TabSync=(()=>{
         const next=sanitizeProgram(raw);
         completeProgram(next,state.history);
         state.program=next;
-        setProgramVersion(program);
+        programVersion=program;
         editingDays.clear();
         if(!getDayById(state.activeDay)) state.activeDay=state.program[0]?.day??null;
       }
@@ -105,7 +76,7 @@ const TabSync=(()=>{
         normalizeWeightLog();
       }
       if(imported){
-        resetCalendar();
+        calendarDate=null;
         state.selectedHeatmapDate=null;
         state.volumeWeekOffset=0;
         state.historyFilter='all';
@@ -144,5 +115,3 @@ const TabSync=(()=>{
   }
   return {init,publish,resume};
 })();
-
-export { TabSync };

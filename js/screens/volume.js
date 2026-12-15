@@ -1,23 +1,3 @@
-import { historyStats } from '../history-data.js';
-import { state } from '../state.js';
-import { MUSCLE_GROUPS } from '../templates.js';
-import {
-  chartAccent,
-  chartColor,
-  escapeHtml,
-  formatISODate,
-  formatWeekRangeShort,
-  formatWeekRangeText,
-  getExerciseMuscle,
-  getWeekKeyFromISO,
-  getWeekMonday,
-  isCountedSet,
-  usesChecks
-} from '../utils.js';
-import { Chart } from '../charts.js';
-
-let volumeChartInstance = null;
-
 // =========================================================================
 // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ
 // =========================================================================
@@ -206,5 +186,3 @@ function initVolumeEvents() {
     renderVolumeScreen();
   });
 }
-
-export { initVolumeEvents, renderVolumeScreen };

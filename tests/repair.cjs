@@ -17,7 +17,7 @@ async function run(){
     return ex.id;
   });
   await p.waitForFunction(()=>!programBusy && state.history[0].exercises[0].exId);
-  await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await p.reload();await p.waitForFunction(()=>window.ironlogReady);
   assert.deepEqual(await p.evaluate(()=>{
     const ex=state.program[0].exercises[0];
     const data=structuredClone(backupSnapshot());
@@ -56,7 +56,7 @@ async function run(){
   }));
   await p.reload();await p.waitForSelector('#rescueRepair');
   p.once('dialog',d=>d.accept());await p.click('#rescueRepair');
-  await p.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await p.waitForFunction(()=>window.ironlogReady);
   assert.equal(await p.evaluate(()=>state.history[0].id),'w1');
  });
  for(const full of [false,true]){
@@ -75,7 +75,7 @@ async function run(){
       version:2,history:[{id:'one',date:'2025-11-01',exercises:[]}],program:[],drafts:{},edit:null,settings:{},profile:{weight:'72 кг'},weightLog:[]
     }))});
     else await p.click('#rescueRepair');
-    await p.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+    await p.waitForFunction(()=>window.ironlogReady);
   });
  }
  console.log('OK template identity, old profiles, missing revision, emergency repair and restore');

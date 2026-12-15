@@ -1,16 +1,3 @@
-import { state } from './state.js';
-import {
-  exerciseIds,
-  getTodayISO,
-  hasSetData,
-  isCountedSet,
-  normName,
-  sameExercise,
-  uniqueExerciseIds,
-  usesChecks,
-  workoutTotals
-} from './utils.js';
-
 // Сохранённые тренировки заменяются целиком при правке. Черновики в кэш не попадают.
 const HistoryData = (() => {
   const versions = new WeakMap();
@@ -167,11 +154,3 @@ function exerciseCatalog(history){
   }
   return {key,names};
 }
-
-export {
-  HistoryData,
-  exerciseCatalog,
-  getLastExerciseHistory,
-  getMatchingPrevSet,
-  historyStats
-};

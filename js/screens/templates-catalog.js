@@ -1,12 +1,3 @@
-import { switchTab } from '../navigation.js';
-import { initBuilder } from './builder.js';
-import { closeProfileDrawer } from './profile.js';
-import { renderEmptySetupTabs } from './workout.js';
-import { state } from '../state.js';
-import { changeProgram } from '../storage.js';
-import { PROGRAM_TEMPLATES } from '../templates.js';
-import { escapeHtml, findExerciseIdByName, newId, showConfirmModal, showToast } from '../utils.js';
-
 // =========================================================================
 // КАТАЛОГ ГОТОВЫХ ПРОГРАММ (ОБЩИЕ + ОТДЕЛЬНЫЙ БЛОК «ДЛЯ ЖЕНЩИН» ВНИЗУ)
 // =========================================================================
@@ -143,5 +134,3 @@ function initTemplateEvents() {
     });
   });
 }
-
-export { buildTemplatesCardsHtml, initTemplateEvents };

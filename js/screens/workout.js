@@ -1,41 +1,3 @@
-import { HistoryData, getLastExerciseHistory, getMatchingPrevSet } from '../history-data.js';
-import { drawPlan } from './builder.js';
-import { advanceCalendar, renderActivityHeatmap, renderCalendar } from './history.js';
-import { deleteDayById, openDayModal, openExerciseModal, openSwapModal } from './modals.js';
-import { refreshWeightDate, updateProfileUI } from './profile.js';
-import { renderSessionRecovery, weightSuggestion } from './recovery.js';
-import { buildTemplatesCardsHtml } from './templates-catalog.js';
-import { renderVolumeScreen } from './volume.js';
-import { state, timerState } from '../state.js';
-import {
-  appendWorkout,
-  commitHistory,
-  ensureProgramIntegrity,
-  flushDraftInput,
-  getActiveDraft,
-  getDayById,
-  makeDraftExercise,
-  saveDrafts,
-  scheduleDraftInput,
-  stopEditing
-} from '../storage.js';
-import { historyConflict } from '../local-store.js';
-import { TabSync } from '../sync.js';
-import { startTimer, stopTimer, updateSessionTimerUI, updateTimerUI } from '../timers.js';
-import {
-  calcExerciseStats,
-  escapeHtml,
-  formatDurationShort,
-  formatISODate,
-  getExerciseMuscle,
-  getTodayISO,
-  newId,
-  showToast,
-  workoutTotals
-} from '../utils.js';
-import { setError, snapshotExercises, workoutRevision } from '../workout-model.js';
-import { withHistoryLock } from '../write-queue.js';
-
 // =========================================================================
 // ЭКРАН 1: ТРЕНИРОВКА
 // =========================================================================
@@ -57,11 +19,6 @@ function renderEmptySetupTabs() {
 }
 
 let focusedDay = null;
-function resetWorkoutFocus(){
-  focusedDay=null;
-  document.body.classList.remove('training-now');
-  document.getElementById('undoSet').hidden=true;
-}
 
 function enterSession() {
   const draft = getActiveDraft();
@@ -634,7 +591,7 @@ function initDayRefresh() {
     const now = new Date();
     const today=formatISODate(now);
     if(previous!==today){
-      advanceCalendar(previous,today);
+      if(calendarDate===previous) calendarDate=today;
       previous=today;
       refreshWeightDate();
       if(state.activeTab==='history'){
@@ -792,12 +749,3 @@ function initWorkoutEvents() {
     showToast('Редактирование отменено', 'info');
   });
 }
-
-export {
-  focusedDay,
-  initDayRefresh,
-  initWorkoutEvents,
-  renderEmptySetupTabs,
-  renderWorkoutScreen,
-  resetWorkoutFocus
-};

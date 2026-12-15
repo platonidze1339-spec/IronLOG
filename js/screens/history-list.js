@@ -1,8 +1,3 @@
-import { HistoryData } from '../history-data.js';
-import { experimentEnabled } from './labs.js';
-import { ratingLabel, workoutRating } from './recovery.js';
-import { escapeHtml, formatDateRU, formatDurationShort, getExerciseMuscle, usesChecks } from '../utils.js';
-
 // Список не создаёт скрытые подходы. Переход из календаря доступен и до прокрутки.
 const HistoryList = (() => {
   const batchSize = 20;
@@ -108,5 +103,3 @@ const HistoryList = (() => {
   }
   return Object.freeze({show,expand,reset});
 })();
-
-export { HistoryList };

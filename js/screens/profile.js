@@ -1,28 +1,3 @@
-import { historyStats } from '../history-data.js';
-import { renderStrength } from './labs.js';
-import { buildTemplatesCardsHtml } from './templates-catalog.js';
-import { state } from '../state.js';
-import { normalizeWeightLog, saveProfile, saveWeightLog } from '../storage.js';
-import { validBodyWeight, validDateISO } from '../local-store.js';
-import { TabSync } from '../sync.js';
-import {
-  calcExerciseStats,
-  chartAccent,
-  chartColor,
-  escapeHtml,
-  formatDateRU,
-  formatDateShortRU,
-  formatDurationShort,
-  getExerciseMuscle,
-  getTodayISO,
-  parseWeight,
-  showToast,
-  usesChecks
-} from '../utils.js';
-import { Chart } from '../charts.js';
-
-let weightChartInstance = null;
-
 // =========================================================================
 // ЖУРНАЛ СОБСТВЕННОГО ВЕСА + 7-ДНЕВНАЯ СКОЛЬЗЯЩАЯ СРЕДНЯЯ
 // =========================================================================
@@ -510,13 +485,3 @@ async function renderStorageInfo(){
     request.hidden=saved || typeof navigator.storage.persist!=='function';
   } catch { /* Экспорт доступен и без StorageManager. */ }
 }
-
-export {
-  closeProfileDrawer,
-  computeWeightSeriesWithAvg7,
-  initProfileEvents,
-  openProfileDrawer,
-  previousWeightWeek,
-  refreshWeightDate,
-  updateProfileUI
-};

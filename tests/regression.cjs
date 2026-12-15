@@ -46,7 +46,7 @@ async function training(page) {
   assert.equal(await run(()=>statTonnage.textContent),'0');
   await page.locator('[data-action=toggle-done]').first().click();
   assert.deepEqual(await run(()=>[statTonnage.textContent,document.activeElement.dataset.action,timerState.running]),['480','toggle-done',true]);
-  await page.reload(); await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload(); await page.waitForFunction(()=>window.ironlogReady);
   assert.ok(await run(()=>timerState.running && timerState.secondsLeft>0));
   await run(()=>{stopTimer();timerWidget.classList.add('hidden');enterSession()});
   await page.click('#saveWorkoutBtn');
@@ -75,14 +75,14 @@ async function concurrency(page,open) {
     const results=await Promise.all([page.evaluate(save,String(60+i)),other.evaluate(save,String(90+i))]);
     assert.deepEqual(results,[true,true]);
   }
-  await page.reload(); await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload(); await page.waitForFunction(()=>window.ironlogReady);
   assert.equal(await page.evaluate(()=>new Set(state.history.map(w=>w.id)).size),16);
   await page.evaluate(()=>{
     switchTab('history');
     document.querySelector('[data-action=toggle-history]').click();
     document.querySelector('[data-action=edit-history]').click();
   });
-  await other.reload(); await other.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await other.reload(); await other.waitForFunction(()=>window.ironlogReady);
   await other.evaluate(()=>withHistoryLock(()=>commitHistory(state.history.map(w=>({...w,dayTitle:'Изменено'})))));
   assert.equal(await page.evaluate(()=>saveCurrentWorkout()),false);
   assert.ok(await page.locator('#historyConflict').isVisible());

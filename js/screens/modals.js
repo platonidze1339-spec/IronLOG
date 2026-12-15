@@ -1,32 +1,3 @@
-import { renderActiveTab } from '../navigation.js';
-import { formatGroups, moveKey, movesFor } from './builder.js';
-import { renderProgramScreen } from './program.js';
-import { renderWorkoutScreen } from './workout.js';
-import { STORAGE_KEYS, state } from '../state.js';
-import {
-  changeProgram,
-  exerciseHasInput,
-  getActiveDraft,
-  getDayById,
-  linkDraftToDay,
-  makeDraftExercise,
-  persistSession,
-  syncDraftWithProgram
-} from '../storage.js';
-import { MUSCLE_GROUPS } from '../templates.js';
-import {
-  escapeHtml,
-  findExerciseIdByName,
-  getExerciseMuscle,
-  newId,
-  showConfirmModal,
-  showToast
-} from '../utils.js';
-
-let dayModalContext = { mode: 'add', dayId: null };
-let exerciseModalDayId = null;
-let swapExerciseIdx = null;
-
 // =========================================================================
 // МОДАЛКИ: ДЕНЬ, УПРАЖНЕНИЕ, ЗАМЕНА НА ХОДУ
 // =========================================================================
@@ -292,11 +263,3 @@ function initModalEvents() {
   document.getElementById('swapModalForm').addEventListener('submit', submitSwap);
   document.getElementById('swapModal').oncancel=closeSwapModal;
 }
-
-export {
-  deleteDayById,
-  initModalEvents,
-  openDayModal,
-  openExerciseModal,
-  openSwapModal
-};

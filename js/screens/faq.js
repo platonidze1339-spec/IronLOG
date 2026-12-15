@@ -1,11 +1,3 @@
-import { switchTab } from '../navigation.js';
-import { IRONLOG_RELEASE } from '../release.js';
-import { updateProgressChartAndPRs } from './progress.js';
-import { syncTrainingOptions } from './recovery.js';
-import { renderVolumeScreen } from './volume.js';
-import { STORAGE_KEYS, state } from '../state.js';
-import { writeKey } from '../local-store.js';
-
 function applySeason() {
   syncTrainingOptions();
   const side = state.settings.sideMenu === true;
@@ -114,5 +106,3 @@ function setupRelease(release = IRONLOG_RELEASE) {
     // При переполненном хранилище не мешаем работе дневника.
   }
 }
-
-export { applySeason, initHelp, setupRelease };

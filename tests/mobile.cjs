@@ -48,7 +48,7 @@ browserTest(async page=>{
     note.dispatchEvent(new Event('input',{bubbles:true}));
     return saveCurrentWorkout();
   }));
-  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload();await page.waitForFunction(()=>window.ironlogReady);
   assert.equal(await run(()=>state.history[0].exercises[0].note),'последняя правка');
   assert.ok(await run(()=>{
     const now=new Date(),date=formatISODate(new Date(now.getFullYear(),now.getMonth()+1,3));

@@ -49,7 +49,7 @@ browserTest(async(page,open)=>{
     for(let i=0;i<30;i++){ex.note='note'+i;saveDrafts();}
     return saveCurrentWorkout();
   }));
-  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+  await page.reload();await page.waitForFunction(()=>window.ironlogReady);
   assert.deepEqual(await page.evaluate(()=>[state.history.length,state.history[0].exercises[0].note,!!state.history[0].recovery,state.drafts[state.program[1].day].exercises[0].note]),[1,'note29',true,'from other tab']);
   console.log('OK queue, recovery abort and retry, inactive drafts, finish');
 }).catch(e=>{console.error(e);process.exitCode=1});

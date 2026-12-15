@@ -3,7 +3,7 @@ const browserTest=require('./browser.cjs');
 browserTest(async (page,open)=>{
   const reload=async()=>{
     await page.reload();
-    await page.waitForFunction(()=>document.documentElement.dataset.ironlogReady);
+    await page.waitForFunction(()=>window.ironlogReady);
     await page.evaluate(()=>{if(releaseDialog.open) releaseDialog.close()});
   };
   await page.evaluate(async()=>{

@@ -1,34 +1,3 @@
-import { HistoryData, exerciseCatalog, historyStats } from './history-data.js';
-import { HistoryDB } from './history-db.js';
-import { renderActiveTab } from './navigation.js';
-import { applySeason } from './screens/faq.js';
-import { resetCalendar } from './screens/history.js';
-import { updateProfileUI } from './screens/profile.js';
-import { editingDays } from './screens/program.js';
-import { resetWorkoutFocus } from './screens/workout.js';
-import { STORAGE_KEYS, state, timerState } from './state.js';
-import { clearEditState, completeProgram, flushDraftInput, initialProfile, loadState } from './storage.js';
-import {
-  blockedKeys,
-  isObject,
-  sanitizeHistory,
-  sanitizeProgram,
-  validBodyWeight,
-  validDateISO
-} from './local-store.js';
-import { stopTimer, updateTimerUI } from './timers.js';
-import {
-  getExerciseMuscle,
-  getTodayISO,
-  hasSetData,
-  isCountedSet,
-  newId,
-  showConfirmModal,
-  showToast,
-  usesChecks
-} from './utils.js';
-import { withHistoryLock } from './write-queue.js';
-
 // Формат JSON v2 и совместимость со старыми файлами.
 function backupSnapshot() {
   return {
@@ -114,12 +83,14 @@ async function restoreBackup(data) {
   if(!await flushDraftInput()) return false;
   if(!await HistoryDB.save(data.history,backupValues(data),{backup:backupSnapshot()})) return false;
   if(!blockedKeys.size) document.getElementById('storageWarning').hidden=true;
-  resetCalendar();
+  calendarDate=null;
   state.selectedHeatmapDate=null;
   state.historyFilter="all";
   state.volumeWeekOffset=0;
-  resetWorkoutFocus();
+  focusedDay=null;
   editingDays.clear();
+  document.body.classList.remove('training-now');
+  document.getElementById('undoSet').hidden=true;
   clearEditState();
   state.activeDay = data.activeDay ?? null;
   loadState();
@@ -351,5 +322,3 @@ function initCsvExport(download){
     dialog.close();
   };
 }
-
-export { backupSnapshot, initBackupEvents, prepareBackup, showRecoveryScreen };
