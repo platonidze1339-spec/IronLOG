@@ -1,4 +1,10 @@
 {
-  "compilerOptions": {"allowJs":true,"checkJs":true,"strict":true,"noEmit":true,"target":"ES2022","types":[]},
-  "include":["js/workout-model.js"]
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "strict": true, "noEmit": true,
+    "target": "ES2022", "module": "ESNext", "types": []
+  },
+  "include": [
+    "js/workout-model.js", "js/release.js", "js/state.js",
+    "js/templates.js", "js/standards.js"
+  ]
 }

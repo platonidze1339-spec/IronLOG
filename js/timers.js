@@ -1,3 +1,9 @@
+import { state, timerState } from './state.js';
+import { getOrCreateDraft, saveDrafts, saveSettings } from './storage.js';
+import { formatDurationClock, showToast } from './utils.js';
+
+let sessionTimerInterval = null;
+
 // =========================================================================
 // ТАЙМЕР ДЛИТЕЛЬНОСТИ ТРЕНИРОВКИ (СЕССИИ)
 // =========================================================================
@@ -19,7 +25,7 @@ function updateSessionTimerUI() {
     return;
   }
 
-  const draft = getOrCreateDraft(state.activeDay);
+  const draft = state.activeDay==null ? null : state.drafts[String(state.activeDay)];
   if (!draft) {
     el.textContent = '00:00';
     dot.classList.add('hidden');
@@ -49,22 +55,29 @@ function updateSessionTimerUI() {
 // =========================================================================
 
 let audioCtx = null;
+let restGeneration=0;
+const beepWindowMs=2000;
 
 // iOS разрешает звук только если контекст создан или разбужен по касанию
-function unlockAudio() {
+async function unlockAudio() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
-    if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    if (!audioCtx || audioCtx.state==='closed') audioCtx = new AudioCtx();
+    const ctx=audioCtx;
+    if(ctx.state!=='running') await ctx.resume();
+    return ctx.state==='running'?ctx:null;
   } catch (_) {}
 }
 
-function playBeepSound() {
+async function playBeepSound(deadline=Date.now()) {
+  const generation=restGeneration;
+  const expired=()=>generation!==restGeneration || timerState.running || Date.now()-deadline>beepWindowMs;
+  if(expired()) return;
   try {
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    unlockAudio();
-    if (!audioCtx) return;
+    const ctx=await unlockAudio();
+    if (!ctx || ctx!==audioCtx || expired()) return;
     const now = audioCtx.currentTime;
     [0, 0.22, 0.44].forEach((offset, idx) => {
       const osc = audioCtx.createOscillator();
@@ -98,9 +111,10 @@ function syncTimerTick() {
   if (!timerState.running || !timerState.endTime) return;
   const remaining = Math.ceil((timerState.endTime - Date.now()) / 1000);
   if (remaining <= 0) {
+    const deadline=timerState.endTime;
     timerState.secondsLeft = 0;
     stopTimer();
-    playBeepSound();
+    playBeepSound(deadline);
     showToast('Время отдыха вышло! Пора к подходу 💪', 'info');
   } else {
     timerState.secondsLeft = remaining;
@@ -109,6 +123,7 @@ function syncTimerTick() {
 }
 
 function startTimer(seconds = null) {
+  restGeneration++;
   if (seconds !== null) {
     timerState.secondsLeft = seconds;
     timerState.defaultSeconds = seconds;
@@ -123,6 +138,7 @@ function startTimer(seconds = null) {
 }
 
 function stopTimer() {
+  restGeneration++;
   clearInterval(timerState.intervalId);
   timerState.running = false;
   timerState.endTime = null;
@@ -214,7 +230,7 @@ function initTimerEvents() {
     if (!document.hidden) {
       syncTimerTick();
       updateSessionTimerUI();
-      const draft = state.activeTab === 'workout' ? getActiveDraft() : null;
+      const draft = state.activeTab === 'workout' ? (state.editingWorkoutId ? state.editDraft : state.drafts[state.activeDay]) : null;
       if (draft) document.getElementById('workoutDate').value = draft.date;
     }
   });
@@ -233,3 +249,5 @@ function initTimerEvents() {
   ['pointerdown', 'touchend', 'keydown'].forEach(type =>
     document.addEventListener(type, unlockAudio, { passive: true }));
 }
+
+export { initTimerEvents, startTimer, stopTimer, updateSessionTimerUI, updateTimerUI };

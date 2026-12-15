@@ -1,11 +1,39 @@
+import {
+  historyConflict,
+  isObject,
+  readKey,
+  sanitizeExercises,
+  sanitizeProgram,
+  setProgramVersion,
+  storageWarning,
+  validBodyWeight,
+  validDateISO,
+  writeKey
+} from './local-store.js';
+import { HistoryDB } from './history-db.js';
+import { storeEvents } from './store-events.js';
+import { STORAGE_KEYS, state } from './state.js';
+import { MUSCLE_GROUPS } from './templates.js';
+import {
+  findExerciseIdByName,
+  getExerciseMuscle,
+  getTodayISO,
+  inferMuscleForExercise,
+  linkHistoryToProgram,
+  newId,
+  normName,
+  parseWeight,
+  showToast
+} from './utils.js';
+import { withHistoryLock } from './write-queue.js';
+
 // =========================================================================
 // ХРАНИЛИЩЕ (LOCALSTORAGE)
 // =========================================================================
 
-function ensureProgramIntegrity() {
-  if (!Array.isArray(state.program)) state.program = [];
+function completeProgram(program,history) {
   let programChanged = false;
-  state.program.forEach((d, idx) => {
+  program.forEach((d, idx) => {
     if (d.day === undefined || d.day === null) d.day = idx + 1;
     if (!Array.isArray(d.exercises)) d.exercises = [];
     d.exercises.forEach(ex => {
@@ -14,13 +42,17 @@ function ensureProgramIntegrity() {
       }
       ex.defaultSets = Math.max(1, parseInt(ex.defaultSets, 10) || 3);
       if (!ex.id) {
-        ex.id = findExerciseIdByName(ex.name) || newId('ex');
+        ex.id = findExerciseIdByName(ex.name,program,history) || newId('ex');
         programChanged = true;
       }
     });
   });
-  if (programChanged) saveProgram();
-  linkHistoryToProgram();
+  return programChanged;
+}
+
+function ensureProgramIntegrity() {
+  if (!Array.isArray(state.program)) state.program = [];
+  if (completeProgram(state.program,state.history)) saveProgram();
 
   if (state.editingWorkoutId) return;
   if (state.program.length === 0) {
@@ -30,12 +62,14 @@ function ensureProgramIntegrity() {
   }
 }
 
+const initialProfile={...state.profile};
+const initialSettings={...state.settings};
 function normalizeWeightLog() {
   if (!Array.isArray(state.weightLog)) state.weightLog = [];
   const byDate = new Map();
   state.weightLog.forEach(item => {
     const w = parseWeight(item?.weight);
-    if (item?.date && w > 0) {
+    if (validDateISO(item?.date) && validBodyWeight(item.weight)) {
       byDate.set(String(item.date), { date: String(item.date), weight: Math.round(w * 10) / 10 });
     }
   });
@@ -43,74 +77,6 @@ function normalizeWeightLog() {
 }
 
 // Снимок прочитанной версии нужен и для старых браузеров без Web Locks.
-
-function historyConflict() {
-  const box=document.getElementById('historyConflict');
-  if (!box.open) box.showModal();
-  return false;
-}
-const loadProblems = [];
-const blockedKeys = new Set();
-
-function isObject(v) {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-}
-
-function preserveRaw(key, raw) {
-  try {
-    localStorage.setItem(`${key}_corrupt_${Date.now()}`, raw);
-  } catch (_) {
-    blockedKeys.add(key); // копию сделать не удалось, значит оригинал не перезаписываем
-  }
-}
-
-// Каждый ключ читается отдельно: повреждение одного не обнуляет остальные
-function readKey(key, fallback, isValid) {
-  let raw = null;
-  try {
-    raw = localStorage.getItem(key);
-    if (raw === null) return fallback;
-    const value = JSON.parse(raw);
-    if (!isValid(value)) throw new Error('bad shape');
-    return value;
-  } catch (_) {
-    if (raw !== null) preserveRaw(key, raw);
-    loadProblems.push(key);
-    return fallback;
-  }
-}
-
-// Память приложения обновляем только после успешной записи всех ключей.
-function writeBatch(values) {
-  const previous = [];
-  try {
-    for (const [key, value] of Object.entries(values)) {
-      if (blockedKeys.has(key)) throw new Error('blocked');
-      const raw = localStorage.getItem(key);
-      const next = JSON.stringify(value);
-      if (raw === next) continue;
-      localStorage.setItem(key, next);
-      previous.push([key, raw]);
-    }
-    return true;
-  } catch (_) {
-    let restored = true;
-    for (const [key, raw] of previous.reverse()) {
-      try {
-        if (raw === null) localStorage.removeItem(key);
-        else localStorage.setItem(key, raw);
-      } catch (_) { restored = false; }
-    }
-    showToast(restored
-      ? 'Запись не удалась. Проверьте свободное место и доступ к хранилищу.'
-      : 'Не удалось отменить все изменения. Экспортируйте данные до перезагрузки.', 'error');
-    return false;
-  }
-}
-
-function writeKey(key, value) {
-  return writeBatch({ [key]: value });
-}
 
 async function commitHistory(history, drafts = state.drafts, finishEdit = false, append = false) {
   const changes = {};
@@ -127,47 +93,8 @@ async function appendWorkout(workout,drafts) {
   return commitHistory([workout,...state.history],drafts,false,true);
 }
 
-const str = v => String(v ?? '');
-function sanitizeProgram(list) {
-  return list.filter(isObject).map(d => ({
-    ...d,
-    day: typeof d.day === 'number' ? d.day : (d.day ? String(d.day) : null),
-    title: str(d.title) || 'День',
-    muscles: str(d.muscles),
-    exercises: (Array.isArray(d.exercises) ? d.exercises : []).filter(isObject)
-      .map(e => ({ ...e, name: str(e.name) || 'Упражнение' }))
-  }));
-}
-
-function sanitizeExercises(list) {
-  return (Array.isArray(list) ? list : []).filter(isObject).map(e => ({
-    ...e,
-    name: str(e.name) || 'Упражнение',
-    note: str(e.note),
-    sets: (Array.isArray(e.sets) ? e.sets : []).filter(isObject).map(s => ({
-      weight: str(s.weight),
-      reps: str(s.reps),
-      rir: str(s.rir),
-      done: Boolean(s.done),
-      isWarmup: Boolean(s.isWarmup)
-    }))
-  }));
-}
-
-function sanitizeHistory(list) {
-  return list.filter(isObject).map(w => ({
-    ...w,
-    id: str(w.id) || newId('w'),
-    date: /^\d{4}-\d{2}-\d{2}$/.test(w.date) ? w.date : getTodayISO(),
-    createdAt: Number(w.createdAt) || 0,
-    durationSec: Number(w.durationSec) || 0,
-    dayTitle: str(w.dayTitle) || 'Тренировка',
-    muscles: str(w.muscles),
-    exercises: sanitizeExercises(w.exercises)
-  }));
-}
-
 function loadState() {
+  try {setProgramVersion(localStorage.getItem(STORAGE_KEYS.PROGRAM));} catch {}
   const session=HistoryDB.session();
   state.program = sanitizeProgram(readKey(STORAGE_KEYS.PROGRAM, [], Array.isArray));
 
@@ -177,8 +104,8 @@ function loadState() {
     if (isObject(d)) state.drafts[k] = { ...d, exercises: sanitizeExercises(d.exercises) };
   });
 
-  state.settings = { ...state.settings, ...readKey(STORAGE_KEYS.SETTINGS, {}, isObject) };
-  state.profile = { ...state.profile, ...readKey(STORAGE_KEYS.PROFILE, {}, isObject) };
+  state.settings = { ...initialSettings, ...readKey(STORAGE_KEYS.SETTINGS, {}, isObject) };
+  state.profile = { ...initialProfile, ...readKey(STORAGE_KEYS.PROFILE, {}, isObject) };
   state.weightLog = readKey(STORAGE_KEYS.WEIGHT_LOG, [], Array.isArray);
 
   const edit = session[STORAGE_KEYS.EDIT];
@@ -194,15 +121,47 @@ function loadState() {
   normalizeWeightLog();
 }
 
-function saveProgram() { writeKey(STORAGE_KEYS.PROGRAM, state.program); }
+function saveProgram() {
+  if(writeKey(STORAGE_KEYS.PROGRAM,state.program)) setProgramVersion(JSON.stringify(state.program));
+}
+
+let programBusy=false;
+async function changeProgram(mutate){
+  if(programBusy || state.editingWorkoutId!=null) return false;
+  programBusy=true;
+  const pendingInput=inputDelay!==null;
+  cancelDraftInput();
+  const before={program:state.program,drafts:state.drafts,activeDay:state.activeDay};
+  const form=document.querySelector('dialog[open]');
+  const area=form||document.getElementById('tab-program');
+  area.inert=true;
+  try {
+    let next;
+    try {
+      Object.assign(state,structuredClone(before));
+      mutate();
+      next={program:state.program,drafts:state.drafts,activeDay:state.activeDay};
+    } finally { Object.assign(state,before); }
+    const values={[STORAGE_KEYS.PROGRAM]:next.program,[STORAGE_KEYS.DRAFT]:next.drafts};
+    const original=state.history;
+    const history=linkHistoryToProgram(original,before.program);
+    const ok=history===original ? await persistSession(values)
+      : await withHistoryLock(()=>original===state.history?HistoryDB.save(history,values):historyConflict());
+    if(!ok){
+      if(state.activeTab==='program') storeEvents.dispatchEvent(new Event('program-rollback'));
+      return false;
+    }
+    Object.assign(state,next);
+    return true;
+  } finally {
+    area.inert=false;
+    programBusy=false;
+    storeEvents.dispatchEvent(new Event('input-idle'));
+    if(pendingInput && state.program===before.program) scheduleDraftInput('note');
+  }
+}
 function saveSettings() { writeKey(STORAGE_KEYS.SETTINGS, state.settings); }
 function saveProfile() { writeKey(STORAGE_KEYS.PROFILE, state.profile); }
-
-function storageWarning(message){
-  const alert=document.getElementById('storageWarning');
-  alert.hidden=false;
-  alert.textContent=message;
-}
 
 function persistSession(values){
   return HistoryDB.persist(values).catch(error=>{
@@ -212,13 +171,33 @@ function persistSession(values){
   });
 }
 
+// Сгруппировать только ввод с клавиатуры. Любое явное сохранение
+// уже включает текущий ввод, поэтому повторная запись не нужна.
+let inputDelay=null, inputDeadline=null;
+function cancelDraftInput(){
+  clearTimeout(inputDelay);
+  clearTimeout(inputDeadline);
+  inputDelay=inputDeadline=null;
+  storeEvents.dispatchEvent(new Event('input-idle'));
+}
+function scheduleDraftInput(field){
+  clearTimeout(inputDelay);
+  inputDelay=setTimeout(flushDraftInput,field==='note'?300:200);
+  inputDeadline??=setTimeout(flushDraftInput,1000);
+}
+function flushDraftInput(){
+  if(inputDelay!==null) return saveDrafts();
+  return true;
+}
 function saveDrafts(){
+  cancelDraftInput();
   return persistSession(state.editingWorkoutId
     ? {[STORAGE_KEYS.EDIT]:{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:state.editDraft}}
     : {[STORAGE_KEYS.DRAFT]:state.drafts});
 }
 
 function stopEditing(){
+  cancelDraftInput();
   if(!state.editingWorkoutId) return;
   persistSession({[STORAGE_KEYS.EDIT]:null});
   clearEditState();
@@ -226,6 +205,7 @@ function stopEditing(){
 
 function clearEditState() {
   state.editingWorkoutId = null;
+  storeEvents.dispatchEvent(new Event('input-idle'));
   state.editDraft = null;
   state.activeDay = state.editPrevDay;
   state.editPrevDay = null;
@@ -339,6 +319,34 @@ function syncDraftWithProgram(dayId) {
   day.exercises.forEach(e => { if (!used.has(e.id)) result.push(makeDraftExercise(e)); });
 
   draft.exercises = result;
-  saveDrafts();
 }
 
+export {
+  appendWorkout,
+  changeProgram,
+  clearEditState,
+  commitHistory,
+  completeProgram,
+  ensureProgramIntegrity,
+  exerciseHasInput,
+  flushDraftInput,
+  getActiveDraft,
+  getDayById,
+  getOrCreateDraft,
+  initialProfile,
+  initialSettings,
+  inputDelay,
+  linkDraftToDay,
+  loadState,
+  makeDraftExercise,
+  normalizeWeightLog,
+  persistSession,
+  programBusy,
+  saveDrafts,
+  saveProfile,
+  saveSettings,
+  saveWeightLog,
+  scheduleDraftInput,
+  stopEditing,
+  syncDraftWithProgram
+};

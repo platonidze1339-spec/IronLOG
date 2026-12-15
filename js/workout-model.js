@@ -1,4 +1,5 @@
 // @ts-check
+
 /**
  * @typedef {{weight:string|number,reps:string|number,rir?:string|number,done?:boolean,isWarmup?:boolean}} SetEntry
  * @typedef {{name:string,exId?:string|null,slotId?:string,muscle?:string,note?:string,swappedFrom?:string|null,sets:SetEntry[]}} Exercise
@@ -44,3 +45,5 @@ function snapshotExercises(draft,includeFilled,muscleFor) {
     }))
   }));
 }
+
+export { setError, snapshotExercises, workoutRevision };

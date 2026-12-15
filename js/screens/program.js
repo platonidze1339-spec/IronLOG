@@ -1,3 +1,13 @@
+import { renderActiveTab, switchTab } from '../navigation.js';
+import { formatGroups, moveKey, setCounter, showSetCount } from './builder.js';
+import { deleteDayById, openDayModal, openExerciseModal, openSwapModal } from './modals.js';
+import { openProfileDrawer } from './profile.js';
+import { state } from '../state.js';
+import { storeEvents } from '../store-events.js';
+import { changeProgram, syncDraftWithProgram } from '../storage.js';
+import { MUSCLE_GROUPS, PROGRAM_TEMPLATES } from '../templates.js';
+import { escapeHtml, getExerciseMuscle, showConfirmModal, showToast } from '../utils.js';
+
 // =========================================================================
 // ЭКРАН 5: ПРОГРАММА И ДАННЫЕ
 // =========================================================================
@@ -5,6 +15,10 @@
 const editingDays = new Set();
 
 function renderProgramScreen() {
+  const locked=state.editingWorkoutId!=null;
+  document.querySelector('#tab-program .program-tools').inert=locked;
+  document.getElementById('programEditorList').inert=locked;
+  document.getElementById('programLock').hidden=!locked;
   const edit = document.getElementById('programEditBtn');
   const any = state.program.some(d => editingDays.has(String(d.day)));
   edit.disabled = !state.program.length;
@@ -64,6 +78,7 @@ function renderProgramScreen() {
 
 
 function initProgramEvents() {
+  storeEvents.addEventListener('program-rollback',renderProgramScreen);
   // Экран 5: Программа
   document.getElementById('programEditBtn').onclick = () => {
     const close = state.program.some(d=>editingDays.has(String(d.day)));
@@ -79,14 +94,10 @@ function initProgramEvents() {
     showConfirmModal(
       'Очистить программу?',
       'Все дни из программы будут удалены, и вернётся стартовый экран выбора шаблона. Незаконченные тренировки будут сброшены. История и журнал веса останутся.',
-      () => {
-        stopEditing();
-        linkHistoryToProgram();
-        state.program = [];
-        state.activeDay = null;
-        state.drafts = {};
-        saveProgram();
-        saveDrafts();
+      async () => {
+        if(!await changeProgram(()=>{
+          state.program=[];state.activeDay=null;state.drafts={};
+        })) return;
         renderActiveTab();
         showToast('Программа очищена', 'info');
       }
@@ -94,7 +105,7 @@ function initProgramEvents() {
   });
 
   const progEditor = document.getElementById('programEditorList');
-  progEditor.addEventListener('click', (e) => {
+  progEditor.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
@@ -122,15 +133,16 @@ function initProgramEvents() {
       const dIdx = parseInt(btn.dataset.dayIdx, 10);
       const eIdx = parseInt(btn.dataset.exIdx, 10);
       if (!state.program[dIdx]) return;
-      state.program[dIdx].exercises.splice(eIdx, 1);
-      saveProgram();
-      syncDraftWithProgram(state.program[dIdx].day);
+      if(!await changeProgram(()=>{
+        state.program[dIdx].exercises.splice(eIdx,1);
+        syncDraftWithProgram(state.program[dIdx].day);
+      })) return;
       renderProgramScreen();
       showToast('Упражнение удалено', 'info');
     }
   });
 
-  progEditor.addEventListener('change', (e) => {
+  progEditor.addEventListener('change', async (e) => {
     const el = e.target;
     const field = el.dataset.progField;
     if (!field) return;
@@ -138,6 +150,15 @@ function initProgramEvents() {
     const eIdx = parseInt(el.dataset.exIdx, 10);
     if (!state.program[dIdx] || !state.program[dIdx].exercises[eIdx]) return;
 
+    if(field==='name'){
+      const target=state.program[dIdx].exercises[eIdx],name=el.value.trim();
+      if(!name||state.program.some(d=>d.exercises.some(item=>item!==target &&
+        (d===state.program[dIdx]||item.id!==target.id)&&moveKey(item.name)===moveKey(name)))){
+        el.value=target.name;
+        return showToast('Выбери уникальное название упражнения','error');
+      }
+    }
+    if(!await changeProgram(()=>{
     if (field === 'defaultSets') {
       const n = Math.max(1, Math.min(20, parseInt(el.value, 10) || 1));
       state.program[dIdx].exercises[eIdx].defaultSets = n;
@@ -147,14 +168,13 @@ function initProgramEvents() {
     } else if (field === 'name') {
       const target = state.program[dIdx].exercises[eIdx];
       const name = el.value.trim() || 'Упражнение';
-      linkHistoryToProgram();
       // Одно и то же упражнение в других днях переименовывается вместе с ним
       state.program.forEach(d => d.exercises.forEach(item => {
         if (item.id === target.id) item.name = name;
       }));
     }
-    saveProgram();
     state.program.forEach(d => syncDraftWithProgram(d.day));
+    })) return;
     if (field === 'name') {
       progEditor.querySelectorAll('[data-prog-field="name"]').forEach(input => {
         input.value = state.program[input.dataset.dayIdx].exercises[input.dataset.exIdx].name;
@@ -163,3 +183,5 @@ function initProgramEvents() {
     showToast('Программа обновлена');
   });
 }
+
+export { editingDays, initProgramEvents, renderProgramScreen };

@@ -1,3 +1,5 @@
+import { showToast } from './utils.js';
+
 // Последовательно запускаем асинхронные операции в текущей вкладке.
 // Между вкладками работают Web Locks и проверка ревизии в IndexedDB.
 const withHistoryLock = (() => {
@@ -14,3 +16,5 @@ const withHistoryLock = (() => {
     return tail;
   };
 })();
+
+export { withHistoryLock };

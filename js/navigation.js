@@ -1,3 +1,16 @@
+import { applySeason } from './screens/faq.js';
+import { renderHistoryScreen } from './screens/history.js';
+import { renderAwards, renderStrength, tabAvailable, visibleTabs } from './screens/labs.js';
+import { openProfileDrawer } from './screens/profile.js';
+import { renderProgramScreen } from './screens/program.js';
+import { renderProgressScreen } from './screens/progress.js';
+import { renderRecoveryScreen } from './screens/recovery.js';
+import { renderVolumeScreen } from './screens/volume.js';
+import { focusedDay, renderWorkoutScreen } from './screens/workout.js';
+import { STORAGE_KEYS, state } from './state.js';
+import { flushDraftInput } from './storage.js';
+import { writeKey } from './local-store.js';
+
 // =========================================================================
 // НАВИГАЦИЯ
 // =========================================================================
@@ -23,6 +36,13 @@ function switchTab(tabName) {
   if (openingHelp && state.activeTab !== 'faq') returnScroll = window.scrollY;
   if (!openingHelp) lastMainTab = tabName;
   if (state.activeTab !== tabName) window.scrollTo(0,0);
+  if(state.activeTab==='workout' && tabName!=='workout') flushDraftInput();
+  if(tabName!=='workout'){
+    document.body.classList.remove('training-now');
+    const undo=document.getElementById('undoSet');
+    undo.hidden=true;
+    undo.querySelector('button').onclick=null;
+  }
   state.activeTab = tabName;
   document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
   document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -132,7 +152,6 @@ function enableGlassDrag(bar) {
 // Координаты измеряются в ширинах вкладки и не зависят от размера окна.
 const glassMotion = new WeakMap();
 function initGlassMotion(bar) {
-  const tabs = Array.from(bar.querySelectorAll('[data-tab]'));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const left = { x:0, v:0 }, right = { x:0, v:0 };
   let target = 0, frame = 0, last = 0, dragging = false;
@@ -141,7 +160,8 @@ function initGlassMotion(bar) {
     const center = (left.x + right.x) / 2;
     const spread = Math.max(-.075,Math.min(.33,right.x - left.x));
     const scale = .88 + spread;
-    const pos = Math.min(visibleTabs(bar).length - .5 - scale/2, Math.max((scale-1)/2, center));
+    const tabs=visibleTabs(bar);
+    const pos = Math.min(tabs.length - .5 - scale/2, Math.max((scale-1)/2, center));
     bar.style.setProperty('--fluid-x', pos.toFixed(4));
     bar.style.setProperty('--fluid-width', scale.toFixed(4));
     bar.style.setProperty('--fluid-height', (1-spread*.34).toFixed(4));
@@ -253,7 +273,7 @@ function initSideMenu() {
     const item = e.target.closest('[data-route],[data-panel]');
     if (!item) return;
     menu.close();
-    if (item.dataset.panel) openProfileDrawer(item.dataset.panel);
+    if (item.dataset.panel) openProfileDrawer(item.dataset.panel,document.getElementById('menuOpen'));
     else if (item.dataset.route !== state.activeTab) switchTab(item.dataset.route);
   };
   mobile.addEventListener('change',()=>{ if (!mobile.matches && menu.open) menu.close(); });
@@ -274,3 +294,5 @@ function initNavigationEvents() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 }
+
+export { glassMotion, initNavigationEvents, initSideMenu, renderActiveTab, switchTab };

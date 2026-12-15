@@ -1,3 +1,32 @@
+import { renderActiveTab } from '../navigation.js';
+import { formatGroups, moveKey, movesFor } from './builder.js';
+import { renderProgramScreen } from './program.js';
+import { renderWorkoutScreen } from './workout.js';
+import { STORAGE_KEYS, state } from '../state.js';
+import {
+  changeProgram,
+  exerciseHasInput,
+  getActiveDraft,
+  getDayById,
+  linkDraftToDay,
+  makeDraftExercise,
+  persistSession,
+  syncDraftWithProgram
+} from '../storage.js';
+import { MUSCLE_GROUPS } from '../templates.js';
+import {
+  escapeHtml,
+  findExerciseIdByName,
+  getExerciseMuscle,
+  newId,
+  showConfirmModal,
+  showToast
+} from '../utils.js';
+
+let dayModalContext = { mode: 'add', dayId: null };
+let exerciseModalDayId = null;
+let swapExerciseIdx = null;
+
 // =========================================================================
 // МОДАЛКИ: ДЕНЬ, УПРАЖНЕНИЕ, ЗАМЕНА НА ХОДУ
 // =========================================================================
@@ -34,7 +63,8 @@ function deleteDayById(dayId) {
   showConfirmModal(
     `Удалить «${d.title}»?`,
     'День будет убран из программы. Уже сохранённые тренировки в истории останутся.',
-    () => {
+    async () => {
+      if(!await changeProgram(()=>{
       state.program = state.program.filter(item => String(item.day) !== String(dayId));
       delete state.drafts[String(dayId)];
       if (state.program.length === 0) {
@@ -42,8 +72,7 @@ function deleteDayById(dayId) {
       } else if (String(state.activeDay) === String(dayId)) {
         state.activeDay = state.program[0].day;
       }
-      saveProgram();
-      saveDrafts();
+      })) return;
       renderActiveTab();
       showToast('День удалён', 'info');
     }
@@ -117,6 +146,14 @@ function closeSwapModal() {
 
 async function submitSwap(event) {
   event.preventDefault();
+  const form=event.currentTarget;
+  if(form.inert) return;
+  form.inert=true;
+  try { await prepareSwap(form); }
+  finally { form.inert=false; }
+}
+
+async function prepareSwap(form) {
   const day = swapDay;
   const target = day || getActiveDraft();
   const index = swapExerciseIdx;
@@ -138,7 +175,8 @@ async function submitSwap(event) {
     exercises[index] = replacement;
     const muscles = day.muscles === formatGroups(day) ? formatGroups({exercises}) : day.muscles;
     const program = state.program.map(d=>d===day ? {...day, exercises, muscles} : d);
-    const draft = state.drafts[day.day];
+    const draft = structuredClone(state.drafts[day.day]);
+    if(draft) linkDraftToDay(draft,day);
     const drafts = {...state.drafts};
     if (draft) {
       const items = draft.exercises.slice();
@@ -151,9 +189,11 @@ async function submitSwap(event) {
         drafts[day.day] = {...draft,exercises:items};
       }
     }
-    if (!await persistSession({[STORAGE_KEYS.PROGRAM]:program,[STORAGE_KEYS.DRAFT]:drafts})) return;
-    state.program = program;
-    state.drafts = drafts;
+    if(state.editingWorkoutId!=null) return showToast('Сначала заверши редактирование записи','info');
+    if(!await changeProgram(()=>{
+      state.program=program;
+      state.drafts=drafts;
+    })) return;
     closeSwapModal();
     renderProgramScreen();
     showToast('Программа обновлена');
@@ -163,10 +203,12 @@ async function submitSwap(event) {
     const original = old.swappedFrom || old.name;
     const next = makeDraftExercise({id,name,muscle,defaultSets:Math.max(1,old.sets.length)});
     next.slotId = old.slotId;
-    next.swappedFrom = name === original ? null : original;
+    next.swappedFrom = moveKey(name) === moveKey(original) ? null : original;
     const exercises = target.exercises.slice();
     exercises[index] = next;
     const updated = {...target,exercises};
+    form.inert=true;
+    try {
     const ok = state.editingWorkoutId
       ? await persistSession({[STORAGE_KEYS.EDIT]:{workoutId:state.editingWorkoutId,prevDay:state.editPrevDay,draft:updated}})
       : await persistSession({[STORAGE_KEYS.DRAFT]:{...state.drafts,[state.activeDay]:updated}});
@@ -175,10 +217,11 @@ async function submitSwap(event) {
     closeSwapModal();
     renderWorkoutScreen();
     showToast('Замена только в этой тренировке');
+    } finally {form.inert=false;}
   };
   if (exerciseHasInput({...old,swappedFrom:null}) || old.sets.some(s=>s.isWarmup))
     return showConfirmModal('Заменить упражнение?', 'Введённые подходы и заметка для «'+old.name+'» будут сброшены.', apply);
-  apply();
+  return apply();
 }
 
 function refreshMoveSelect() {
@@ -198,31 +241,33 @@ function initModalEvents() {
 
   // Модалка Дня
   document.getElementById('dayModalCancel').addEventListener('click', closeDayModal);
-  document.getElementById('dayModalForm').addEventListener('submit', (e) => {
+  document.getElementById('dayModalForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = document.getElementById('dayModalTitle').value.trim();
     const muscles = document.getElementById('dayModalMuscles').value.trim();
     if (!title) return;
 
+    if(!await changeProgram(()=>{
     if (dayModalContext.mode === 'edit' && dayModalContext.dayId !== null) {
       const d = getDayById(dayModalContext.dayId);
       if (d) { d.title = title; d.muscles = muscles; }
-      showToast('День обновлён');
+
     } else {
-      const newId = Date.now();
-      state.program.push({ day: newId, title, muscles, exercises: [] });
-      state.activeDay = newId;
-      showToast(`День «${title}» добавлен!`);
+      const dayId = newId("d");
+      state.program.push({ day: dayId, title, muscles, exercises: [] });
+      state.activeDay = dayId;
+
     }
 
-    saveProgram();
+    })) return;
+    showToast('День сохранён');
     closeDayModal();
     renderActiveTab();
   });
 
   // Модалка Упражнения
   document.getElementById('exModalCancel').addEventListener('click', closeExerciseModal);
-  document.getElementById('exerciseModalForm').addEventListener('submit', (e) => {
+  document.getElementById('exerciseModalForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('exModalName').value.trim();
     const muscle = document.getElementById('exModalMuscle').value;
@@ -234,10 +279,10 @@ function initModalEvents() {
     if (targetDay.exercises.some(ex=>moveKey(ex.name)===moveKey(name))) return showToast('Уже есть в этом дне','error');
 
     const id = findExerciseIdByName(name) || newId('ex');
-    targetDay.exercises.push({ id, name, muscle, defaultSets });
-    linkHistoryToProgram();
-    saveProgram();
-    syncDraftWithProgram(targetDay.day);
+    if(!await changeProgram(()=>{
+      getDayById(targetDay.day).exercises.push({id,name,muscle,defaultSets});
+      syncDraftWithProgram(targetDay.day);
+    })) return;
     closeExerciseModal();
     renderActiveTab();
     showToast(`Добавлено: ${name} (${muscle})`);
@@ -247,3 +292,11 @@ function initModalEvents() {
   document.getElementById('swapModalForm').addEventListener('submit', submitSwap);
   document.getElementById('swapModal').oncancel=closeSwapModal;
 }
+
+export {
+  deleteDayById,
+  initModalEvents,
+  openDayModal,
+  openExerciseModal,
+  openSwapModal
+};

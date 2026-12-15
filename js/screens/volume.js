@@ -1,3 +1,23 @@
+import { historyStats } from '../history-data.js';
+import { state } from '../state.js';
+import { MUSCLE_GROUPS } from '../templates.js';
+import {
+  chartAccent,
+  chartColor,
+  escapeHtml,
+  formatISODate,
+  formatWeekRangeShort,
+  formatWeekRangeText,
+  getExerciseMuscle,
+  getWeekKeyFromISO,
+  getWeekMonday,
+  isCountedSet,
+  usesChecks
+} from '../utils.js';
+import { Chart } from '../charts.js';
+
+let volumeChartInstance = null;
+
 // =========================================================================
 // ЭКРАН 4: ОБЪЁМ ПО МЫШЦАМ ЗА НЕДЕЛЮ
 // =========================================================================
@@ -73,7 +93,7 @@ function renderVolumeScreen() {
 
   const weeks = [];
   for (let i = 7; i >= 0; i--) {
-    const mon = new Date(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate() - i * 7);
+    const mon = new Date(viewedMonday.getFullYear(), viewedMonday.getMonth(), viewedMonday.getDate() - i * 7);
     const key = formatISODate(mon);
     const wData = weeklyMap[key];
     const val = !wData ? 0 : (state.volumeMuscle === 'all' ? wData.total : (wData.byMuscle[state.volumeMuscle] || 0));
@@ -81,7 +101,9 @@ function renderVolumeScreen() {
   }
 
   const allWeekKeys = Object.keys(weeklyMap);
-  const currentKey = formatISODate(currentMonday);
+  const currentKey = viewedKey;
+  document.getElementById('volStatCurrent').previousElementSibling.textContent=
+    state.volumeWeekOffset===0?'Эта неделя':'Выбрано';
   const curVal = weeklyMap[currentKey]
     ? (state.volumeMuscle === 'all' ? weeklyMap[currentKey].total : (weeklyMap[currentKey].byMuscle[state.volumeMuscle] || 0))
     : 0;
@@ -102,6 +124,10 @@ function renderVolumeScreen() {
   const emptyEl = document.getElementById('volumeChartEmpty');
   const chartCont = document.getElementById('volumeChartContainer');
 
+  if(volumeChartInstance){
+    volumeChartInstance.destroy();
+    volumeChartInstance=null;
+  }
   if (activeWeekValues.length === 0 || typeof Chart === 'undefined') {
     emptyEl.textContent = typeof Chart === 'undefined'
       ? 'График станет доступен после первого запуска с интернетом.'
@@ -115,7 +141,7 @@ function renderVolumeScreen() {
   chartCont.classList.remove('hidden');
 
   const ctx = document.getElementById('volumeChart').getContext('2d');
-  if (volumeChartInstance) volumeChartInstance.destroy();
+
 
   volumeChartInstance = new Chart(ctx, {
     type: 'bar',
@@ -180,3 +206,5 @@ function initVolumeEvents() {
     renderVolumeScreen();
   });
 }
+
+export { initVolumeEvents, renderVolumeScreen };

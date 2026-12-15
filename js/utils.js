@@ -1,3 +1,8 @@
+import { state } from './state.js';
+import { MUSCLE_GROUPS } from './templates.js';
+
+let toastTimeout = null;
+
 // =========================================================================
 // УТИЛИТЫ, ДАТЫ И ФОРМАТИРОВАНИЕ
 // =========================================================================
@@ -98,13 +103,15 @@ function calcEpley1RM(weight, reps) {
 // Если в тренировке есть хоть одна галочка, в статистику идут только отмеченные подходы.
 // Если галочками не пользовались совсем (в т.ч. в старых записях), считаются заполненные.
 function usesChecks(exercises) {
-  return (exercises || []).some(ex => (ex.sets || []).some(s => s.done && !s.isWarmup));
+  return (exercises || []).some(ex => (ex.sets || []).some(s => s.done && !s.isWarmup && hasSetData(s)));
+}
+
+function hasSetData(s) {
+  return Boolean(String(s.weight??'').trim() || String(s.reps??'').trim());
 }
 
 function isCountedSet(s, onlyDone) {
-  if (s.isWarmup) return false;
-  if (onlyDone) return Boolean(s.done);
-  return Boolean(s.done) || s.weight !== '' || s.reps !== '';
+  return !s.isWarmup && (!onlyDone || Boolean(s.done)) && hasSetData(s);
 }
 
 function calcExerciseStats(sets, onlyDone = false) {
@@ -154,22 +161,29 @@ function normName(name) {
   return String(name || '').trim().toLowerCase();
 }
 
-function findExerciseIdByName(name) {
+function findExerciseIdByName(name,program=state.program,history=state.history) {
   const key = normName(name);
-  for (const d of state.program) {
-    const found = d.exercises.find(e => e.id && normName(e.name) === key);
-    if (found) return found.id;
+  const occupied=new Set(),matches=new Set();
+  for(const d of program) for(const ex of d.exercises){
+    if(!ex.id) continue;
+    if(normName(ex.name)===key) matches.add(ex.id);
+    else occupied.add(ex.id);
   }
-  for (const w of state.history) {
-    const found = w.exercises.find(e => e.exId && normName(e.name) === key);
-    if (found) return found.exId;
+  if(matches.size){
+    const [id]=matches;
+    return matches.size===1&&!occupied.has(id)?id:null;
   }
-  return null;
+  const candidates=new Set();
+  for(const w of history) for(const ex of w.exercises){
+    if(ex.exId && !occupied.has(ex.exId) && normName(ex.name)===key) candidates.add(ex.exId);
+    if(candidates.size>1) return null;
+  }
+  return candidates.values().next().value??null;
 }
 
 // Совпадение по id (переживает переименование) или по названию
 function sameExercise(item, name, ids) {
-  return Boolean(item.exId && ids.has(item.exId)) || normName(item.name) === normName(name);
+  return item.exId && ids.size ? ids.has(item.exId) : normName(item.name)===normName(name);
 }
 
 function idsForName(name) {
@@ -180,15 +194,39 @@ function idsForName(name) {
   return ids;
 }
 
-function linkHistoryToProgram() {
-  const changed = new Set();
-  const byName = new Map();
-  state.program.forEach(d => d.exercises.forEach(e => byName.set(normName(e.name), e.id)));
-  state.history.forEach(w => w.exercises.forEach(ex => {
-    const id = byName.get(normName(ex.name));
-    if (!ex.exId && id) { ex.exId = id; changed.add(w); }
-  }));
-  if (changed.size) withHistoryLock(()=>HistoryDB.save(state.history,{},{changed}));
+function exerciseIds(ex){
+  const id=ex.exId||ex.id;
+  const ids=idsForName(ex.name);
+  // Объединяем старые ID разных дней только внутри текущей программы.
+  return id && !ids.has(id) ? new Set([id]) : ids;
+}
+
+function uniqueExerciseIds(exercises){
+  const map=new Map();
+  for(const ex of exercises){
+    const id=ex.exId||ex.id,key=normName(ex.name);
+    if(!id||!key) continue;
+    map.set(key,map.has(key)&&map.get(key)!==id?null:id);
+  }
+  return map;
+}
+
+// Привязка старых записей до переименования. Не меняем оригиналы до commit.
+function linkHistoryToProgram(history,program){
+  const ids=uniqueExerciseIds(program.flatMap(d=>d.exercises));
+  let linked=false;
+  const list=history.map(w=>{
+    let changed=false;
+    const exercises=w.exercises.map(ex=>{
+      if(ex.exId) return ex;
+      const exId=ids.get(normName(ex.name));
+      if(!exId) return ex;
+      changed=linked=true;
+      return {...ex,exId};
+    });
+    return changed?{...w,exercises}:w;
+  });
+  return linked?list:history;
 }
 
 function inferMuscleForExercise(name) {
@@ -278,3 +316,40 @@ function chartAccent(alpha = 1, secondary = false) {
 function chartColor(original,light) {
   return document.documentElement.dataset.theme==='white'?light:original;
 }
+
+export {
+  calcEpley1RM,
+  calcExerciseStats,
+  chartAccent,
+  chartColor,
+  escapeHtml,
+  exerciseIds,
+  findExerciseIdByName,
+  formatDateRU,
+  formatDateShortRU,
+  formatDurationClock,
+  formatDurationShort,
+  formatISODate,
+  formatWeekRangeShort,
+  formatWeekRangeText,
+  getExerciseMuscle,
+  getTodayISO,
+  getWeekKeyFromISO,
+  getWeekMonday,
+  hasSetData,
+  idsForName,
+  inferMuscleForExercise,
+  isCountedSet,
+  linkHistoryToProgram,
+  newId,
+  normName,
+  parseISODateLocal,
+  parseReps,
+  parseWeight,
+  sameExercise,
+  showConfirmModal,
+  showToast,
+  uniqueExerciseIds,
+  usesChecks,
+  workoutTotals
+};

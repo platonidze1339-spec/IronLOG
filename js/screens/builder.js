@@ -1,3 +1,17 @@
+import { renderWorkoutScreen } from './workout.js';
+import { STORAGE_KEYS, state } from '../state.js';
+import { readKey, setProgramVersion, writeBatch, writeKey } from '../local-store.js';
+import { MUSCLE_GROUPS, PROGRAM_TEMPLATES } from '../templates.js';
+import {
+  escapeHtml,
+  findExerciseIdByName,
+  getExerciseMuscle,
+  newId,
+  normName,
+  showConfirmModal,
+  showToast
+} from '../utils.js';
+
 const EXTRA_MOVES = {
   'Грудь': ['Жим лёжа в Смите','Сведение рук в кроссовере','Разводка гантелей лёжа','Отжимания от пола','Жим в тренажёре сидя'],
   'Спина': ['Становая тяга','Тяга гантелей с упором грудью','Подтягивания в гравитроне','Тяга одной рукой в блоке','Тяга верхнего блока обратным хватом'],
@@ -121,6 +135,7 @@ function drawPlan() {
 }
 
 function createPlan() {
+  if(state.editingWorkoutId!=null) return;
   if (state.program.length) return;
   const empty = plan.findIndex(d => !d.exercises.length);
   if (empty !== -1) {
@@ -138,6 +153,7 @@ function createPlan() {
     })
   }));
   if (!writeBatch({[STORAGE_KEYS.PROGRAM]:program, [builderKey]:[blankDay()]})) return;
+  setProgramVersion(JSON.stringify(program));
   state.program = program;
   state.activeDay = program[0].day;
   plan = null;
@@ -199,3 +215,13 @@ function initBuilder() {
     drawPlan();
   };
 }
+
+export {
+  drawPlan,
+  formatGroups,
+  initBuilder,
+  moveKey,
+  movesFor,
+  setCounter,
+  showSetCount
+};

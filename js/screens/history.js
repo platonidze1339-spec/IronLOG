@@ -1,3 +1,28 @@
+import { HistoryData } from '../history-data.js';
+import { HistoryDB } from '../history-db.js';
+import { switchTab } from '../navigation.js';
+import { HistoryList } from './history-list.js';
+import { experimentEnabled } from './labs.js';
+import { updateProfileUI } from './profile.js';
+import { ratingLabel, workoutRating } from './recovery.js';
+import { STORAGE_KEYS, state } from '../state.js';
+import { commitHistory, saveDrafts } from '../storage.js';
+import { sanitizeExercises, writeKey } from '../local-store.js';
+import {
+  escapeHtml,
+  formatDateRU,
+  formatDurationShort,
+  formatISODate,
+  getTodayISO,
+  getWeekMonday,
+  parseISODateLocal,
+  showConfirmModal,
+  showToast,
+  usesChecks
+} from '../utils.js';
+import { setError, workoutRevision } from '../workout-model.js';
+import { withHistoryLock } from '../write-queue.js';
+
 // =========================================================================
 // ЭКРАН 2: ИСТОРИЯ + КАРТА АКТИВНОСТИ
 // =========================================================================
@@ -163,6 +188,10 @@ function renderHistoryScreen() {
 }
 
 let calendarDate = null;
+function resetCalendar(){ calendarDate=null; }
+function advanceCalendar(previous,today){
+  if(calendarDate===previous) calendarDate=today;
+}
 function monthData(iso) {
   const d=parseISODateLocal(iso), y=d.getFullYear(), m=d.getMonth();
   const first=new Date(y,m,1), length=new Date(y,m+1,0).getDate();
@@ -179,10 +208,15 @@ function monthData(iso) {
   }
   return {first,length,prefix,days,count,sets,kg,seconds};
 }
+function lastCalendarMonth(){
+  const today=getTodayISO();
+  const newest=HistoryData.index(state.history).newest[0]?.date;
+  return (newest>today?newest:today).slice(0,7);
+}
 function moveMonth(delta) {
   const d=parseISODateLocal(calendarDate||getTodayISO());
   const target=formatISODate(new Date(d.getFullYear(),d.getMonth()+delta,1));
-  if (target>getTodayISO()) return;
+  if (delta>0 && target.slice(0,7)>lastCalendarMonth()) return;
   const dates=[...monthData(target).days.keys()].sort();
   calendarDate=dates.pop() || (target.slice(0,7)===getTodayISO().slice(0,7)?getTodayISO():target);
   renderCalendar();
@@ -214,13 +248,13 @@ function renderCalendar() {
   }).join('');
   document.getElementById('monthPanel').innerHTML=`
     <div class="cal-toolbar"><h3 aria-live="polite">${month[0].toUpperCase()+month.slice(1)} <span>${first.getFullYear()}</span></h3>
-      <button data-move="today">Сегодня</button><button data-move="-1" aria-label="Предыдущий месяц">‹</button><button data-move="1" aria-label="Следующий месяц" ${prefix>=today.slice(0,7)?'disabled':''}>›</button></div>
+      <button data-move="today">Сегодня</button><button data-move="-1" aria-label="Предыдущий месяц">‹</button><button data-move="1" aria-label="Следующий месяц" ${prefix>=lastCalendarMonth()?'disabled':''}>›</button></div>
     <div class="cal-stats"><div>Тренировки<b>${count}</b></div><div>Подходы<b>${sets}</b></div><div>Тоннаж, кг<b>${kg.toLocaleString('ru-RU')}</b></div><div>Время<b>${seconds?formatDurationShort(seconds):'—'}</b></div></div>
     <div class="cal-absences">${absenceCounts}</div>
     <div class="cal-layout"><div><div class="cal-grid">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<small>'+d+'</small>').join('')}${cells}</div>
     <div class="cal-key">Подходы <i></i>до 10 <i></i>11–18 <i></i>19+</div></div>
     <div class="cal-detail" aria-live="polite"><h4>${calendarDate===today?'Сегодня · ':''}${formatDateRU(calendarDate)}</h4>
-    ${items||absenceControls(calendarDate)}</div></div>`;
+    ${items||(calendarDate<=today?absenceControls(calendarDate):'')}</div></div>`;
 }
 function initCalendar() {
   const root=document.getElementById('activityCalendar'), panel=document.getElementById('monthPanel');
@@ -305,6 +339,8 @@ function initHistoryEvents() {
     if (action === 'toggle-history') {
       HistoryList.expand(id,true);
     } else if (action === 'edit-history') {
+      if(HistoryDB.remoteEditId() && !state.editingWorkoutId)
+        return showToast('В другой вкладке есть незавершённая правка. Заверши её или обнови страницу для продолжения.','info');
       const workout = state.history.find(w => w.id === id);
       if (!workout) return;
       if (!state.editingWorkoutId) state.editPrevDay = state.activeDay;
@@ -338,3 +374,12 @@ function initHistoryEvents() {
     }
   });
 }
+
+export {
+  advanceCalendar,
+  initHistoryEvents,
+  renderActivityHeatmap,
+  renderCalendar,
+  renderHistoryScreen,
+  resetCalendar
+};

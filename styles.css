@@ -170,7 +170,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* Навигация */
 /* Зимняя тема */
 .winter-scene { display:none; }
-.winter body { background:radial-gradient(ellipse at 87% 0%,#124c5080,transparent 58%),radial-gradient(ellipse at 0% 40%,#202e5c70,transparent 55%),#07111f; background-attachment:fixed; }
 .winter .glass-panel { background:#081627f5; border-color:#284056; }
 .winter .bg-card,.winter .program-day,.winter #helpGuide details,.winter #helpNews article { background-color:#101f33; border-color:#243c52; }
 .winter main .bg-surfaceInput,.winter .bp button[aria-pressed=false],.winter .bp-list button { background-color:#091627; border-color:#243c52; }
@@ -702,10 +701,12 @@ html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
 .winter #toastInner { max-width:calc(100vw - 32px); width:max-content; white-space:normal; text-align:center; }
 
 /* Северное сияние */
-.winter body {
+.winter body { isolation:isolate; background:#090f20; }
+.winter body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
   background:radial-gradient(ellipse at 92% 6%,#11484888,transparent 52%),
              radial-gradient(ellipse at 0% 40%,#47388155,transparent 55%),#090f20;
-  background-attachment:fixed;
+
 }
 .winter .winter-scene,.winter:not(.festive) .winter-scene {
   background:#191f43 url('./aurora.svg') center/100% 100% no-repeat;
@@ -1280,3 +1281,36 @@ html[data-theme=white] #helpGuide details[open] {border-color:var(--faq-ring)}
 html[data-theme=white] :is(#helpGuide summary::after,#helpNews li::marker) {color:var(--accent-text)}
 html[data-theme=white] #tab-faq p,html[data-theme=white] #helpNews article ul {color:var(--faq-muted)}
 html.winter #helpGuide summary::after {color:var(--ice)}
+
+body:has(#rescue)>[hidden]{display:none!important}
+#rescue{width:min(100%,32rem);margin:auto;padding:28px 20px;display:grid;gap:14px;color:var(--faq-text);line-height:1.55}
+#rescue h1{font-size:23px;font-weight:800}
+#rescue p{font-size:14px;color:var(--faq-muted)}
+#rescue button{padding:12px;border:1px solid var(--faq-ring);border-radius:14px;background:var(--faq-selected);font-weight:700}
+#rescue #rescueRetry{background:var(--action);color:var(--action-ink)}
+
+html:has(#profileDrawer:not([inert])) { overflow:hidden; }
+
+#updateBar[hidden],.share-backup[hidden],#checkUpdate[hidden]{display:none}
+#updateBar{
+  position:fixed;z-index:48;inset:auto 12px calc(88px + env(safe-area-inset-bottom));
+  margin:auto;max-width:440px;padding:14px 16px;box-shadow:0 10px 38px #0003;
+  background:var(--bg-card);color:var(--faq-text);border:1px solid var(--faq-ring);
+  border-radius:18px;font-size:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+#updateBar div{display:flex;gap:8px;margin-left:auto}
+#updateBar button,.share-backup{border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700;min-height:42px}
+#updateLater,.share-backup{background:var(--faq-selected);color:var(--faq-text);border:1px solid var(--faq-ring)}
+#updateNow{background:var(--action);color:var(--action-ink)}
+#updateNow:disabled{opacity:.55}
+body.training-now #updateBar{display:none}
+
+#tab-program .export-csv{background:var(--faq-selected);color:var(--faq-text);padding:10px 14px;border:1px solid var(--faq-ring);border-radius:12px;font-size:13px;font-weight:750}
+#csvForm label{display:block;font-size:13px;font-weight:650;margin-top:12px;min-width:0}
+#csvForm select,#csvForm input[type=date]{display:block;width:100%;min-width:0;margin-top:5px;border:1px solid var(--faq-ring);border-radius:12px;background:var(--bg-input);color:var(--faq-text);padding:9px;font-size:16px;min-height:44px}
+#csvForm fieldset{min-width:0}
+#csvWarm{accent-color:var(--action);vertical-align:middle;width:18px;height:18px}
+.csv-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#csvSave{background:var(--action);color:var(--action-ink)}
+#csvSave:disabled{opacity:.45}
+#csvCount{margin:16px 0 4px}

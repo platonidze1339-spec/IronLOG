@@ -1,3 +1,12 @@
+import { switchTab } from '../navigation.js';
+import { initBuilder } from './builder.js';
+import { closeProfileDrawer } from './profile.js';
+import { renderEmptySetupTabs } from './workout.js';
+import { state } from '../state.js';
+import { changeProgram } from '../storage.js';
+import { PROGRAM_TEMPLATES } from '../templates.js';
+import { escapeHtml, findExerciseIdByName, newId, showConfirmModal, showToast } from '../utils.js';
+
 // =========================================================================
 // КАТАЛОГ ГОТОВЫХ ПРОГРАММ (ОБЩИЕ + ОТДЕЛЬНЫЙ БЛОК «ДЛЯ ЖЕНЩИН» ВНИЗУ)
 // =========================================================================
@@ -81,17 +90,19 @@ function applyProgramTemplate(templateId) {
   const tpl = PROGRAM_TEMPLATES.find(t => t.id === templateId);
   if (!tpl) return;
 
-  const doApply = () => {
-    stopEditing();
-    linkHistoryToProgram();
+  if(state.editingWorkoutId!=null) return showToast('Сначала заверши редактирование тренировки','info');
+  const doApply = async () => {
+    if(!await changeProgram(()=>{
+    const previous=state.program;
     state.program = JSON.parse(JSON.stringify(tpl.days));
     const stamp = newId('d');
     state.program.forEach((d, i) => { d.day = `${stamp}_${i}`; });
-    ensureProgramIntegrity();
+    for(const d of state.program) for(const ex of d.exercises)
+      if(!ex.id) ex.id=findExerciseIdByName(ex.name,state.program,[]) ||
+        findExerciseIdByName(ex.name,previous,state.history) || newId('ex');
     state.activeDay = state.program[0] ? state.program[0].day : null;
     state.drafts = {};
-    saveProgram();
-    saveDrafts();
+    })) return;
     closeProfileDrawer();
     switchTab('workout');
     showToast(`Программа «${tpl.name}» установлена! 🔥`);
@@ -132,3 +143,5 @@ function initTemplateEvents() {
     });
   });
 }
+
+export { buildTemplatesCardsHtml, initTemplateEvents };

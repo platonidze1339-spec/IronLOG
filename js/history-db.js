@@ -1,9 +1,30 @@
+import { STORAGE_KEYS, state } from './state.js';
+import {
+  blockedKeys,
+  historyConflict,
+  isObject,
+  programVersion,
+  sanitizeHistory,
+  setProgramVersion,
+  storageWarning,
+  writeBatch
+} from './local-store.js';
+import { notifyCommit } from './store-events.js';
+import { newId, showToast } from './utils.js';
+
 // Порядок записей сохраняется независимо от даты тренировки.
 const HistoryDB = (() => {
-  let db, revision, ranks, base;
+  let db, revision, ranks, base, remoteEdit=null;
   const marker='ironlog_idb_v1';
 
-  function connect() {
+  let opening,obsolete=false;
+  async function connect(){
+    if(obsolete) throw Error('Schema changed');
+    if(db) return;
+    if(!opening) opening=openDatabase().finally(()=>{opening=null;});
+    return opening;
+  }
+  function openDatabase() {
     return new Promise((resolve,reject)=>{
       const req=indexedDB.open('ironlog-history',2);
       req.onblocked=()=>showToast('Закрой другие вкладки IronLog для обновления базы.','info');
@@ -15,17 +36,26 @@ const HistoryDB = (() => {
       req.onerror=()=>reject(req.error);
       req.onsuccess=()=>{
         db=req.result;
-        db.onversionchange=()=>{db.close(); storageWarning('База обновлена в другой вкладке. Скачай JSON и обнови страницу.');};
-        db.onclose=()=>storageWarning('База недоступна. Скачай JSON и обнови страницу.');
+        db.onversionchange=()=>{obsolete=true;req.result.close();db=null; storageWarning('База обновлена в другой вкладке. Скачай JSON и обнови страницу.');};
+        db.onclose=()=>{if(db===req.result) db=null;};
         resolve();
       };
     });
   }
 
   // Проверка версии и изменение записей выполняются в одной транзакции.
-  function transact(mode,run) {
+  async function transact(mode,run) {
+    if(!db) await connect();
+    let tx;
+    try {tx=db.transaction(['meta','workouts'],mode);}
+    catch(error){
+      // Повторяем только открытие транзакции, до первой операции записи.
+      if(error.name!=='InvalidStateError'||obsolete) throw error;
+      db=null;
+      await connect();
+      tx=db.transaction(['meta','workouts'],mode);
+    }
     return new Promise((resolve,reject)=>{
-      const tx=db.transaction(['meta','workouts'],mode);
       const meta=tx.objectStore('meta'), rows=tx.objectStore('workouts');
       let result, failure, rollback;
       tx.oncomplete=()=>resolve(result);
@@ -79,6 +109,41 @@ const HistoryDB = (() => {
         } else {
           known[id]=remote[id];
           state.drafts[id]=structuredClone(remote[id]);
+        }
+      }
+      return true;
+    });
+  }
+
+  function syncView(safe){
+    return enqueue(async()=>{
+      if(!safe()) return false;
+      const generation=writes;
+      const snapshot=await transact('readonly',(version,rows,meta)=>{
+        if(version===undefined) throw Error('History missing');
+        return {version,rows:version===revision?null:rows.getAll(),session:meta.get('session')};
+      });
+      if(!safe()||generation!==writes) return false;
+      if(snapshot.rows){
+        const records=snapshot.rows.result.sort((a,b)=>b.rank-a.rank);
+        ranks=new Map(records.map(r=>[r.id,r.rank]));
+        state.history=records.map(r=>r.item);
+        revision=snapshot.version;
+      }
+      // Не принимаем чужую правку за свою базовую версию.
+      const session=snapshot.session.result;
+      remoteEdit=session[EDIT]??null;
+      if(!remoteEdit && state.editingWorkoutId==null) base[EDIT]=null;
+      const remote=session[DRAFT],known=base[DRAFT];
+      for(const id of new Set([...Object.keys(known),...Object.keys(remote)])){
+        if(!same(state.drafts[id],known[id])||same(remote[id],known[id])) continue;
+        // syncView запускается только вне тренировки и не заменяет изменённый локально ввод.
+        if(Object.hasOwn(remote,id)){
+          known[id]=remote[id];
+          state.drafts[id]=structuredClone(remote[id]);
+        } else {
+          delete known[id];
+          delete state.drafts[id];
         }
       }
       return true;
@@ -145,20 +210,24 @@ const HistoryDB = (() => {
 
   async function persistNow({session,local}){
     const result=await transact('readwrite',(_rev,_rows,meta,onAbort,current)=>{
+      if(STORAGE_KEYS.PROGRAM in local &&
+         (localStorage.getItem(STORAGE_KEYS.PROGRAM)!==programVersion || !same(current[DRAFT],base[DRAFT]))) return null;
       const next=stage(current,session,meta);
       if(!next) return null;
       storeLocal(local,onAbort);
       return next;
     });
     if(!result) return historyConflict();
+    if(STORAGE_KEYS.PROGRAM in local) setProgramVersion(JSON.stringify(local[STORAGE_KEYS.PROGRAM]));
     base=result;
+    notifyCommit(STORAGE_KEYS.PROGRAM in local?'all':'draft');
     return true;
   }
 
-  function storeLocal(changes,onAbort){
+  function storeLocal(changes,onAbort,restoring=false){
     if(!Object.keys(changes).length) return;
     const old=Object.keys(changes).map(k=>[k,localStorage.getItem(k),JSON.stringify(changes[k])]);
-    if(!writeBatch(changes)) throw Error('Local write failed');
+    if(!writeBatch(changes,restoring)) throw Error('Local write failed');
     onAbort(()=>{
       for(const [k,value,next] of old){
         if(localStorage.getItem(k)!==next) continue;
@@ -168,34 +237,66 @@ const HistoryDB = (() => {
     });
   }
 
-  async function init() {
+  async function init(repair=false) {
     await connect();
     const legacy=localStorage.getItem(STORAGE_KEYS.HISTORY);
     const raw=[DRAFT,EDIT].map(k=>localStorage.getItem(k));
     let copied=false;
     const migrated=await transact('readwrite',(version,rows,meta,_,current)=>{
       if(current===undefined){
-        const drafts=JSON.parse(raw[0]??'{}'),edit=JSON.parse(raw[1]??'null');
         const valid=d=>isObject(d)&&Array.isArray(d.exercises)&&d.exercises.every(e=>isObject(e)&&Array.isArray(e.sets)&&e.sets.every(isObject));
-        if(!isObject(drafts)||!Object.values(drafts).every(valid)||(edit!==null&&!valid(edit?.draft))) throw Error('Invalid draft');
+        function parseLegacy(value,check,fallback){
+          if(value===null) return fallback;
+          try {
+            const data=JSON.parse(value);
+            if(!check(data)) throw Error('Invalid draft');
+            return data;
+          } catch(error) {
+            if(!repair) throw error;
+            meta.put(raw,'legacySessionBeforeRepair');
+            return fallback;
+          }
+        }
+        const drafts=parseLegacy(raw[0],v=>isObject(v)&&Object.values(v).every(valid),{});
+        const edit=parseLegacy(raw[1],v=>v===null||valid(v?.draft),null);
         meta.add({[DRAFT]:drafts,[EDIT]:edit},'session');
         copied=true;
       }
       if(version!==undefined) return false;
-      if(localStorage.getItem(marker)) throw Error('Missing database');
-      const list=JSON.parse(legacy??'[]');
-      if(!Array.isArray(list)||list.some(w=>!isObject(w)||!Array.isArray(w.exercises)||
-          w.exercises.some(e=>!isObject(e)||!Array.isArray(e.sets)||e.sets.some(s=>!isObject(s)))))
-        throw Error('Invalid legacy history');
+      if(localStorage.getItem(marker)&&!repair) throw Error('Missing database');
+      const count=rows.count();
+      let list;
+      try{
+        list=JSON.parse(legacy??'[]');
+        if(!Array.isArray(list)||list.some(w=>!isObject(w)||!Array.isArray(w.exercises)||
+            w.exercises.some(e=>!isObject(e)||!Array.isArray(e.sets)||e.sets.some(s=>!isObject(s)))))
+          throw Error('Invalid legacy history');
+      }catch(error){
+        if(!repair) throw error;
+        meta.put(legacy,'legacyHistoryBeforeRepair');
+        list=[];
+      }
       const seen=new Set();
       const clean=sanitizeHistory(list);
       for(const w of clean){
         if(seen.has(w.id)) w.id=newId('w');
         seen.add(w.id);
       }
-      replace(rows,clean);
-      meta.put(1,'revision');
-      return true;
+      const migration={used:false};
+      count.onsuccess=()=>{
+        // Отсутствие ревизии не означает, что история пуста.
+        if(count.result){
+          if(!repair) return rows.transaction.abort();
+          meta.put(Date.now(),'revision');
+          return;
+        }
+        try{
+          replace(rows,clean);
+          meta.put(1,'revision');
+          migration.used=true;
+        }catch{rows.transaction.abort();}
+      };
+      return migration;
     });
     await readNow();
     const check=await transact('readonly',(_,rows,meta)=>meta.get('session'));
@@ -205,7 +306,7 @@ const HistoryDB = (() => {
       if(raw[i]!==null && localStorage.getItem(key)===raw[i]) localStorage.removeItem(key);
     });
     // Старую копию удаляем только после успешного чтения новой базы.
-    if(migrated && legacy!==null && localStorage.getItem(STORAGE_KEYS.HISTORY)===legacy)
+    if(migrated?.used && legacy!==null && localStorage.getItem(STORAGE_KEYS.HISTORY)===legacy)
       localStorage.removeItem(STORAGE_KEYS.HISTORY);
     localStorage.setItem(marker,'1');
     if(localStorage.getItem(STORAGE_KEYS.HISTORY)!==null)
@@ -224,11 +325,14 @@ const HistoryDB = (() => {
     if(before!==state.history) return historyConflict();
     const result=await transact('readwrite',(version,rows,meta,onAbort,current)=>{
       if(version!==revision) return null;
+      if(!backup && STORAGE_KEYS.PROGRAM in local &&
+          (localStorage.getItem(STORAGE_KEYS.PROGRAM)!==programVersion || !same(current[DRAFT],base[DRAFT]))) return null;
       const next=stage(current,session,meta,!!backup);
       if(!next) return null;
       let order;
       if(backup){
         meta.put(backup,'beforeImport');
+        if(blockedKeys.size) meta.put(Object.fromEntries([...blockedKeys].map(k=>[k,localStorage.getItem(k)])),'corruptBeforeImport');
         order=replace(rows,list);
       } else if(append){
         const item=list[0],rank=(ranks.get(before[0]?.id)||0)+1;
@@ -247,16 +351,41 @@ const HistoryDB = (() => {
         order=()=>removed.forEach(id=>ranks.delete(id));
       }
       meta.put(version+1,'revision');
-      storeLocal(local,onAbort);
+      storeLocal(local,onAbort,!!backup);
       return {order,version:version+1,next};
     });
     if(!result) return historyConflict();
+    if(STORAGE_KEYS.PROGRAM in local) setProgramVersion(JSON.stringify(local[STORAGE_KEYS.PROGRAM]));
     base=result.next;
-    if(backup) ranks=result.order;
+    if(backup){
+      for(const key of Object.keys(local)) blockedKeys.delete(key);
+      ranks=result.order;
+    }
     else result.order();
     revision=result.version;
     state.history=list;
+    notifyCommit(backup?'import':STORAGE_KEYS.PROGRAM in local?'all':'history');
     return true;
   }
-  return {init,read,save,persist,refreshInactiveDrafts,session:()=>structuredClone(base)};
+  // Аварийный импорт не загружает повреждённые записи в рабочую модель.
+  async function recoverBackup(list,values){
+    const {session,local}=split(values);
+    await transact('readwrite',(version,rows,meta,onAbort,current)=>{
+      const old=rows.getAll();
+      const raw=Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('ironlog_')&&k!=='ironlog_sync_signal').map(k=>[k,localStorage.getItem(k)]));
+      old.onsuccess=()=>meta.put({rows:old.result,session:current,version,raw},'beforeRepairImport');
+      replace(rows,list);
+      meta.put(session,'session');
+      meta.put(Number.isSafeInteger(version)?version+1:Date.now(),'revision');
+      storeLocal(local,onAbort,true);
+    });
+    notifyCommit('import');
+    return true;
+  }
+  function hasLocalChanges(){
+    return !same(state.drafts,base[DRAFT])||state.editingWorkoutId!=null;
+  }
+  return {hasLocalChanges,remoteEditId:()=>remoteEdit?.workoutId,recoverBackup,init,read,save,persist,syncView,idle:()=>tail,refreshInactiveDrafts,session:()=>structuredClone(base)};
 })();
+
+export { HistoryDB };

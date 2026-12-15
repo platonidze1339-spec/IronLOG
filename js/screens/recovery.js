@@ -1,12 +1,26 @@
+import { HistoryData } from '../history-data.js';
+import { renderHistoryScreen } from './history.js';
+import { experimentEnabled, syncLabTabs } from './labs.js';
+import { focusedDay, renderWorkoutScreen } from './workout.js';
+import { STORAGE_KEYS, state } from '../state.js';
+import { commitHistory, getActiveDraft, saveDrafts } from '../storage.js';
+import { writeKey } from '../local-store.js';
+import { escapeHtml, exerciseIds, getTodayISO, hasSetData, sameExercise } from '../utils.js';
+import { withHistoryLock } from '../write-queue.js';
+
 function weightSuggestion(ex,recentHistory=null,date=getTodayISO()) {
   if (state.settings.weightHints !== true || state.editingWorkoutId) return '';
+  const ids=exerciseIds(ex);
   const matches = [];
   for (const w of recentHistory || HistoryData.index(state.history).newest) {
     if (w.date>date) continue;
-    const found = w.exercises.filter(x=>normName(x.name)===normName(ex.name));
+    const found = w.exercises.filter(x=>sameExercise(x,ex.name,ids));
     if (!found.length) continue;
-    if (found.length!==1 || matches[0]?.date===w.date) return '';
-    matches.push({date:w.date, sets:found[0].sets.filter(s=>!s.isWarmup)});
+    if (found.length!==1) return '';
+    const sets=found[0].sets.filter(s=>!s.isWarmup);
+    if(!sets.some(hasSetData)) continue;
+    if(matches[0]?.date===w.date) return '';
+    matches.push({date:w.date,sets});
     if (matches.length===2) break;
   }
   if (matches.length!==2 || matches[0].sets.length<2 || matches[0].sets.length!==matches[1].sets.length) return '';
@@ -189,3 +203,13 @@ function drawRecoveryOverview() {
     }
   };
 }
+
+export {
+  initTrainingOptions,
+  ratingLabel,
+  renderRecoveryScreen,
+  renderSessionRecovery,
+  syncTrainingOptions,
+  weightSuggestion,
+  workoutRating
+};

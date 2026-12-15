@@ -597,3 +597,5 @@ const PROGRAM_TEMPLATES = [
     ]
   }
 ];
+
+export { MUSCLE_GROUPS, PROGRAM_TEMPLATES };

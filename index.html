@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d10" />
   <script>
     try {
       const prefs = JSON.parse(localStorage.getItem('ironlog_settings_v1') || '{}');
       const theme = prefs.theme || (prefs.winterTheme ? 'winter' : 'default');
       document.documentElement.classList.toggle('winter', theme==='winter');
-      if (['white','winter'].includes(theme)) document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.toggle('dark',theme!=='white');
+      document.documentElement.dataset.theme=['white','winter'].includes(theme)?theme:'default';
+      document.querySelector('meta[name="theme-color"]').content=theme==='white'?'#f8f9f8':theme==='winter'?'#081627':'#0c0d10';
     } catch {}
   </script>
   <title>IRON LOG — Дневник силовых тренировок</title>
 
   <!-- PWA и полноэкранный режим iOS / Android -->
-  <meta name="theme-color" content="#0c0d10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,12 +29,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="./vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="./tailwind.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-primary selection:text-black">
 
+  <section id="updateBar" hidden aria-label="Обновление IronLog">
+    <strong id="updateText" role="status">Доступно обновление IronLog</strong>
+    <div><button id="updateLater" type="button">Позже</button><button id="updateNow" type="button">Обновить</button></div>
+  </section>
   <p id="storageWarning" role="alert" hidden></p>
   <!-- Верхняя навигация -->
   <header class="sticky top-0 z-40 app-header border-b border-borderSubtle pt-[env(safe-area-inset-top)]">
@@ -386,10 +391,11 @@
         </div>
       </div>
 
+      <p id="programLock" class="rec-note" hidden>Чтобы изменить программу, заверши или отмени правку тренировки. Резервные копии доступны ниже.</p>
       <div id="programEditorList" class="space-y-4"></div>
 
       <div class="bg-card rounded-2xl border border-borderSubtle p-4 sm:p-5 space-y-3">
-        <h3 class="text-base font-extrabold text-white">Резервное копирование (JSON)</h3>
+        <h3 class="text-base font-extrabold text-white">Копии и экспорт</h3>
         <p class="text-xs text-zinc-400 leading-relaxed">
           Все данные (программа, история тренировок, профиль и журнал веса) хранятся локально на устройстве и доступны без интернета.
         </p>
@@ -397,6 +403,8 @@
           <button type="button" id="exportDataBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-primary hover:bg-primaryHover text-black font-extrabold text-xs sm:text-sm transition">
             Скачать JSON
           </button>
+          <button type="button" class="export-csv">Экспорт CSV</button>
+          <button type="button" class="share-backup" hidden>Поделиться JSON</button>
           <label class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-surfaceInput hover:bg-cardHover border border-borderSubtle text-white font-bold text-xs sm:text-sm text-center cursor-pointer transition">
             Загрузить JSON
             <input type="file" id="importDataInput" accept=".json,application/json" class="hidden" />
@@ -419,6 +427,7 @@
           <details><summary>Как составить свой план по дням?</summary><p>Если программы ещё нет, нажми «Составить свою программу». Кнопками − и + выбери число дней. Назови каждый день, нажми на группу мышц и выбери упражнения или впиши свои. Стрелки меняют порядок, а − и + под названием задают число подходов. Добавь хотя бы одно упражнение на каждый день и нажми «Создать программу».</p></details>
           <details><summary>Как изменить программу или заменить упражнение?</summary><p>В «Программе» нажми «Редактировать» у нужного дня или сразу для всего плана. Правки сохраняются автоматически. Кнопка «Заменить» здесь меняет план на будущее. На экране тренировки замена действует только для этой записи.</p><p>Сначала предлагаются варианты на ту же мышцу. Можешь поменять группу или ввести аналог вручную. При замене в самой тренировке приложение предупредит перед сбросом заполненных подходов.</p></details>
           <details><summary>Как работают два таймера?</summary><p>«Время» на экране тренировки считает длительность занятия. «Отдых» во время занятия или «Таймер» в шапке отсчитывает отдых между подходами. Включи автозапуск, если хочешь запускать отдых отметкой выполненного подхода.</p></details>
+          <details><summary>Почему таймер не прозвучал после разблокировки?</summary><p>Браузер может приостановить звук в фоне. Если с окончания отдыха прошло больше двух секунд, IronLog пропустит запоздавший сигнал. Оставшееся время пересчитывается при возврате в приложение.</p></details>
         </section>
         <section>
           <h3>Подходы и показатели</h3>
@@ -428,6 +437,7 @@
           <details><summary>Как считаются подходы и тоннаж?</summary><p>Во время занятия в итог идут отмеченные рабочие подходы. За два подхода по 60 кг × 8 счётчик покажет 480 кг после первой галочки и 960 кг после второй. Разминка в итог не входит. В упражнениях без отягощения достаточно указать повторы.</p><p>При сохранении можно зачесть все заполненные рабочие подходы или только отмеченные. В старых тренировках без галочек по-прежнему учитываются заполненные строки.</p></details>
           <details><summary>Как вернуть удалённый подход?</summary><p>После удаления заполненной строки нажми «Отменить» внизу экрана. Вернуть можно последний удалённый подход до выхода из тренировки.</p></details>
           <details><summary>Чем отличаются «Прогресс» и «Объём»?</summary><p>В «Прогрессе» выбери упражнение и сравни результаты по датам, включая максимальный вес, расчётный 1ПМ и тоннаж. «Объём» показывает число рабочих подходов по группам мышц за выбранную неделю.</p></details>
+          <details><summary>Почему на графике есть пропуски?</summary><p>Если вес не записан, для этой тренировки нет точки веса или 1ПМ. Тоннаж упражнения показывается только при указанном весе всех рабочих подходов. Когда во всей истории нет веса, выбраны повторы. Карточки показывают лучшие результаты за подход и за тренировку, а также максимум рабочих подходов за тренировку.</p></details>
         </section>
         <section>
           <h3>Настройки и навигация</h3>
@@ -471,12 +481,25 @@
           <details><summary>Что означают ИМТ и средний вес за 7 дней?</summary><p>ИМТ — индекс массы тела. Для расчёта вес в килограммах делится на квадрат роста в метрах. В журнале веса линия среднего показывает среднее по доступным измерениям за семь дней. Пропущенные дни не считаются нулями.</p></details>
           <details><summary>Где посмотреть свободное место?</summary><p>Открой профиль → Настройки → Хранилище. Браузер оценивает объём и квоту всего сайта, включая кеш. Постоянное хранение может снизить риск автоматического удаления данных. Оно не защищает от ручной очистки или потери устройства. Регулярно скачивай JSON.</p></details>
           <details><summary>Сколько тренировок можно хранить?</summary><p>Фиксированного лимита нет. С v18.3 каждая тренировка хранится отдельно в IndexedDB. Место ограничено браузером и устройством. Перед очисткой данных сайта сохрани JSON-копию. Облачной синхронизации нет.</p></details>
-          <details><summary>Как перенести данные на другой телефон?</summary><p>Записи хранятся в этом браузере на устройстве. В разделе «Программа» нажми «Скачать JSON» и сохрани файл отдельно. На новом устройстве выбери «Загрузить JSON». Импорт заменяет текущие данные, поэтому сначала сделай их копию. Автоматической синхронизации нет.</p></details>
+          <details><summary>Как обновить приложение?</summary><p>Когда обновление загрузится, выбери «Обновить» или «Позже». После тренировки можно повторить проверку в настройках. Если открыто несколько вкладок, каждая предложит обновить страницу отдельно.</p></details>
+          <details><summary>Как выгрузить тренировки в Excel?</summary><p>Открой «Программа» → «Экспорт CSV». Оставь даты пустыми для всей истории. Записи идут от ранних к поздним. Если в тренировке есть отмеченные рабочие подходы, выгружаются только они. Без галочек учитываются заполненные подходы. Разминка включается отдельно. При переименовании используется название из программы или последняя запись в истории. Черновики не входят. Для русской версии Excel выбери формат Excel (RU). Журнал веса выгружается отдельно. Для переноса дневника используй JSON.</p></details>
+          <details><summary>Как отправить резервную копию?</summary><p>Нажми «Поделиться JSON» в программе или настройках. Файл содержит личные данные и дневник тренировок. Выбирай только доверенного получателя. Если отправка недоступна, скачай JSON.</p></details>
+          <details><summary>Как перенести данные на другой телефон?</summary><p>Записи хранятся в этом браузере на устройстве. В разделе «Программа» нажми «Скачать JSON» и сохрани файл отдельно. На новом устройстве выбери «Загрузить JSON». Импорт заменяет текущие данные, поэтому сначала сделай их копию. Вкладки одного браузера синхронизируются локально. Между устройствами данные переносятся через JSON.</p></details>
         </section>
       </div>
       <div id="helpNews" hidden>
         <h3>История обновлений</h3>
         <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+        <article><b>v19.0.4</b><div><h4>Таймер и мобильный интерфейс</h4><ul><li>Отложенный звук, дата взвешивания и защита отправки JSON.</li></ul></div></article>
+        <article><b>v19.0.3</b><div><h4>CSV и история упражнений</h4><ul><li>Сортировка подходов, учёт переименований и прошлых рабочих весов.</li></ul></div></article>
+        <article><b>v19.0.2</b><div><h4>Синхронизация и обновления</h4><ul><li>Обновление превью между вкладками и сохранение ресурсов открытой версии.</li></ul></div></article>
+        <article><b>v19.0.1</b><div><h4>История и восстановление</h4><ul><li>Сохранение связей упражнений и аварийный импорт JSON.</li></ul></div></article>
+        <article><b>v19.0</b><div><h4>Дневник в таблицах</h4><ul><li>Экспорт CSV с фильтрами и отдельной выгрузкой журнала веса.</li></ul></div></article>
+        <article><b>v18.8</b><div><h4>Обновления, копии и вкладки</h4><ul><li>Обновление PWA с отсрочкой, отправка JSON и синхронизация вкладок.</li></ul></div></article>
+        <article><b>v18.7.4</b><div><h4>Мобильный интерфейс</h4><ul><li>Группировка ввода, календарь после полуночи, навигация и таймер.</li></ul></div></article>
+        <article><b>v18.7.3</b><div><h4>Прогресс и история упражнений</h4><ul><li>Связи после переименования, рекорды по повторам и график выбранной недели.</li></ul></div></article>
+        <article><b>v18.7.2</b><div><h4>Восстановление данных</h4><ul><li>Аварийный экспорт и восстановление, исправление выбора упражнения в разделе «Сила».</li></ul></div></article>
+        <article><b>v18.7.1</b><div><h4>Автосохранение и недельный тренд</h4><ul><li>Общая очередь записи, исправление недельного тренда, контраста FAQ и оценок восстановления.</li></ul></div></article>
         <article><b>v18.7</b><div><h4>Темы и статистика тренировки</h4><ul><li>Общие переменные цветов, защита диалогов и пересчёт изменённого упражнения.</li></ul></div></article>
         <article><b>v18.6</b><div><h4>Черновики и хранилище</h4><ul><li>Черновики в IndexedDB, проверка занятого места и экспорт копии из настроек.</li></ul></div></article>
         <article><b>v18.5</b><div><h4>Окна и управление с клавиатуры</h4><ul><li>Отмена через Escape и возврат фокуса. Обработчики разделены по экранам.</li></ul></div></article>
@@ -554,7 +577,7 @@
 
   <!-- ==================== БОКОВАЯ ПАНЕЛЬ «ПРОФИЛЬ» ==================== -->
   <div id="profileBackdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm transition-opacity"></div>
-  <aside id="profileDrawer"
+  <aside id="profileDrawer" inert role="dialog" aria-modal="true" aria-label="Профиль и настройки"
     class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-card border-l border-borderSubtle shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
     <div class="px-4 sm:px-5 py-4 border-b border-borderSubtle flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -620,6 +643,9 @@
           <p id="storageEstimate" class="rec-note" aria-live="polite"></p>
           <p id="storageStatus" class="rec-note"></p>
           <button type="button" id="storagePersist" class="season-switch" hidden>Запросить постоянное хранение</button>
+          <button type="button" id="checkUpdate" class="season-switch" hidden>Проверить обновления</button>
+          <button type="button" class="season-switch share-backup" hidden>Поделиться JSON</button>
+          <button type="button" class="season-switch export-csv">Экспорт CSV</button>
           <button type="button" id="storageExport" class="season-switch">Скачать копию JSON</button>
         </div>
       </section>
@@ -867,6 +893,22 @@
   </div>
 
   <div id="undoSet" role="status" hidden><span></span><button type="button">Отменить</button></div>
+  <dialog id="csvDialog" class="save-dialog" aria-labelledby="csvTitle">
+    <h2 id="csvTitle">Экспорт CSV</h2>
+    <p>Для анализа в таблицах. Для восстановления дневника скачай JSON.</p>
+    <form id="csvForm">
+      <label>Данные<select id="csvSource"><option value="sets">Подходы из истории</option><option value="weight">Журнал веса</option></select></label>
+      <div class="csv-range"><label>С<input type="date" id="csvFrom"></label><label>По<input type="date" id="csvTo"></label></div>
+      <fieldset id="csvOptions">
+        <label>Упражнение<select id="csvMove"></select></label>
+        <label><input type="checkbox" id="csvWarm" checked> Включить разминку</label>
+      </fieldset>
+      <label>Формат<select id="csvFormat"><option value=",">CSV · запятая</option><option value=";">Excel (RU) · точка с запятой</option></select></label>
+      <p id="csvCount" role="status"></p>
+      <button id="csvSave" type="submit">Скачать CSV</button>
+      <button id="csvClose" type="button">Отмена</button>
+    </form>
+  </dialog>
   <dialog id="chooseSets" class="save-dialog" aria-labelledby="chooseTitle">
     <h2 id="chooseTitle">Подходы без галочки</h2><p></p>
     <form method="dialog">
@@ -891,33 +933,6 @@
       <button type="submit" autofocus>Понятно</button>
     </form>
   </dialog>
-  <script src="./js/release.js"></script>
-  <script src="./js/templates.js"></script>
-  <script src="./js/state.js"></script>
-  <script src="./js/workout-model.js"></script>
-  <script src="./js/pwa.js"></script>
-  <script src="./js/utils.js"></script>
-  <script src="./js/write-queue.js"></script>
-  <script src="./js/history-db.js"></script>
-  <script src="./js/history-data.js"></script>
-  <script src="./js/storage.js"></script>
-  <script src="./js/backup.js"></script>
-  <script src="./js/screens/templates-catalog.js"></script>
-  <script src="./js/screens/profile.js"></script>
-  <script src="./js/screens/builder.js"></script>
-  <script src="./js/screens/modals.js"></script>
-  <script src="./js/timers.js"></script>
-  <script src="./js/navigation.js"></script>
-  <script src="./js/standards.js"></script>
-  <script src="./js/screens/labs.js"></script>
-  <script src="./js/screens/recovery.js"></script>
-  <script src="./js/screens/workout.js"></script>
-  <script src="./js/screens/history-list.js"></script>
-  <script src="./js/screens/history.js"></script>
-  <script src="./js/screens/progress.js"></script>
-  <script src="./js/screens/volume.js"></script>
-  <script src="./js/screens/program.js"></script>
-  <script src="./js/screens/faq.js"></script>
-  <script src="./js/app.js"></script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

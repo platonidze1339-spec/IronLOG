@@ -1,3 +1,23 @@
+import { HistoryData } from '../history-data.js';
+import { state } from '../state.js';
+import {
+  calcExerciseStats,
+  chartAccent,
+  chartColor,
+  escapeHtml,
+  formatDateRU,
+  idsForName,
+  isCountedSet,
+  normName,
+  parseReps,
+  parseWeight,
+  sameExercise,
+  usesChecks
+} from '../utils.js';
+import { Chart } from '../charts.js';
+
+let progressChartInstance = null;
+
 // =========================================================================
 // ЭКРАН 3: ПРОГРЕСС (ТОЛЬКО УПРАЖНЕНИЯ ТЕКУЩЕЙ ПРОГРАММЫ + ДОБАВЛЕННЫЕ ТОБОЙ)
 // =========================================================================
@@ -38,15 +58,18 @@ function renderProgressScreen() {
     if (prevVal && names.includes(prevVal)) select.value = prevVal;
   }
 
+  updateProgressChartAndPRs();
+}
+
+function showProgressMetric(metric,repsOnly){
   document.querySelectorAll('.metric-btn').forEach(btn => {
-    const active = btn.dataset.metric === state.progressMetric;
+    btn.disabled=repsOnly && btn.dataset.metric!=='maxReps';
+    const active = btn.dataset.metric === metric;
     btn.setAttribute('aria-pressed',String(active));
     btn.className = active
       ? 'metric-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-primary text-black border border-primary transition'
       : 'metric-btn py-2 px-2 rounded-xl text-xs font-bold bg-surfaceInput text-zinc-400 border border-borderSubtle hover:text-white transition';
   });
-
-  updateProgressChartAndPRs();
 }
 
 function updateProgressChartAndPRs() {
@@ -54,10 +77,18 @@ function updateProgressChartAndPRs() {
   const emptyEl = document.getElementById('chartEmptyState');
   const chartCont = document.getElementById('chartContainer');
 
+  const cards=['prMaxWeight','prBest1RM','prMaxTonnage'].map(id=>document.getElementById(id));
+  function records(labels,values){
+    cards.forEach((card,i)=>{
+      card.previousElementSibling.textContent=labels[i];
+      card.textContent=values[i];
+    });
+  }
+  const weights=['Макс. вес','Лучший 1ПМ','Макс. тоннаж'];
+  if(progressChartInstance){progressChartInstance.destroy();progressChartInstance=null;}
   if (!exName) {
-    document.getElementById('prMaxWeight').textContent = '—';
-    document.getElementById('prBest1RM').textContent = '—';
-    document.getElementById('prMaxTonnage').textContent = '—';
+    showProgressMetric(state.progressMetric,false);
+    records(weights,['—','—','—']);
     emptyEl.textContent = 'Выбери готовую программу или добавь упражнения в свой день, чтобы отслеживать прогресс.';
     emptyEl.classList.remove('hidden');
     chartCont.classList.add('hidden');
@@ -68,32 +99,55 @@ function updateProgressChartAndPRs() {
   let prMaxWeight = 0, prBest1RM = 0, prMaxTonnage = 0;
 
   const ids = idsForName(exName);
+  // У временной замены может быть собственная история под прежним названием.
+  if(!ids.size){
+    const draftIds=new Set();
+    for(const day of state.program){
+      for(const ex of state.drafts[day.day]?.exercises||[]){
+        if(ex.exId && normName(ex.name)===normName(exName)) draftIds.add(ex.exId);
+      }
+    }
+    if(draftIds.size===1) ids.add(draftIds.values().next().value);
+  }
   const sorted = HistoryData.index(state.history).oldest;
   sorted.forEach(w => {
     const found = w.exercises.filter(ex => sameExercise(ex, exName, ids));
     if (found.length) {
-      const stats = calcExerciseStats(found.flatMap(ex=>ex.sets), usesChecks(w.exercises));
+      const checked=usesChecks(w.exercises);
+      const work=found.flatMap(ex=>ex.sets).filter(s=>isCountedSet(s,checked)&&parseReps(s.reps)>0);
+      const stats=calcExerciseStats(work,checked);
+      const complete=work.every(s=>parseWeight(s.weight)>0);
       if (stats.maxReps > 0) {
         if (stats.maxWeight > prMaxWeight) prMaxWeight = stats.maxWeight;
         if (stats.best1RM > prBest1RM) prBest1RM = stats.best1RM;
-        if (stats.tonnage > prMaxTonnage) prMaxTonnage = stats.tonnage;
+        if (complete && stats.tonnage > prMaxTonnage) prMaxTonnage = stats.tonnage;
         points.push({
           date: formatDateRU(w.date),
-          maxWeight: stats.maxWeight,
-          best1RM: stats.best1RM,
-          tonnage: stats.tonnage,
+          maxWeight: stats.maxWeight||null,
+          best1RM: stats.best1RM||null,
+          tonnage: complete?stats.tonnage:null,
+          totalReps:work.reduce((n,set)=>n+parseReps(set.reps),0),
+          count:work.length,
           maxReps: stats.maxReps
         });
       }
     }
   });
 
-  document.getElementById('prMaxWeight').textContent = prMaxWeight > 0 ? `${prMaxWeight} кг` : '—';
-  document.getElementById('prBest1RM').textContent = prBest1RM > 0 ? `${prBest1RM} кг` : '—';
-  document.getElementById('prMaxTonnage').textContent = prMaxTonnage > 0 ? `${Math.round(prMaxTonnage).toLocaleString('ru-RU')} кг` : '—';
-
-  if (points.length === 0 || typeof Chart === 'undefined') {
-    emptyEl.textContent = typeof Chart === 'undefined'
+  const repsOnly=points.length>0 && prMaxWeight===0;
+  const metric=repsOnly?'maxReps':state.progressMetric;
+  showProgressMetric(metric,repsOnly);
+  if(repsOnly){
+    const best=key=>points.reduce((n,p)=>Math.max(n,p[key]),0);
+    records(['За подход','За занятие','Подходов за занятие'],
+      [best('maxReps')+' повт.',best('totalReps')+' повт.',best('count')]);
+  }else{
+    const kg=n=>n>0?n.toLocaleString('ru-RU')+' кг':'—';
+    records(weights,[kg(prMaxWeight),kg(prBest1RM),kg(prMaxTonnage)]);
+  }
+  const noMetric=points.length>0 && points.every(p=>p[metric]==null);
+  if (noMetric || points.length === 0 || typeof Chart === 'undefined') {
+    emptyEl.textContent = noMetric ? 'Для тоннажа укажи вес во всех рабочих подходах упражнения.' : typeof Chart === 'undefined'
       ? 'График станет доступен после первого запуска с интернетом.'
       : 'Недостаточно данных для графика. Сохрани хотя бы одну тренировку с рабочими подходами в этом упражнении.';
     emptyEl.classList.remove('hidden');
@@ -104,15 +158,13 @@ function updateProgressChartAndPRs() {
   emptyEl.classList.add('hidden');
   chartCont.classList.remove('hidden');
 
-  // Упражнение без отягощения: показываем повторы
-  const metric = prMaxWeight === 0 ? 'maxReps' : state.progressMetric;
   const labels = points.map(p => p.date);
   const data = points.map(p => p[metric]);
   const metricLabels = { maxWeight: 'Макс. вес (кг)', best1RM: 'Расчётный 1ПМ (кг)', tonnage: 'Тоннаж (кг)', maxReps: 'Макс. повторов в подходе' };
   const lineColor = metric === 'best1RM' ? chartAccent(1,true) : chartAccent();
 
   const ctx = document.getElementById('progressChart').getContext('2d');
-  if (progressChartInstance) progressChartInstance.destroy();
+
 
   progressChartInstance = new Chart(ctx, {
     type: 'line',
@@ -121,6 +173,7 @@ function updateProgressChartAndPRs() {
       datasets: [{
         label: metricLabels[metric],
         data,
+        spanGaps:false,
         borderColor: lineColor,
         backgroundColor: metric === 'best1RM' ? chartAccent(0.14,true) : chartAccent(0.14),
         borderWidth: 3,
@@ -167,3 +220,5 @@ function initProgressEvents() {
     });
   });
 }
+
+export { initProgressEvents, renderProgressScreen, updateProgressChartAndPRs };

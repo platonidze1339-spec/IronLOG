@@ -1,3 +1,20 @@
+import { HistoryData, exerciseCatalog, historyStats } from '../history-data.js';
+import { glassMotion, switchTab } from '../navigation.js';
+import { moveKey } from './builder.js';
+import { openProfileDrawer } from './profile.js';
+import { workoutRating } from './recovery.js';
+import { benchmarks, repStandards } from '../standards.js';
+import { state } from '../state.js';
+import {
+  calcEpley1RM,
+  escapeHtml,
+  getWeekKeyFromISO,
+  isCountedSet,
+  parseReps,
+  parseWeight,
+  usesChecks
+} from '../utils.js';
+
 function experimentEnabled(key){
   return state.settings.sideMenu===true && state.settings[key+'Enabled']===true;
 }
@@ -50,13 +67,16 @@ function benchmarkKey(name){
   return Object.keys(benchmarks).find(id=>moveKey(benchmarks[id][0])===key);
 }
 function strengthRecords(){
-  const records=new Map();
+  const records=new Map(),byId=new Map();
   const id=name=>benchmarkKey(name)||'custom:'+moveKey(name);
   function include(name,group){
     const key=id(name);
     if(!records.has(key))records.set(key,{name,group,score:0,weight:0,reps:1});
   }
-  state.program.forEach(d=>d.exercises.forEach(ex=>include(ex.name,'В программе')));
+  state.program.forEach(d=>d.exercises.forEach(ex=>{
+    include(ex.name,'В программе');
+    if(ex.id) byId.set(ex.id,records.get(id(ex.name)));
+  }));
   for(const key of [...lifts,'shoulder-press','bent-over-row','pull-ups','dips','push-ups','romanian-deadlift','sled-leg-press','lat-pulldown','barbell-curl']){
     include(benchmarks[key][0],'База и классика');
   }
@@ -66,9 +86,9 @@ function strengthRecords(){
   for(const w of state.history){
     const checked=usesChecks(w.exercises);
     for(const ex of w.exercises){
-      const record=records.get(id(ex.name));
+      const record=byId.get(ex.exId)||records.get(id(ex.name));
       if(!record)continue;
-      const bodyweight=Object.hasOwn(repStandards,benchmarkKey(ex.name));
+      const bodyweight=Object.hasOwn(repStandards,benchmarkKey(record.name));
       for(const s of ex.sets)if(isCountedSet(s,checked)){
         if(bodyweight && !parseWeight(s.weight)) add(record,parseReps(s.reps));
         else if(!bodyweight && parseReps(s.reps)<=10)add(record,calcEpley1RM(s.weight,s.reps),parseWeight(s.weight),parseReps(s.reps));
@@ -130,7 +150,8 @@ function renderStrength(preserve=false){
       <a target="_blank" rel="noopener" href="https://strengthlevel.com/strength-standards/${key}/kg">Strength Level · Intermediate ↗</a>`;
   }
   ex.onchange=()=>{
-    const r=records[ex.selectedIndex];
+    const r=records.find(item=>moveKey(item.name)===ex.value);
+    if(!r) return;
     key=benchmarkKey(r.name);
     body=Object.hasOwn(repStandards,key);
     get('weightWrap').hidden=body;
@@ -153,6 +174,7 @@ function renderStrength(preserve=false){
 }
 
 function awardData(){
+  const catalog=historyStats(exerciseCatalog);
   let count=0,sets=0,reps=0,kg=0,minutes=0,notes=0,logged=0;
   const moves=new Set(),weeks=new Set(),months=new Set();
   for(const w of state.history){
@@ -165,7 +187,7 @@ function awardData(){
     for(const ex of w.exercises){
       const work=ex.sets.filter(s=>isCountedSet(s,checked));
       if(!work.length)continue;
-      moves.add(moveKey(ex.name));if(ex.note?.trim())notes++;
+      moves.add(catalog.key(ex));if(ex.note?.trim())notes++;
       for(const s of work)reps+=Math.max(0,parseReps(s.reps)||0);
     }
   }
@@ -195,3 +217,12 @@ function renderAwards(){
   root.querySelectorAll('[data-filter-award]').forEach(b=>b.onclick=()=>show(b.dataset.filterAward));
   show('all');
 }
+
+export {
+  experimentEnabled,
+  renderAwards,
+  renderStrength,
+  syncLabTabs,
+  tabAvailable,
+  visibleTabs
+};

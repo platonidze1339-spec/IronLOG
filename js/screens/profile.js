@@ -1,3 +1,28 @@
+import { historyStats } from '../history-data.js';
+import { renderStrength } from './labs.js';
+import { buildTemplatesCardsHtml } from './templates-catalog.js';
+import { state } from '../state.js';
+import { normalizeWeightLog, saveProfile, saveWeightLog } from '../storage.js';
+import { validBodyWeight, validDateISO } from '../local-store.js';
+import { TabSync } from '../sync.js';
+import {
+  calcExerciseStats,
+  chartAccent,
+  chartColor,
+  escapeHtml,
+  formatDateRU,
+  formatDateShortRU,
+  formatDurationShort,
+  getExerciseMuscle,
+  getTodayISO,
+  parseWeight,
+  showToast,
+  usesChecks
+} from '../utils.js';
+import { Chart } from '../charts.js';
+
+let weightChartInstance = null;
+
 // =========================================================================
 // ЖУРНАЛ СОБСТВЕННОГО ВЕСА + 7-ДНЕВНАЯ СКОЛЬЗЯЩАЯ СРЕДНЯЯ
 // =========================================================================
@@ -31,7 +56,7 @@ function computeWeightSeriesWithAvg7() {
 
 function addOrUpdateWeightEntry(dateISO, rawWeight, syncToProfile = true) {
   const w = Math.round(parseWeight(rawWeight) * 10) / 10;
-  if (!dateISO || w <= 0 || w > 400) return false;
+  if (!validDateISO(dateISO) || !validBodyWeight(rawWeight) || w<=0) return false;
 
   const idx = state.weightLog.findIndex(item => item.date === dateISO);
   if (idx !== -1) state.weightLog[idx].weight = w;
@@ -245,17 +270,44 @@ function updateProfileUI() {
   document.getElementById('profWorkoutsCount').textContent = state.history.length;
 }
 
-function openProfileDrawer(targetTab = 'info') {
+function refreshWeightDate(){
+  const input=document.getElementById('weightLogDate');
+  if(!input.value || !input.dataset.manual) input.value=getTodayISO();
+}
+
+let drawerFocus=null;
+const drawerSiblings=new Set();
+function openProfileDrawer(targetTab = 'info', trigger=document.activeElement) {
+  const panel=document.getElementById('profileDrawer');
+  if(panel.inert){
+    drawerFocus=trigger;
+    panel.inert=false;
+    for(const node of document.body.children){
+      if(node.matches('#profileDrawer,#profileBackdrop,dialog,script,#toast,#storageWarning')||node.inert) continue;
+      drawerSiblings.add(node);
+      node.inert=true;
+    }
+  }
   updateProfileUI();
-  const dateInput = document.getElementById('weightLogDate');
-  if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+  refreshWeightDate();
 
   document.getElementById('profileBackdrop').classList.remove('hidden');
   document.getElementById('profileDrawer').classList.remove('translate-x-full');
   switchProfileDrawerTab(targetTab);
+  document.getElementById('closeProfileBtn').focus({preventScroll:true});
 }
 
 function closeProfileDrawer() {
+  const panel=document.getElementById('profileDrawer');
+  if(panel.inert) return;
+  panel.inert=true;
+  TabSync.resume();
+  for(const node of drawerSiblings) node.inert=false;
+  drawerSiblings.clear();
+  delete document.getElementById('weightLogDate').dataset.manual;
+  if(drawerFocus?.closest('dialog:not([open])')) drawerFocus=document.getElementById('menuOpen');
+  if(drawerFocus?.isConnected) drawerFocus.focus({preventScroll:true});
+  drawerFocus=null;
   document.getElementById('profileBackdrop').classList.add('hidden');
   document.getElementById('profileDrawer').classList.add('translate-x-full');
 }
@@ -336,6 +388,13 @@ function renderLifetimeStats() {
 
 
 function initProfileEvents() {
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]') &&
+       !document.getElementById('profileDrawer').inert){
+      e.preventDefault();
+      closeProfileDrawer();
+    }
+  });
   document.getElementById('storageExport').onclick=()=>document.getElementById('exportDataBtn').click();
   document.getElementById('storagePersist').onclick=async e=>{
     const button=e.currentTarget;
@@ -361,6 +420,7 @@ function initProfileEvents() {
     e.preventDefault();
     const prevWeight = state.profile.weight;
     const newWeight = document.getElementById('profWeight').value.trim();
+    if(newWeight && !validBodyWeight(newWeight)) return showToast('Укажи вес больше нуля и до 400 кг','error');
     state.profile = {
       sex: document.getElementById("profSex").value,
       name: document.getElementById('profName').value.trim(),
@@ -379,15 +439,22 @@ function initProfileEvents() {
   });
 
   // Журнал собственного веса
-  document.getElementById('weightLogDate').value = getTodayISO();
+  const weightDate=document.getElementById('weightLogDate');
+  refreshWeightDate();
+  weightDate.oninput=weightDate.onchange=()=>{weightDate.dataset.manual=weightDate.value?'1':'';};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshWeightDate()});
+  window.addEventListener('pageshow',refreshWeightDate);
   document.getElementById('weightLogForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    refreshWeightDate();
     const dateVal = document.getElementById('weightLogDate').value || getTodayISO();
     const weightVal = document.getElementById('weightLogInput').value;
     if (!addOrUpdateWeightEntry(dateVal, weightVal, true)) {
       showToast('Введи корректный вес в кг', 'error');
       return;
     }
+    delete weightDate.dataset.manual;
+    refreshWeightDate();
     document.getElementById('weightLogInput').value = '';
     updateProfileUI();
     renderWeightLogUI();
@@ -443,3 +510,13 @@ async function renderStorageInfo(){
     request.hidden=saved || typeof navigator.storage.persist!=='function';
   } catch { /* Экспорт доступен и без StorageManager. */ }
 }
+
+export {
+  closeProfileDrawer,
+  computeWeightSeriesWithAvg7,
+  initProfileEvents,
+  openProfileDrawer,
+  previousWeightWeek,
+  refreshWeightDate,
+  updateProfileUI
+};

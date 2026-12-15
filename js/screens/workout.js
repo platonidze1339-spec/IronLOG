@@ -1,3 +1,41 @@
+import { HistoryData, getLastExerciseHistory, getMatchingPrevSet } from '../history-data.js';
+import { drawPlan } from './builder.js';
+import { advanceCalendar, renderActivityHeatmap, renderCalendar } from './history.js';
+import { deleteDayById, openDayModal, openExerciseModal, openSwapModal } from './modals.js';
+import { refreshWeightDate, updateProfileUI } from './profile.js';
+import { renderSessionRecovery, weightSuggestion } from './recovery.js';
+import { buildTemplatesCardsHtml } from './templates-catalog.js';
+import { renderVolumeScreen } from './volume.js';
+import { state, timerState } from '../state.js';
+import {
+  appendWorkout,
+  commitHistory,
+  ensureProgramIntegrity,
+  flushDraftInput,
+  getActiveDraft,
+  getDayById,
+  makeDraftExercise,
+  saveDrafts,
+  scheduleDraftInput,
+  stopEditing
+} from '../storage.js';
+import { historyConflict } from '../local-store.js';
+import { TabSync } from '../sync.js';
+import { startTimer, stopTimer, updateSessionTimerUI, updateTimerUI } from '../timers.js';
+import {
+  calcExerciseStats,
+  escapeHtml,
+  formatDurationShort,
+  formatISODate,
+  getExerciseMuscle,
+  getTodayISO,
+  newId,
+  showToast,
+  workoutTotals
+} from '../utils.js';
+import { setError, snapshotExercises, workoutRevision } from '../workout-model.js';
+import { withHistoryLock } from '../write-queue.js';
+
 // =========================================================================
 // ЭКРАН 1: ТРЕНИРОВКА
 // =========================================================================
@@ -19,6 +57,11 @@ function renderEmptySetupTabs() {
 }
 
 let focusedDay = null;
+function resetWorkoutFocus(){
+  focusedDay=null;
+  document.body.classList.remove('training-now');
+  document.getElementById('undoSet').hidden=true;
+}
 
 function enterSession() {
   const draft = getActiveDraft();
@@ -33,6 +76,7 @@ function enterSession() {
 }
 
 function leaveSession() {
+  flushDraftInput();
   focusedDay = null;
   renderWorkoutScreen();
   window.scrollTo(0,0);
@@ -53,7 +97,8 @@ function dayPreview(draft,title) {
   </article>`;
 }
 
-function renderWorkoutScreen() {
+function renderWorkoutScreen(passive=false) {
+  TabSync.resume();
   ensureProgramIntegrity();
 
   if (state.editingWorkoutId || !state.program.length || focusedDay !== String(state.activeDay)) focusedDay = null;
@@ -83,7 +128,9 @@ function renderWorkoutScreen() {
   emptySetupEl.classList.add('hidden');
   activeAreaEl.classList.remove('hidden');
 
-  const draft = getActiveDraft();
+  const draft = passive===true && state.activeDay!=null
+    ? state.drafts[state.activeDay] || {date:getTodayISO(),startedAt:null,exercises:getDayById(state.activeDay).exercises.map(makeDraftExercise)}
+    : getActiveDraft();
   if (!draft) return;
 
   const dayCardsHtml = state.program.map(d => {
@@ -151,7 +198,7 @@ function renderWorkoutScreen() {
         </button>
       </div>
     `;
-    updateWorkoutSummary();
+    updateWorkoutSummary(null,draft);
     updateSessionTimerUI();
     return;
   }
@@ -315,8 +362,7 @@ function refreshExerciseCard(exIdx) {
 
 // Полный рендер пересчитывает все упражнения. При вводе обновляется только одно.
 const workoutStatsCache=new WeakMap();
-function updateWorkoutSummary(changedIndex=null) {
-  const draft = getActiveDraft();
+function updateWorkoutSummary(changedIndex=null, draft=getActiveDraft()) {
   if (!draft) return;
 
   let doneWorking = 0, totalWorking = 0, totalTonnage = 0;
@@ -581,10 +627,26 @@ function winterBannerFor(date) {
   };
 }
 
-function initWinterBanner() {
+function initDayRefresh() {
+  let previous=getTodayISO();
   let midnight;
   function refresh() {
     const now = new Date();
+    const today=formatISODate(now);
+    if(previous!==today){
+      advanceCalendar(previous,today);
+      previous=today;
+      refreshWeightDate();
+      if(state.activeTab==='history'){
+        renderCalendar();
+        if(!document.getElementById('mapPanel').hidden) renderActivityHeatmap();
+      }
+      if(state.activeTab==='volume') renderVolumeScreen();
+      if(state.activeTab==='workout' && !state.editingWorkoutId && focusedDay===null && state.drafts[state.activeDay]){
+        const draft=getActiveDraft();
+        if(draft) document.getElementById('workoutDate').value=draft.date;
+      }
+    }
     const scene = winterBannerFor(now);
     document.documentElement.classList.toggle('festive',scene.festive);
     document.getElementById('seasonKicker').textContent = scene.kicker;
@@ -594,6 +656,7 @@ function initWinterBanner() {
     midnight = setTimeout(refresh,next-now+100);
   }
   refresh();
+  window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
 }
 
@@ -616,6 +679,7 @@ function initWorkoutEvents() {
       openDayModal('add');
     } else if (action === 'edit-day') {
       e.stopPropagation();
+      if(state.editingWorkoutId!=null) return showToast('Сначала заверши редактирование записи','info');
       openDayModal('edit', dayId);
     } else if (action === 'delete-day') {
       e.stopPropagation();
@@ -640,6 +704,21 @@ function initWorkoutEvents() {
 
   // Экран 1: Упражнения и подходы
   const exerciseListEl = document.getElementById('exerciseList');
+  // При нажатии галочки saveDrafts запишет ввод и отметку вместе.
+  // Если клик отменён, остаются таймер ввода, pagehide и visibilitychange.
+  let pressingDone=false;
+  exerciseListEl.addEventListener('pointerdown',e=>{
+    pressingDone=!!e.target.closest('[data-action="toggle-done"]');
+  });
+  const clearPress=()=>{pressingDone=false;};
+  window.addEventListener('pointerup',clearPress,true);
+  window.addEventListener('pointercancel',clearPress,true);
+  window.addEventListener('blur',clearPress);
+  exerciseListEl.addEventListener('focusout',e=>{
+    if(!pressingDone && !e.relatedTarget?.closest?.('[data-action="toggle-done"]')) flushDraftInput();
+  });
+  window.addEventListener('pagehide',flushDraftInput);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) flushDraftInput();});
   exerciseListEl.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
@@ -668,7 +747,7 @@ function initWorkoutEvents() {
 
     if (field === 'note') {
       draft.exercises[exIdx].note = input.value;
-      saveDrafts();
+      scheduleDraftInput(field);
     } else if (field === 'weight' || field === 'reps' || field === 'rir') {
       const setIdx = parseInt(input.dataset.setIdx, 10);
       if (draft.exercises[exIdx].sets[setIdx]) {
@@ -679,7 +758,7 @@ function initWorkoutEvents() {
           set.done=false;
           refreshSetButton(exIdx,setIdx,set);
         }
-        saveDrafts();
+        scheduleDraftInput(field);
         if (field !== 'rir') updateWorkoutSummary(exIdx);
       }
     }
@@ -713,3 +792,12 @@ function initWorkoutEvents() {
     showToast('Редактирование отменено', 'info');
   });
 }
+
+export {
+  focusedDay,
+  initDayRefresh,
+  initWorkoutEvents,
+  renderEmptySetupTabs,
+  renderWorkoutScreen,
+  resetWorkoutFocus
+};
