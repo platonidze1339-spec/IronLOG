@@ -92,10 +92,14 @@ function dayPreview(draft,title) {
     </div><ol>${rows}</ol></article>`;
 }
 
+const FMT_TODAY_HEADING = new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'});
 function updateTrainingHeading(){
   const time=document.getElementById('todayLabel');
-  time.dateTime=getTodayISO();
-  time.textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  const todayISO=getTodayISO();
+  if (time.dateTime!==todayISO) {
+    time.dateTime=todayISO;
+    time.textContent=FMT_TODAY_HEADING.format(new Date());
+  }
   document.getElementById('planActions').hidden=!!state.program.length || !!state.editingWorkoutId;
   document.getElementById('editPlan').hidden=!state.program.length || !!state.editingWorkoutId;
 }
@@ -274,7 +278,7 @@ function exerciseCardHtml(draft,exIdx,recentHistory) {
       }
 
       return `
-        <div class="set-entry p-2 rounded-xl border border-borderSubtle/70 bg-surfaceInput/80 transition-all ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
+        <div class="set-entry p-2 rounded-xl border border-borderSubtle/70 bg-surfaceInput/80 transition-colors ${isWarmup ? 'set-row-warmup' : ''} ${s.done ? 'set-row-done' : ''}">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <button type="button" data-action="toggle-warmup" data-ex-idx="${exIdx}" data-set-idx="${setIdx}"
               title="${isWarmup ? 'Разминочный (нажми для переключения на рабочий)' : 'Рабочий (нажми для переключения на разминочный)'}"
@@ -424,11 +428,18 @@ function updateWorkoutSummary(changedIndex=null, draft=getActiveDraft()) {
     if (rmEl) rmEl.textContent = stats.best1RM > 0 ? `${stats.best1RM} кг` : '—';
   });
 
-  document.getElementById('statSetsDone').textContent = doneWorking;
-  document.getElementById('statSetsTotal').textContent = totalWorking;
-  document.getElementById('statTonnage').textContent = Math.round(totalTonnage).toLocaleString('ru-RU');
-  const pct = totalWorking > 0 ? Math.round((doneWorking / totalWorking) * 100) : 0;
-  document.getElementById('workoutProgressBar').style.width = `${pct}%`;
+  const doneEl = document.getElementById('statSetsDone');
+  const totalEl = document.getElementById('statSetsTotal');
+  const tonEl = document.getElementById('statTonnage');
+  const barEl = document.getElementById('workoutProgressBar');
+  const doneStr = String(doneWorking);
+  const totalStr = String(totalWorking);
+  const tonStr = Math.round(totalTonnage).toLocaleString('ru-RU');
+  const pctWidth = (totalWorking > 0 ? Math.round((doneWorking / totalWorking) * 100) : 0) + '%';
+  if (doneEl.textContent !== doneStr) doneEl.textContent = doneStr;
+  if (totalEl.textContent !== totalStr) totalEl.textContent = totalStr;
+  if (tonEl.textContent !== tonStr) tonEl.textContent = tonStr;
+  if (barEl.style.width !== pctWidth) barEl.style.width = pctWidth;
 }
 
 function addSet(exIdx) {
@@ -535,7 +546,7 @@ function setLabelClasses(set) {
               }`;
 }
 function setCheckClasses(set) {
-  return `w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border transition-all active:scale-90 ${
+  return `w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border transition-colors active:scale-90 ${
                 set.done
                   ? (set.isWarmup ? 'bg-warmup border-warmup text-white' : 'bg-primary border-primary text-black shadow-glow-set')
                   : 'bg-card border-borderSubtle text-zinc-500 hover:border-zinc-500'
@@ -749,10 +760,10 @@ function initWorkoutEvents() {
   let pressingDone=false;
   exerciseListEl.addEventListener('pointerdown',e=>{
     pressingDone=!!e.target.closest('[data-action="toggle-done"]');
-  });
+  },{passive:true});
   const clearPress=()=>{pressingDone=false;};
-  window.addEventListener('pointerup',clearPress,true);
-  window.addEventListener('pointercancel',clearPress,true);
+  window.addEventListener('pointerup',clearPress,{capture:true,passive:true});
+  window.addEventListener('pointercancel',clearPress,{capture:true,passive:true});
   window.addEventListener('blur',clearPress);
   exerciseListEl.addEventListener('focusout',e=>{
     if(!pressingDone && !e.relatedTarget?.closest?.('[data-action="toggle-done"]')) flushDraftInput();

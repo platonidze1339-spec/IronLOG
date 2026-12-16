@@ -2,7 +2,9 @@
 // ТАЙМЕР ДЛИТЕЛЬНОСТИ ТРЕНИРОВКИ (СЕССИИ)
 // =========================================================================
 
+let lastSessionClock = null, lastSessionRunning = null, lastPreviewEl = null, lastPreviewText = null;
 function updateSessionTimerUI() {
+  if (typeof document !== 'undefined' && document.hidden) return;
   if (state.editingWorkoutId) {
     const saved = state.history.find(item => item.id === state.editingWorkoutId);
     document.getElementById('statDuration').textContent = saved?.durationSec ? formatDurationClock(saved.durationSec) : '';
@@ -11,13 +13,24 @@ function updateSessionTimerUI() {
   const draft = state.activeDay == null ? null : state.drafts[String(state.activeDay)];
   const running = !!draft?.startedAt;
   const time = running ? formatDurationClock(Math.floor((Date.now() - draft.startedAt) / 1000)) : '';
-  const toggle = document.getElementById('sessionTimerToggle');
-  toggle.disabled = running;
-  toggle.title = running ? 'Время тренировки' : 'Запустить таймер тренировки';
-  document.getElementById('focusClock').textContent = time || 'Старт';
-  document.getElementById('sessionTimerReset').hidden = !running;
+  const clockText = time || 'Старт';
+  if (lastSessionRunning !== running) {
+    lastSessionRunning = running;
+    const toggle = document.getElementById('sessionTimerToggle');
+    toggle.disabled = running;
+    toggle.title = running ? 'Время тренировки' : 'Запустить таймер тренировки';
+    document.getElementById('sessionTimerReset').hidden = !running;
+  }
+  if (lastSessionClock !== clockText) {
+    lastSessionClock = clockText;
+    document.getElementById('focusClock').textContent = clockText;
+  }
   const preview = document.getElementById('previewClock');
-  if (preview) preview.textContent = time;
+  if (preview && (preview !== lastPreviewEl || lastPreviewText !== time)) {
+    lastPreviewEl = preview;
+    lastPreviewText = time;
+    preview.textContent = time;
+  }
 }
 
 // =========================================================================
@@ -52,6 +65,7 @@ const beepWindowMs=2000;
 // iOS разрешает звук только если контекст создан или разбужен по касанию
 async function unlockAudio() {
   if (!isRestTimerEnabled()) return;
+  if (audioCtx && audioCtx.state==='running') return audioCtx;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -92,6 +106,7 @@ function formatTimer(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+let lastTimerPreset = null;
 function updateTimerUI() {
   const formatted = formatTimer(timerState.secondsLeft);
   document.getElementById('headerTimerText').classList.toggle('ios-running',timerState.running);
@@ -99,8 +114,11 @@ function updateTimerUI() {
   dial.textContent = formatted;
   const fraction = Math.min(1, timerState.secondsLeft / Math.max(1, timerState.defaultSeconds));
   dial.style.setProperty('--elapsed', (100*fraction)+'%');
-  for(const btn of document.querySelectorAll('.timer-preset-btn')){
-    btn.setAttribute('aria-pressed',String(Number(btn.dataset.preset)===timerState.defaultSeconds));
+  if (lastTimerPreset !== timerState.defaultSeconds) {
+    lastTimerPreset = timerState.defaultSeconds;
+    for(const btn of document.querySelectorAll('.timer-preset-btn')){
+      btn.setAttribute('aria-pressed',String(Number(btn.dataset.preset)===timerState.defaultSeconds));
+    }
   }
   document.getElementById('headerTimerText').textContent = timerState.running ? formatted : 'Таймер';
   document.getElementById('timerToggleBtn').textContent = timerState.running ? 'Пауза' : 'Старт';
@@ -115,10 +133,12 @@ function syncTimerTick() {
     stopTimer();
     playBeepSound(deadline);
     showToast('Время отдыха вышло! Пора к подходу 💪', 'info');
-  } else {
-    timerState.secondsLeft = remaining;
+    return;
   }
-  updateTimerUI();
+  if (remaining !== timerState.secondsLeft) {
+    timerState.secondsLeft = remaining;
+    updateTimerUI();
+  }
 }
 
 function startTimer(seconds = null) {
@@ -190,7 +210,7 @@ function initTimerEvents() {
     showToast('Время сессии сброшено', 'info');
   });
 
-  sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+  if (!document.hidden) sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
 
   // Таймер отдыха
   const timerWidget = document.getElementById('timerWidget');
@@ -228,12 +248,16 @@ function initTimerEvents() {
     updateTimerUI();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      syncTimerTick();
-      updateSessionTimerUI();
-      const draft = state.activeTab === 'workout' ? (state.editingWorkoutId ? state.editDraft : state.drafts[state.activeDay]) : null;
-      if (draft) document.getElementById('workoutDate').value = draft.date;
+    if (document.hidden) {
+      clearInterval(sessionTimerInterval);
+      sessionTimerInterval = null;
+      return;
     }
+    if (!sessionTimerInterval) sessionTimerInterval = setInterval(updateSessionTimerUI, 1000);
+    syncTimerTick();
+    updateSessionTimerUI();
+    const draft = state.activeTab === 'workout' ? (state.editingWorkoutId ? state.editDraft : state.drafts[state.activeDay]) : null;
+    if (draft) document.getElementById('workoutDate').value = draft.date;
   });
 
   for (const id of ['restTimerEnabled','profileAutoRest','autoStartTimerCheckbox']) {

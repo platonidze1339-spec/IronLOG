@@ -118,6 +118,7 @@ function navigationResponse(response,req){
   if(req.mode!=='navigate'||!response.redirected) return response;
   return new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers});
 }
+let activeCache;
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith('http')) return;
@@ -127,7 +128,7 @@ self.addEventListener('fetch',event=>{
       const versions=await clientVersions().catch(()=>null);
       version=versions?.get(bindingKey(event.clientId))||CACHE_NAME;
     }
-    const cache=await caches.open(version).catch(()=>null);
+    const cache=await (version===CACHE_NAME ? (activeCache??=caches.open(CACHE_NAME)) : caches.open(version)).catch(()=>null);
     const hit=await cache?.match(req).catch(()=>null);
     if(hit && new URL(req.url).origin===self.location.origin) return navigationResponse(hit,req);
     const network=(async()=>{

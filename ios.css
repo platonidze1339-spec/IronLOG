@@ -741,10 +741,10 @@ html[data-theme=winter] .plan-art{
   box-shadow:inset 0 1px 0 rgba(210,245,255,.14),inset 0 0 0 1px rgba(141,230,255,.20)
 }
 html[data-theme] .plan-art img{
-  filter:grayscale(1) sepia(.55) hue-rotate(46deg) saturate(1.75) brightness(.98) contrast(1.08) drop-shadow(0 6px 6px #0004)
+  filter:grayscale(1) sepia(.55) hue-rotate(46deg) saturate(1.75)
 }
 html[data-theme=winter] .plan-art img{
-  filter:grayscale(1) sepia(.5) hue-rotate(156deg) saturate(1.7) brightness(1.02) contrast(1.06) drop-shadow(0 6px 6px #0005)
+  filter:grayscale(1) sepia(.5) hue-rotate(156deg) saturate(1.7)
 }
 
 /* Общие поверхности тренировки и прогресса */
@@ -805,7 +805,7 @@ html[data-theme] #daySelector .day-strip::before{
   width:var(--slide-w,0px);background:var(--thumb);
   box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);
   transform:translate3d(var(--slide-x,0px),0,0);
-  will-change:transform,width;
+  will-change:transform;
 }
 html[data-theme=white] #daySelector .day-strip::before{
   box-shadow:0 2px 8px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9);
@@ -979,7 +979,7 @@ html[data-theme] #sessionTimerToggle:disabled #focusClock::before{
   content:"";width:6px;height:6px;border-radius:50%;background:var(--mark);
   box-shadow:0 0 8px var(--mark);animation:livePulse 1.8s ease-in-out infinite;
 }
-@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@keyframes livePulse{0%,100%{opacity:1;transform:translate3d(0,0,0) scale3d(1,1,1)}50%{opacity:.45;transform:translate3d(0,0,0) scale3d(.82,.82,1)}}
 
 html[data-theme] #tab-workout .session-summary{
   padding:14px 16px;border-radius:20px;
@@ -1100,7 +1100,7 @@ html[data-theme] #exerciseList .ex-cols .rir-label small{
 html[data-theme] #exerciseList .ex-rows{display:flex;flex-direction:column}
 html[data-theme] #tab-workout #exerciseList .set-entry{
   padding:6px 2px;margin:0;border-radius:0;border:0;background:transparent;
-  transition:background-color .18s ease,border-radius .18s ease;
+  transition:background-color .16s ease;
 }
 html[data-theme] #tab-workout #exerciseList .set-entry+.set-entry{
   border-top:1px solid color-mix(in srgb,var(--hair) 70%,transparent);
@@ -1475,7 +1475,6 @@ html[data-theme] #tab-workout #exerciseList .set-entry input::placeholder{opacit
 #monthPanel .cal-day[data-level="3"]{background:var(--light)}
 .cal-ring{display:block;color:var(--mark);stroke-width:2.7px;pointer-events:none}
 .cal-day .cal-ring{position:absolute;width:100%;height:100%;inset:0}
-#monthPanel .cal-day[data-level="3"] .cal-ring{filter:drop-shadow(0 1px 3px var(--key-glow))}
 #monthPanel .cal-day:not([data-rest="0"]){
   background:rgba(var(--day),.13);color:rgb(var(--day));box-shadow:inset 0 0 0 1px rgba(var(--day),.17);font-weight:620
 }
@@ -1690,7 +1689,7 @@ html[data-theme] :is(#historyFilterBar,.progress-switch).has-slider::before{
   width:var(--slide-w,0px);background:var(--thumb);
   box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);
   transform:translate3d(var(--slide-x,0px),0,0);
-  will-change:transform,width;
+  will-change:transform;
 }
 html[data-theme=white] :is(#historyFilterBar,.progress-switch).has-slider::before{
   box-shadow:0 2px 8px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9);
@@ -2998,4 +2997,28 @@ html[data-theme] body #themePicker.has-slider::before{transition:none}
 }
 @media(prefers-reduced-motion:reduce){
   #profileTabSettings [role=switch]::before{transition:none}
+}
+
+/* iOS GPU-изоляция и облегчение композитинга */
+.exercise-card,#historyList .hist-card,#tab-awards .award-list .goal-row,
+.plan-row,#tab-program .program-day,#exerciseList .day-preview ol,#monthPanel .cal-grid{
+  contain:layout style;
+}
+@media(max-width:767px),(pointer:coarse){
+  html[data-theme] .app-header,
+  html[data-theme] body .mobile-dock .phone-tabs::after,
+  html[data-theme] body.training-now .session-bar,
+  html[data-theme] #timerWidget,
+  html[data-theme] #toastInner:not(.bg-red-500){
+    -webkit-backdrop-filter:blur(14px) saturate(145%);
+    backdrop-filter:blur(14px) saturate(145%);
+  }
+  html[data-theme] :is(#daySelector .day-strip,#daySelector>button,#historyFilterBar,.progress-switch,#libraryFilter::after){
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--tile);
+  }
+  html[data-theme] dialog::backdrop,
+  html[data-theme] #profileBackdrop{
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,6,10,.64);
+  }
+  #tab-awards .goals-cover>svg{filter:none}
 }

@@ -18,21 +18,22 @@ html[data-theme] #toastInner.session-saved{
 }
 .finish-medal svg{width:24px;height:24px}
 .finish-burst{
-  position:absolute;z-index:-1;top:-12px;left:50%;transform:translateX(-50%);
+  position:absolute;z-index:-1;top:-12px;left:50%;transform:translate3d(-50%,0,0);
   width:min(600px,100vw);height:min(330px,50vh);overflow:hidden;
   pointer-events:none;contain:strict
 }
 .finish-burst i{
   position:absolute;top:0;left:50%;width:7px;height:12px;opacity:0;
-  background:var(--mark);border-radius:1px;clip-path:polygon(35% 0,100% 0,65% 100%,0 100%)
+  background:var(--mark);border-radius:2px;backface-visibility:hidden
 }
 .finish-burst i:nth-child(3n){background:#ffa455}
 .finish-burst i:nth-child(4n){background:#ab86ff}
 .finish-burst i:nth-child(5n){background:#3dc8ff}
 .finish-burst i:nth-child(6n+1){
-  width:14px;height:14px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
+  width:14px;height:14px;border-radius:0;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
 }
-.finish-burst i:nth-child(7n){width:6px;height:6px;clip-path:circle()}
+.finish-burst i:nth-child(7n){width:6px;height:6px;border-radius:50%}
 @media(max-width:365px){
   .finish-card{padding:10px 14px 10px 11px;gap:10px}
   .finish-card strong{font-size:15px}
@@ -40,82 +41,115 @@ html[data-theme] #toastInner.session-saved{
 }
 
 @media(prefers-reduced-motion:no-preference){
-  /* Не сдвигаем кнопки и области жестов при открытии разделов. */
-  .tab-section:not(.hidden),#progressHeader:not([hidden]),.profile-body>section:not(.hidden),
+  dialog .animate-fade-in{animation:none}
+  /* Не сдвигаем кнопки и не создаём гигантский слой на всю вкладку на iOS. */
+  #progressHeader:not([hidden]),.profile-body>section:not(.hidden),
   #helpGuide:not([hidden]),#helpNews:not([hidden]){
     animation:zl-appear .18s ease-out
   }
   @keyframes zl-appear{from{opacity:.8}to{opacity:1}}
-  @keyframes zl-rise{from{opacity:.6;transform:translateY(7px)}}
+  @keyframes zl-rise{
+    from{opacity:0;transform:translate3d(0,6px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  @keyframes zl-soft{
+    from{opacity:0;transform:translate3d(0,5px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
   @keyframes zl-pop{
-    0%{scale:.68;opacity:.3}65%{scale:1.09;opacity:1}100%{scale:1}
+    0%{opacity:.25;transform:translate3d(0,0,0) scale3d(.76,.76,1)}
+    68%{opacity:1;transform:translate3d(0,0,0) scale3d(1.06,1.06,1)}
+    100%{opacity:1;transform:translate3d(0,0,0) scale3d(1,1,1)}
   }
   @keyframes zl-shine{
-    from{transform:translateX(-150%) skewX(-23deg)}
-    to{transform:translateX(310%) skewX(-23deg)}
+    from{transform:translate3d(-150%,0,0) skewX(-23deg)}
+    to{transform:translate3d(310%,0,0) skewX(-23deg)}
   }
 
   /* Логотип собирается из трёх штрихов. */
   .brand-icon{position:relative;overflow:hidden}
   .brand-icon path{transform-box:fill-box;transform-origin:center}
-  .brand-icon path:first-child{animation:zl-pop .46s ease-out}
+  .brand-icon path:first-child{animation:zl-pop .44s ease-out}
   .brand-icon path:nth-child(2){--offset:-40px}
   .brand-icon path:nth-child(3){--offset:40px}
-  .brand-icon path+path{animation:zl-slash .36s .09s cubic-bezier(.15,.83,.3,1.22) backwards}
-  @keyframes zl-slash{from{opacity:0;transform:translateX(var(--offset))}}
+  .brand-icon path+path{animation:zl-slash .34s .09s cubic-bezier(.15,.83,.3,1.22) backwards}
+  @keyframes zl-slash{
+    from{opacity:0;transform:translate3d(var(--offset),0,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
   .brand-icon::after,.day-preview .main-action::after{
-    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;width:50%;transform:translateX(-150%);
+    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;width:50%;transform:translate3d(-150%,0,0);
     background:linear-gradient(90deg,transparent,#ffffff9c,transparent);
     animation:zl-shine .48s .34s ease-in-out
   }
   .day-preview .main-action{position:relative;overflow:hidden}
-  .day-preview .main-action::after{width:38%;opacity:.62;animation-duration:.78s;animation-delay:.28s}
+  .day-preview .main-action::after{width:38%;opacity:.62;animation-duration:.74s;animation-delay:.28s}
 
   /* Пружинит только рисунок, границы пунктов меню остаются на месте. */
   .phone-tabs button[aria-current=page] svg,
-  :is(#awardsShortcut,#faqShortcut)[aria-current=page] svg{animation:zl-nav .39s ease-out}
+  :is(#awardsShortcut,#faqShortcut)[aria-current=page] svg{animation:zl-nav .36s ease-out}
   @keyframes zl-nav{
-    0%{scale:.85}46%{scale:1.13;translate:0 -3px}76%{scale:.97;translate:0 1px}100%{scale:1;translate:0}
+    0%{transform:translate3d(0,0,0) scale3d(.86,.86,1)}
+    48%{transform:translate3d(0,-2.5px,0) scale3d(1.11,1.11,1)}
+    78%{transform:translate3d(0,.5px,0) scale3d(.98,.98,1)}
+    100%{transform:translate3d(0,0,0) scale3d(1,1,1)}
   }
   .phone-tabs [data-tab=volume][aria-current=page] path,
   .phone-tabs [data-tab=progress][aria-current=page] path,
-  #chartEmptyState svg path{animation:zl-trace .48s ease-out}
+  #chartEmptyState svg path{animation:zl-trace .45s ease-out}
   @keyframes zl-trace{from{stroke-dasharray:0 60}to{stroke-dasharray:60 60}}
 
   /* План дня и объём */
-  .day-dial circle[pathLength],#volRing circle[pathLength]{
-    animation:zl-arc .58s cubic-bezier(.24,.76,.26,1) backwards
+  .day-ring,#volRing{contain:strict}
+  .day-preview ol{
+    contain:layout style;
+    animation:zl-soft .22s cubic-bezier(.22,1,.36,1) both;
+    backface-visibility:hidden
   }
-  #volRing [data-muscle]{transition:opacity .22s ease,stroke-width .22s ease}
+  .day-dial circle[pathLength]{
+    animation:zl-arc .46s cubic-bezier(.22,1,.36,1) backwards
+  }
+  #volRing circle[pathLength]{
+    animation:zl-arc .5s cubic-bezier(.22,1,.36,1) backwards
+  }
+  #volRing [data-muscle]{transition:opacity .2s ease,stroke-width .2s ease}
   #tab-volume[data-muscle] #volRing [data-muscle]:not(.muted){stroke-width:9px}
   @keyframes zl-arc{from{stroke-dasharray:0 100}}
-  .day-ring>svg:not(.day-dial),.day-ring b,#volRing strong{animation:zl-pop .38s ease-out}
-  .day-preview li:nth-child(-n+8),.award-list .goal-row:nth-child(-n+5) .goal-icon,
-  .cal-stats>div,.record-grid>div strong{
-    animation:zl-rise .29s var(--lag,0ms) cubic-bezier(.24,.77,.25,1) backwards
+  .day-ring>svg:not(.day-dial),.day-ring b,#volRing strong{animation:zl-pop .34s ease-out}
+  .award-list .goal-row:nth-child(-n+5) .goal-icon,.record-grid>div strong{
+    animation:zl-rise .26s var(--lag,0ms) cubic-bezier(.22,1,.36,1) backwards;
+    backface-visibility:hidden
   }
-  :is(.day-preview ol,.award-list,.cal-stats,.record-grid)>:nth-child(2){--lag:35ms}
-  :is(.day-preview ol,.award-list,.cal-stats,.record-grid)>:nth-child(3){--lag:70ms}
-  :is(.day-preview ol,.award-list)>:nth-child(4){--lag:105ms}
-  :is(.day-preview ol,.award-list)>:nth-child(5){--lag:140ms}
-  .day-preview li:nth-child(n+6){--lag:175ms}
-  #volumeMuscleGrid button[aria-pressed=true] b{animation:zl-rise .23s ease-out}
-  #volumeMuscleGrid .reached b svg{animation:zl-pop .38s ease-out}
+  :is(.award-list,.record-grid)>:nth-child(2){--lag:30ms}
+  :is(.award-list,.record-grid)>:nth-child(3){--lag:60ms}
+  .award-list>:nth-child(4){--lag:90ms}
+  .award-list>:nth-child(5){--lag:120ms}
+  #volumeMuscleGrid button[aria-pressed=true] b{animation:zl-rise .21s ease-out}
+  #volumeMuscleGrid .reached b svg{animation:zl-pop .34s ease-out}
 
   /* Тренировка */
-  .training-now .session-metrics,.training-now #sessionName{animation:zl-rise .25s ease-out}
+  .training-now .session-metrics,.training-now #sessionName{
+    animation:zl-rise .22s ease-out;backface-visibility:hidden
+  }
   #statSetsDone,#statTonnage{display:inline-block}
   .set-entry [data-action=toggle-done].just-checked{
-    --pulse:var(--mark);position:relative;animation:zl-hit .36s ease-out
+    --pulse:var(--mark);position:relative;animation:zl-hit .34s ease-out
   }
   .set-row-warmup [data-action=toggle-done].just-checked{--pulse:#ff9f0a}
-  @keyframes zl-hit{0%,100%{scale:1}44%{scale:1.16}74%{scale:1.01}}
+  @keyframes zl-hit{
+    0%,100%{transform:translate3d(0,0,0) scale3d(1,1,1)}
+    44%{transform:translate3d(0,0,0) scale3d(1.14,1.14,1)}
+    74%{transform:translate3d(0,0,0) scale3d(1.01,1.01,1)}
+  }
   .just-checked::before{
     content:"";position:absolute;inset:0;border:2px solid var(--pulse);
-    border-radius:50%;pointer-events:none;opacity:0;animation:zl-pulse .46s ease-out
+    border-radius:50%;pointer-events:none;opacity:0;animation:zl-pulse .42s ease-out
   }
-  @keyframes zl-pulse{0%{opacity:.9;scale:.92}to{opacity:0;scale:1.82}}
-  .just-checked path,.finish-medal path{animation:zl-check .28s .04s ease-out backwards}
+  @keyframes zl-pulse{
+    0%{opacity:.85;transform:translate3d(0,0,0) scale3d(.92,.92,1)}
+    to{opacity:0;transform:translate3d(0,0,0) scale3d(1.75,1.75,1)}
+  }
+  .just-checked path,.finish-medal path{animation:zl-check .26s .04s ease-out backwards}
   @keyframes zl-check{from{stroke-dasharray:0 26}to{stroke-dasharray:26 26}}
   #workoutProgressBar{position:relative;overflow:hidden;border-radius:inherit}
   #workoutProgressBar::after{
@@ -124,30 +158,46 @@ html[data-theme] #toastInner.session-saved{
   }
 
   /* Календарь и записи */
-  .cal-day .cal-ring{
-    animation:zl-ring-in .34s calc(var(--day-index)*9ms) cubic-bezier(.2,.8,.25,1.15) backwards
+  .cal-stats b{
+    animation:zl-soft .22s cubic-bezier(.22,1,.36,1) both;
+    backface-visibility:hidden
   }
-  @keyframes zl-ring-in{from{scale:.62;rotate:-54deg;opacity:.15}}
-  .cal-day[aria-pressed=true]::before{animation:zl-pop .26s ease-out}
-  .cal-detail h4,.hist-body:not(.hidden)>div:first-child,.cal-months{animation:zl-rise .2s ease-out}
-  .cal-event .history-load{animation:zl-pop .29s ease-out}
+  .cal-day .cal-ring{
+    animation:zl-ring-in .3s calc(min(var(--day-index),12)*10ms) cubic-bezier(.22,1,.36,1) backwards
+  }
+  @keyframes zl-ring-in{
+    from{opacity:.15;transform:translate3d(0,0,0) scale3d(.72,.72,1) rotate(-38deg)}
+    to{opacity:1;transform:translate3d(0,0,0) scale3d(1,1,1) rotate(0deg)}
+  }
+  .cal-day[aria-pressed=true]::before{animation:zl-pop .24s ease-out}
+  .cal-detail>h4,.cal-detail>.cal-event,.cal-detail>.rest-options{
+    animation:zl-soft .19s cubic-bezier(.22,1,.36,1) both;
+    backface-visibility:hidden
+  }
+  .hist-body:not(.hidden)>div:first-child,.cal-months{animation:zl-rise .2s ease-out}
 
   /* Кубок и итоги */
-  .goals-cover>svg{transform-origin:50% 84%;animation:zl-cup .68s ease-out}
+  .goals-cover>svg{transform-origin:50% 84%;animation:zl-cup .62s ease-out}
   @keyframes zl-cup{
-    from{rotate:-23deg;scale:.73;opacity:.25}51%{rotate:6deg;scale:1.06}
-    76%{rotate:-3deg;scale:.98}to{rotate:0deg;scale:1}
+    from{opacity:.25;transform:translate3d(0,0,0) rotate(-20deg) scale3d(.76,.76,1)}
+    52%{opacity:1;transform:translate3d(0,0,0) rotate(5deg) scale3d(1.05,1.05,1)}
+    76%{transform:translate3d(0,0,0) rotate(-2.5deg) scale3d(.99,.99,1)}
+    to{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale3d(1,1,1)}
   }
-  .goals-cover .spark{transform-box:fill-box;transform-origin:center;animation:zl-spark .52s var(--lag) ease-in-out backwards}
-  @keyframes zl-spark{from{opacity:0;scale:0;rotate:-40deg}60%{opacity:1;scale:1.35}to{scale:1;rotate:0deg}}
-  .finish-card{animation:zl-finish .47s cubic-bezier(.21,.76,.26,1)}
+  .goals-cover .spark{transform-box:fill-box;transform-origin:center;animation:zl-spark .48s var(--lag) ease-in-out backwards}
+  @keyframes zl-spark{
+    from{opacity:0;transform:translate3d(0,0,0) scale3d(0,0,1) rotate(-36deg)}
+    60%{opacity:1;transform:translate3d(0,0,0) scale3d(1.25,1.25,1) rotate(0deg)}
+    to{opacity:1;transform:translate3d(0,0,0) scale3d(1,1,1) rotate(0deg)}
+  }
+  .finish-card{animation:zl-finish .42s cubic-bezier(.21,.76,.26,1)}
   @keyframes zl-finish{
-    from{opacity:0;transform:translateY(-21px) scale(.8)}
-    62%{opacity:1;transform:translateY(3px) scale(1.025)}
-    to{transform:none}
+    from{opacity:0;transform:translate3d(0,-18px,0) scale3d(.86,.86,1)}
+    64%{opacity:1;transform:translate3d(0,2px,0) scale3d(1.02,1.02,1)}
+    to{opacity:1;transform:translate3d(0,0,0) scale3d(1,1,1)}
   }
-  .finish-medal{animation:zl-pop .43s .09s ease-out backwards}
-  .finish-medal path{animation-delay:.23s}
+  .finish-medal{animation:zl-pop .4s .08s ease-out backwards}
+  .finish-medal path{animation-delay:.2s}
 }
 @media(prefers-reduced-motion:reduce){
   .finish-burst{display:none}

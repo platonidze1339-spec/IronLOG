@@ -20,16 +20,35 @@ function getTodayISO() {
   return formatISODate(new Date());
 }
 
+const FMT_DATE_RU = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+const FMT_DATE_SHORT_RU = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit' });
+const FMT_WEEK_RANGE_RU = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+const FMT_NUM_RU = new Intl.NumberFormat('ru-RU');
+const FMT_NUM1_RU = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
+const dateRuCache = new Map();
+const dateShortRuCache = new Map();
+
+function formatNumRU(n) { return FMT_NUM_RU.format(n); }
+function formatNum1RU(n) { return FMT_NUM1_RU.format(n); }
+
 function formatDateRU(isoDate) {
   if (!isoDate) return '';
-  const d = parseISODateLocal(isoDate);
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+  let cached = dateRuCache.get(isoDate);
+  if (cached !== undefined) return cached;
+  cached = FMT_DATE_RU.format(parseISODateLocal(isoDate));
+  if (dateRuCache.size > 500) dateRuCache.clear();
+  dateRuCache.set(isoDate, cached);
+  return cached;
 }
 
 function formatDateShortRU(isoDate) {
   if (!isoDate) return '';
-  const d = parseISODateLocal(isoDate);
-  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  let cached = dateShortRuCache.get(isoDate);
+  if (cached !== undefined) return cached;
+  cached = FMT_DATE_SHORT_RU.format(parseISODateLocal(isoDate));
+  if (dateShortRuCache.size > 500) dateShortRuCache.clear();
+  dateShortRuCache.set(isoDate, cached);
+  return cached;
 }
 
 function getWeekMonday(dateObj) {
@@ -51,8 +70,7 @@ function formatWeekRangeShort(mondayDate) {
 
 function formatWeekRangeText(mondayDate) {
   const sun = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + 6);
-  const opts = { day: 'numeric', month: 'short' };
-  return `${mondayDate.toLocaleDateString('ru-RU', opts)} – ${sun.toLocaleDateString('ru-RU', opts)}`;
+  return `${FMT_WEEK_RANGE_RU.format(mondayDate)} – ${FMT_WEEK_RANGE_RU.format(sun)}`;
 }
 
 function formatDurationClock(totalSec) {
@@ -76,8 +94,12 @@ function formatDurationShort(totalSec) {
 }
 
 function parseWeight(val) {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
   if (val === '' || val === null || val === undefined) return 0;
-  const cleaned = String(val).replace(',', '.').replace(/\s+/g, '');
+  const s = String(val);
+  const cleaned = s.indexOf(',') !== -1 || s.indexOf(' ') !== -1
+    ? s.replace(',', '.').replace(/\s+/g, '')
+    : s;
   const num = parseFloat(cleaned);
   return isNaN(num) ? 0 : num;
 }
@@ -111,10 +133,12 @@ function isCountedSet(s, onlyDone) {
 
 function calcExerciseStats(sets, onlyDone = false) {
   let tonnage = 0, best1RM = 0, maxWeight = 0, maxReps = 0, workingCount = 0, countedSets = 0;
-  (sets || []).forEach(s => {
-    if (s.isWarmup) return;
+  const list = sets || [];
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i];
+    if (s.isWarmup) continue;
     workingCount++;
-    if (!isCountedSet(s, onlyDone)) return;
+    if ((onlyDone && !s.done) || !hasSetData(s)) continue;
     countedSets++;
     const w = parseWeight(s.weight);
     const r = parseReps(s.reps);
@@ -122,10 +146,10 @@ function calcExerciseStats(sets, onlyDone = false) {
     if (w > 0 && r > 0) {
       tonnage += w * r;
       if (w > maxWeight) maxWeight = w;
-      const e1rm = calcEpley1RM(w, r);
+      const e1rm = r === 1 ? w : Math.round(w * (1 + r / 30) * 10) / 10;
       if (e1rm > best1RM) best1RM = e1rm;
     }
-  });
+  }
   return {
     tonnage: Math.round(tonnage * 10) / 10,
     best1RM: Math.round(best1RM * 10) / 10,
@@ -237,23 +261,24 @@ function inferMuscleForExercise(name) {
   return 'Грудь';
 }
 
+const MUSCLE_SET = new Set(MUSCLE_GROUPS);
+
 function getExerciseMuscle(ex) {
-  if (ex.muscle && MUSCLE_GROUPS.includes(ex.muscle)) return ex.muscle;
+  if (ex.muscle && MUSCLE_SET.has(ex.muscle)) return ex.muscle;
   const lower = String(ex.name || '').trim().toLowerCase();
   for (const d of state.program) {
-    const match = d.exercises.find(e => e.name.trim().toLowerCase() === lower && MUSCLE_GROUPS.includes(e.muscle));
+    const match = d.exercises.find(e => e.name.trim().toLowerCase() === lower && MUSCLE_SET.has(e.muscle));
     if (match) return match.muscle;
   }
   return inferMuscleForExercise(ex.name);
 }
 
+const HTML_ESCAPE_TEST = /[&<>"']/;
+const HTML_ESCAPE_RE = /[&<>"']/g;
+const HTML_ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  const s = String(str ?? '');
+  return HTML_ESCAPE_TEST.test(s) ? s.replace(HTML_ESCAPE_RE, ch => HTML_ESCAPE_MAP[ch]) : s;
 }
 
 function showToast(message, type = 'success') {

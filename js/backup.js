@@ -267,7 +267,7 @@ function initCsvExport(download){
     const decimal=v=>el('Format').value===';'?String(v??'').replace('.',','):String(v??'').replace(',','.');
     if(weight){
       write?.(['date','weight']);
-      for(const row of [...state.weightLog].sort((a,b)=>a.date.localeCompare(b.date))) if(within(row.date)){
+      for(const row of [...state.weightLog].sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:0))) if(within(row.date)){
         count++;
         write?.([row.date,decimal(row.weight)]);
       }

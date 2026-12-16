@@ -37,8 +37,9 @@ const iosIcons={
   down:'<path d="M6 9l6 6 6-6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
+const iosSymbolCache = Object.create(null);
 function iosSymbol(name){
-  return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+iosIcons[name]+'</svg>';
+  return iosSymbolCache[name] || (iosSymbolCache[name] = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+iosIcons[name]+'</svg>');
 }
 // Доли рабочих подходов в плане дня и в недельной сводке.
 function muscleRingArcs(groups, total, completed = null) {

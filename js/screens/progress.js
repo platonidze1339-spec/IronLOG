@@ -206,7 +206,8 @@ function renderProgressChart(name, points, metric) {
     }] },
     options: {
       responsive: true, maintainAspectRatio: false, locale: 'ru-RU',
-      animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 },
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 220 },
       interaction: { intersect: false, mode: 'index' },
       plugins: {
         legend: { display: false },

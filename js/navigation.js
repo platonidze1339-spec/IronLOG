@@ -39,8 +39,11 @@ function switchTab(tabName) {
     undo.querySelector('button').onclick=null;
   }
   state.activeTab = tabName;
-  document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-  document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+  const nextId = `tab-${tabName}`;
+  document.querySelectorAll('.tab-section:not(.hidden)').forEach(el => {
+    if (el.id !== nextId) el.classList.add('hidden');
+  });
+  document.getElementById(nextId).classList.remove('hidden');
 
   const header=document.getElementById('progressHeader');
   const wasHidden=header.hidden;
@@ -74,26 +77,42 @@ const mainSliders = new WeakMap();
 function initCompactDock() {
   const dock = document.querySelector('.mobile-dock');
   const media = window.matchMedia('(max-width:767px)');
-  const position = () => Math.max(0,Math.min(window.scrollY,
-    document.documentElement.scrollHeight-window.innerHeight));
-  let previous = position(), travel = 0;
+  let previous = 0, travel = 0, isCompact = false, ticking = false;
+  const position = () => {
+    const y = window.scrollY;
+    if (y <= 0) return 0;
+    return Math.min(y, Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+  };
+  function setCompact(next) {
+    if (isCompact === next) return;
+    isCompact = next;
+    dock.classList.toggle('compact', next);
+  }
   function reset() {
-    previous = position();
+    ticking = false;
+    previous = window.scrollY > 0 ? position() : 0;
     travel = 0;
-    dock.classList.remove('compact');
+    setCompact(false);
+  }
+  function update() {
+    ticking = false;
+    if (window.scrollY < 32 || !media.matches || document.documentElement.classList.contains('winter')) return reset();
+    const y = position();
+    const delta = y - previous;
+    previous = y;
+    if (delta * travel < 0) travel = 0;
+    travel += delta;
+    if (travel > 22 && y > 68) setCompact(true);
+    else if (travel < -9) setCompact(false);
   }
   function scroll() {
-    const y = position();
-    if (!media.matches || document.documentElement.classList.contains('winter') || y<32) return reset();
-    const delta = y-previous;
-    previous = y;
-    if (delta*travel<0) travel=0;
-    travel += delta;
-    if (travel>22 && y>68) dock.classList.add('compact');
-    if (travel< -9) dock.classList.remove('compact');
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
   }
   window.addEventListener('scroll',scroll,{passive:true});
-  window.addEventListener('resize',reset);
+  window.addEventListener('resize',reset,{passive:true});
   document.getElementById('themePicker').addEventListener('change',reset);
   dock.addEventListener('focusin',e=>{ if(e.target.matches(':focus-visible')) reset(); });
 }
@@ -177,8 +196,8 @@ function bindSliderDrag(bar, start, signal, twoAxes=false) {
     const capture = e.target.closest('button,input') || bar;
     drag = {...handlers,capture,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     capture.setPointerCapture(e.pointerId);
-  }, {signal});
-  bar.addEventListener('pointermove', track, {signal});
+  }, {signal,passive:true});
+  bar.addEventListener('pointermove', track, {signal,passive:true});
   // Без отмены браузер может принять быстрый горизонтальный жест за инерционную
   // прокрутку. Тогда следующее касание расходуется на её остановку вместо клика.
   bar.addEventListener('touchmove', e => {
@@ -188,11 +207,11 @@ function bindSliderDrag(bar, start, signal, twoAxes=false) {
     if (drag?.id !== e.pointerId) return;
     track(e);
     finish(true);
-  }, {signal});
+  }, {signal,passive:true});
   for (const type of ['pointercancel','lostpointercapture']) {
     bar.addEventListener(type, e => {
       if (drag?.id === e.pointerId) finish(false);
-    }, {signal});
+    }, {signal,passive:true});
   }
   bar.addEventListener('click', e => {
     if (!suppress || !e.detail) return;
@@ -217,20 +236,23 @@ function initSegmentSlider(bar, onSelect, options={}) {
   const buttons = Array.from(bar.querySelectorAll(selector));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
-  let lastWidth=0;
+  let lastWidth=0, lastX=null, lastW=null, lastY=null, lastH=null, lastTint=null;
   bar.classList.add('has-slider');
   function bounds(button) {
     const x=button.offsetLeft, y=button.offsetTop, w=button.offsetWidth, h=button.offsetHeight;
     return {button,x,y,w,h,cx:x+w/2,cy:y+h/2};
   }
   function paint(box) {
-    bar.style.setProperty('--slide-x',box.x+'px');
-    bar.style.setProperty('--slide-w',box.w+'px');
+    if (lastX!==box.x) { lastX=box.x; bar.style.setProperty('--slide-x',box.x+'px'); }
+    if (lastW!==box.w) { lastW=box.w; bar.style.setProperty('--slide-w',box.w+'px'); }
     if (grid) {
-      bar.style.setProperty('--slide-y',box.y+'px');
-      bar.style.setProperty('--slide-h',box.h+'px');
+      if (lastY!==box.y) { lastY=box.y; bar.style.setProperty('--slide-y',box.y+'px'); }
+      if (lastH!==box.h) { lastH=box.h; bar.style.setProperty('--slide-h',box.h+'px'); }
     }
-    if (optional) bar.dataset.tint=box.button.dataset.reason;
+    if (optional && lastTint!==box.button.dataset.reason) {
+      lastTint=box.button.dataset.reason;
+      bar.dataset.tint=lastTint;
+    }
   }
   function moveToActive(animate=true, reveal=true) {
     if (signal.aborted || bar.classList.contains('dragging')) return;
@@ -267,7 +289,7 @@ function initSegmentSlider(bar, onSelect, options={}) {
     const grab=active(first) ? e.clientX-left+bar.scrollLeft-origin.cx : 0;
     let pointX, pointY, next, frame=0, lastTime=0;
     function preview() {
-      const x=pointX+bar.scrollLeft, y=pointY+bar.scrollTop;
+      const x=overflow ? pointX+bar.scrollLeft : pointX, y=pointY;
       let best, distance=Infinity;
       for (const box of items) {
         // Попадание внутрь широкой кнопки важнее близости центра соседней.

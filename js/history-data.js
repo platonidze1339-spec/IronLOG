@@ -10,7 +10,7 @@ const HistoryData = (() => {
 
   function index(history) {
     if (versions.has(history)) return versions.get(history);
-    const newest = [...history].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+    const newest = [...history].sort((a,b)=>b.date>a.date?1:b.date<a.date?-1:b.createdAt-a.createdAt);
     const months = new Map();
     for (const w of newest) {
       const month = w.date.slice(0,7);
@@ -99,7 +99,11 @@ function getMatchingPrevSet(lastEx, currentSets, setIdx) {
 const historyStats = (() => {
   const cache=new WeakMap();
   return function cached(compute) {
-    const key=JSON.stringify(state.program.map(day=>day.exercises.map(e=>[e.id,e.name,e.muscle])));
+    let key='';
+    for(const day of state.program){
+      key+='|';
+      for(const e of day.exercises) key+=(e.id||'')+'\u001f'+e.name+'\u001f'+(e.muscle||'')+'\u001e';
+    }
     let entry=cache.get(state.history);
     if(!entry || entry.key!==key){
       entry={key,values:new Map()};

@@ -12,14 +12,15 @@ function aggregateWeeklyVolume() {
       MUSCLE_GROUPS.forEach(m => { map[wk].byMuscle[m] = 0; });
     }
     const onlyDone = usesChecks(w.exercises);
-    (w.exercises || []).forEach(ex => {
+    for (const ex of w.exercises || []) {
       const muscle = getExerciseMuscle(ex);
-      const count = (ex.sets || []).filter(s => isCountedSet(s, onlyDone)).length;
+      let count = 0;
+      for (const s of ex.sets || []) if (isCountedSet(s, onlyDone)) count++;
       if (count > 0) {
         map[wk].byMuscle[muscle] = (map[wk].byMuscle[muscle] || 0) + count;
         map[wk].total += count;
       }
-    });
+    }
   });
   return map;
 }
@@ -32,11 +33,12 @@ function volumeWeekName(monday, offset) {
   return offset === 0 ? 'Эта неделя' : offset === -1 ? 'Прошлая неделя' : String(year);
 }
 
+const FMT_VOL_END = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long'});
 function volumeRange(monday) {
   const end = new Date(monday);
   end.setDate(end.getDate() + 6);
   if (monday.getMonth() !== end.getMonth()) return formatWeekRangeText(monday).replace(/\./g, '');
-  return monday.getDate() + '–' + end.toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
+  return monday.getDate() + '–' + FMT_VOL_END.format(end);
 }
 
 function volumeSets(week, muscle) {
@@ -265,8 +267,13 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
   canvas.setAttribute('aria-label',name + '. Рабочие подходы по неделям. ' + weeks.map(w => w.label + ' — ' + w.value).join(', '));
   const style = getComputedStyle(canvas);
   const tone = key => style.getPropertyValue(key).trim();
+  const dimColor = tone('--dim');
+  const sysFont = tone('--system');
+  const subpanelBg = tone('--subpanel');
+  const rimColor = tone('--rim');
+  const hairColor = tone('--hair');
   const color = getComputedStyle(document.getElementById('volStatCurrent')).color;
-  const ticks = {color:tone('--dim'),font:{family:tone('--system'),size:11},padding:6};
+  const ticks = {color:dimColor,font:{family:sysFont,size:11},padding:6};
   const last = weeks.length - 1;
   let height, gradient;
   volumeChartInstance = new Chart(canvas, {
@@ -279,9 +286,9 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.font = '650 ' + (chartArea.width < 300 ? 11 : 12) + 'px ' + tone('--system');
+        ctx.font = '650 ' + (chartArea.width < 300 ? 11 : 12) + 'px ' + sysFont;
         bars.forEach((bar,i) => {
-          ctx.fillStyle = i === last ? color : tone('--dim');
+          ctx.fillStyle = i === last ? color : dimColor;
           ctx.fillText(weeks[i].value,bar.x,bar.y - 5,chartArea.width / bars.length - 3);
         });
         ctx.restore();
@@ -309,13 +316,14 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
     options:{
       layout:{padding:{top:21}},
       responsive:true, maintainAspectRatio:false, locale:'ru-RU',
-      animation:matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:280},
+      devicePixelRatio:Math.min(window.devicePixelRatio || 1, 2),
+      animation:matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:220},
       interaction:{intersect:false,mode:'index'},
       plugins:{
         legend:{display:false},
         tooltip:{
-          backgroundColor:tone('--subpanel'), borderColor:tone('--rim'), borderWidth:1,
-          titleColor:tone('--dim'), bodyColor:color, displayColors:false, padding:11,
+          backgroundColor:subpanelBg, borderColor:rimColor, borderWidth:1,
+          titleColor:dimColor, bodyColor:color, displayColors:false, padding:11,
           bodyFont:{size:14,weight:'bold'},
           callbacks:{
             title:items => volumeRange(weeks[items[0].dataIndex].monday),
@@ -327,8 +335,8 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
         x:{
           grid:{display:false}, border:{display:false},
           ticks:{...ticks,maxRotation:0,autoSkip:false,padding:8,
-            font:ctx=>({family:tone('--system'),size:ctx.chart.width < 320 ? 10 : 11}),
-            color:ctx => ctx.index === last ? color : tone('--dim'),
+            font:ctx=>({family:sysFont,size:ctx.chart.width < 320 ? 10 : 11}),
+            color:ctx => ctx.index === last ? color : dimColor,
             callback(index) {
               return weeks[index].label.slice(0,5);
             }
@@ -336,7 +344,7 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
         },
         y:{
           beginAtZero:true, ticks:{display:false,maxTicksLimit:5,precision:0},
-          border:{display:false,dash:[4,4]},grid:{color:tone('--hair'),drawTicks:false}
+          border:{display:false,dash:[4,4]},grid:{color:hairColor,drawTicks:false}
         }
       }
     }

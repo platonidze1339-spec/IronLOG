@@ -26,7 +26,7 @@
   <link rel="icon" type="image/svg+xml" href="./zerill.svg" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./zerill-180.png" />
 
-  <script src="./vendor/chart.umd.js"></script>
+  <script src="./vendor/chart.umd.js" defer></script>
   <link rel="stylesheet" href="./tailwind.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./ios.css">
@@ -52,11 +52,11 @@
       <!-- Десктопные табы -->
       <nav class="desktop-tabs glass-tabs" aria-label="Разделы">
         <span class="tab-frost" aria-hidden="true"></span>
-        <button type="button" data-tab="workout" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Тренировка</button>
-        <button type="button" data-tab="history" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">История</button>
-        <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Прогресс</button>
-        <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Объём</button>
-        <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-all">Программа</button>
+        <button type="button" data-tab="workout" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors">Тренировка</button>
+        <button type="button" data-tab="history" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors">История</button>
+        <button type="button" data-tab="progress" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors">Прогресс</button>
+        <button type="button" data-tab="volume" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors">Объём</button>
+        <button type="button" data-tab="program" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold transition-colors">Программа</button>
         <button type="button" class="nav-btn" data-tab="recovery" aria-label="Восстановление">Восст.</button>
       </nav>
 
@@ -150,7 +150,7 @@
               </div>
             </div>
 
-            <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primaryHover active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-all shadow-glow-save flex items-center justify-center gap-2">
+            <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primaryHover active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-colors shadow-glow-save flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
               </svg>

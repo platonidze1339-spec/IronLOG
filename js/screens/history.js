@@ -138,6 +138,7 @@ function applyDayReason(reason, allowToggle = true){
   }
   state.settings = next;
   calendarView.absences = reasons;
+  calendarView.detailSig = `${calendarDate}|${getTodayISO()}|${nextReason}|${state.settings.ratingEnabled}`;
   const panel = document.getElementById('monthPanel');
   const cell = panel.querySelector(`button[data-iso="${calendarDate}"]`);
   if (cell && cell.dataset.level==='0') {
@@ -199,10 +200,12 @@ function calendarStats({count,kg,seconds}) {
   </div>`;
 }
 
+const FMT_CAL_WEEKDAY = new Intl.DateTimeFormat('ru-RU', { weekday: 'long' });
+const FMT_CAL_MONTH_DAY = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
 function calendarDetail(date,today,day) {
   const selected=parseISODateLocal(date);
-  const weekday=date===today?'Сегодня':selected.toLocaleDateString('ru-RU',{weekday:'long'});
-  const label=weekday[0].toUpperCase()+weekday.slice(1)+', '+selected.toLocaleDateString('ru-RU',{day:'numeric', month:'long'});
+  const weekday=date===today?'Сегодня':FMT_CAL_WEEKDAY.format(selected);
+  const label=weekday[0].toUpperCase()+weekday.slice(1)+', '+FMT_CAL_MONTH_DAY.format(selected);
   const sessions=day?.sessions||[];
   const items=sessions.map(({w,totals})=>
     `<button type="button" class="cal-event" data-session="${escapeHtml(w.id)}">${HistoryList.summary(w,totals,null,true)}</button>`
@@ -243,22 +246,25 @@ function toggleMonthPicker(year) {
 let calendarView=null;
 function renderCalendar() {
   const today=getTodayISO();
-  if(!calendarDate) calendarDate=HistoryData.index(state.history).month(today.slice(0,7)).find(w=>w.date<=today)?.date||today;
-  if(calendarDate>today && !HistoryData.index(state.history).month(calendarDate.slice(0,7)).some(w=>w.date===calendarDate)) calendarDate=today;
+  const histIdx=HistoryData.index(state.history);
+  if(!calendarDate) calendarDate=histIdx.month(today.slice(0,7)).find(w=>w.date<=today)?.date||today;
+  if(calendarDate>today && !histIdx.month(calendarDate.slice(0,7)).some(w=>w.date===calendarDate)) calendarDate=today;
   const panel=document.getElementById('monthPanel');
   const prefix=calendarDate.slice(0,7);
   const last=lastCalendarMonth();
   const absences=state.settings.absences;
-  restSliderCtrl?.destroy();
+  const detailSig=`${calendarDate}|${today}|${dayReason(calendarDate)}|${state.settings.ratingEnabled}`;
+  let monthChanged=false;
 
   // При выборе даты сохраняем сетку и положение ползунка. Перенос записи между
   // днями должен обновить кольца даже при одинаковых суммах за весь месяц.
   if (!calendarView || calendarView.data.prefix!==prefix || calendarView.today!==today ||
       calendarView.history!==state.history || calendarView.absences!==absences) {
+    monthChanged=true;
     calSliderCtrl?.destroy();
     const previousMonth=calendarView?.data.prefix;
     const data=monthData(calendarDate);
-    calendarView={data,today,history:state.history,absences};
+    calendarView={data,today,history:state.history,absences,detailSig:''};
     const year=data.first.getFullYear();
     const month=calendarMonths[data.first.getMonth()];
     panel.innerHTML=`
@@ -282,8 +288,12 @@ function renderCalendar() {
     panel.querySelectorAll('.cal-day').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.iso===calendarDate)));
     calSliderCtrl.moveToActive();
   }
-  panel.querySelector('.cal-detail').innerHTML=calendarDetail(calendarDate,today,calendarView.data.days.get(calendarDate));
-  restSliderCtrl=initRestSlider(panel.querySelector('.rest-options'));
+  if (monthChanged || calendarView.detailSig!==detailSig) {
+    restSliderCtrl?.destroy();
+    calendarView.detailSig=detailSig;
+    panel.querySelector('.cal-detail').innerHTML=calendarDetail(calendarDate,today,calendarView.data.days.get(calendarDate));
+    restSliderCtrl=initRestSlider(panel.querySelector('.rest-options'));
+  }
 }
 function initCalendar() {
   const root=document.getElementById('activityCalendar'), panel=document.getElementById('monthPanel');

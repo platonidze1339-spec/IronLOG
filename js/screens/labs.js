@@ -34,20 +34,24 @@ function referenceKg(slug,kg,sex,age){
   const i=sex==='m'?1:3, table=benchmarks[slug], ages=table[i+1];
   return interpolate(table[i],kg)*interpolate(ages,age)/interpolate(ages,30)||null;
 }
+const benchmarkAliases=new Map([
+  ['жим лежа со штангой','bench-press'],['жим штанги на горизонтальной скамье','bench-press'],
+  ['жим штанги лежа на горизонтальной скамье','bench-press'],
+  ['тяга становая','deadlift'],['становая','deadlift'],
+  ['становая тяга со штангой','deadlift'],['классическая становая тяга','deadlift'],['становая тяга классическая','deadlift'],
+  ['приседания со штангой на спине','squat'],['присед','squat'],['присед со штангой','squat'],
+  ['подтягивания на турнике','pull-ups'],['брусья','dips'],['отжимания','push-ups'],
+  ['тяга верхнего блока','lat-pulldown'],['жим штанги стоя','shoulder-press'],
+  ['подъем штанги на бицепс','barbell-curl'],['жим гантелей на наклонной скамье','incline-dumbbell-bench-press']
+]);
+let benchmarkByKey = null;
 function benchmarkKey(name){
+  if(!benchmarkByKey){
+    benchmarkByKey = new Map();
+    for(const id of Object.keys(benchmarks)) benchmarkByKey.set(moveKey(benchmarks[id][0]), id);
+  }
   const key=moveKey(name.trim().replace(/[.!]+$/,''));
-  const aliases=new Map([
-    ['жим лежа со штангой','bench-press'],['жим штанги на горизонтальной скамье','bench-press'],
-    ['тяга становая','deadlift'],['становая','deadlift'],['приседания со штангой на спине','squat'],
-    ['подтягивания на турнике','pull-ups'],['брусья','dips'],['отжимания','push-ups'],
-    ['тяга верхнего блока','lat-pulldown'],['жим штанги стоя','shoulder-press'],
-    ['подъем штанги на бицепс','barbell-curl'],['жим гантелей на наклонной скамье','incline-dumbbell-bench-press']
-  ]);
-  if(aliases.has(key))return aliases.get(key);
-  if(['становая тяга со штангой','классическая становая тяга','становая тяга классическая'].includes(key))return 'deadlift';
-  if(['присед','присед со штангой'].includes(key))return 'squat';
-  if(key==='жим штанги лежа на горизонтальной скамье')return 'bench-press';
-  return Object.keys(benchmarks).find(id=>moveKey(benchmarks[id][0])===key);
+  return benchmarkAliases.get(key) || benchmarkByKey.get(key);
 }
 function strengthRecords(){
   const records=new Map(),byId=new Map();
@@ -80,7 +84,7 @@ function strengthRecords(){
   }
   return [...records.values()].sort((a,b)=>b.score-a.score);
 }
-const labNum=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:1});
+const labNum=n=>formatNum1RU(n);
 function renderStrength(preserve=false){
   const root=document.getElementById('tab-strength');
   const get=id=>root.querySelector('#'+id);

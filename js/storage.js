@@ -53,7 +53,7 @@ function normalizeWeightLog() {
       byDate.set(String(item.date), { date: String(item.date), weight: Math.round(w * 10) / 10 });
     }
   });
-  state.weightLog = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  state.weightLog = Array.from(byDate.values()).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
 // Снимок прочитанной версии нужен и для старых браузеров без Web Locks.

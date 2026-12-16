@@ -135,6 +135,8 @@ function renderWeightLogUI() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 220 },
         plugins: {
           legend: {
             display: true,
