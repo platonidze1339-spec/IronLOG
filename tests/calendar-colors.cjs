@@ -6,6 +6,7 @@ require('./browser.cjs')(async page=>{
  const snap=async key=>{
    if(process.env.IL_SCREENSHOTS)await page.screenshot({path:'/tmp/'+key+'.png'});
  };
+ await page.click('[data-empty-tab=templates]');
  await snap('plans');
  await page.click('#libraryFilter [data-kind=women]');
  await snap('women');

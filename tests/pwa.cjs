@@ -38,7 +38,7 @@ server.listen(0,'127.0.0.1',async()=>{
   await p.reload();
   await p.waitForFunction(()=>window.ironlogReady&&getActiveDraft().exercises[0].sets[0].weight==='77');
   await p.evaluate(async()=>{
-    const files=['./ios.css','./zerill-180.png','./assets/flow.svg',
+    const files=['./training.css','./js/screens/moves.js','./ios.css','./zerill-180.png','./assets/flow.svg',
       ...Array.from({length:11},(_,i)=>'./assets/lift-'+i+'.webp')];
     for(const file of files) {
       const response=await fetch(file);

@@ -1,0 +1,118 @@
+// Начало с чистого хранилища и жесты в мобильном Chromium.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {chromium}=require('playwright');
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  try {
+    const page=await browser.newPage({viewport:{width:375,height:812},timezoneId:'Europe/Moscow',hasTouch:true,isMobile:true,serviceWorkers:'block'});
+    const errors=[];
+    page.setDefaultTimeout(5000);
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'));
+    const origin='http://localhost:8144/';
+    await page.route('**/*',r=>r.request().url().startsWith(origin)?
+      r.fulfill({path:path.join(__dirname,'..',r.request().url().slice(origin.length)||'index.html')}):r.abort());
+    const c=sel=>page.locator(sel).first().click(),ev=fn=>page.evaluate(fn);
+    const ready=async()=>{
+      await page.waitForFunction(()=>window.ironlogReady);
+      await ev(()=>{if(releaseDialog.open)releaseDialog.close()});
+    };
+    const reload=async()=>{await page.reload();await ready()};
+    const cdp=await page.context().newCDPSession(page);
+    const point=async selector=>{
+      const b=await page.locator(selector).boundingBox();
+      return {x:b.x+b.width/2,y:b.y+b.height/2};
+    };
+    const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
+    async function drag(from,to){
+      const a=await point(from),b=await point(to);
+      await touch('touchStart',a);
+      for(let j=1;j<=6;j++)await touch('touchMove',{x:a.x+(b.x-a.x)*j/6,y:a.y});
+      await touch('touchEnd');
+      await page.waitForSelector(to+'[aria-pressed=true]');
+      assert.ok(await page.locator(to).evaluate(n=>Math.abs(parseFloat(n.parentNode.style.getPropertyValue('--slide-x'))-n.offsetLeft)<1));
+    }
+    await page.goto(origin);await ready();
+    assert.ok(await page.isVisible('#emptyPanelTemplates .plan-row'));
+    await drag('[data-empty-tab=templates]','[data-empty-tab=custom]');
+    const build=i=>'#emptyPanelCustom [data-slot="'+i+'"]';
+    const live=i=>'#daySelector [data-slot="'+i+'"]';
+    await c(build(2));await c('#weekSheet [data-w=train]');await c('[data-w=continue]');
+    await page.fill('#emptyPanelCustom .move-search','икры носками');
+    await c('[data-op=add][data-muscle="Икры"]');
+    assert.equal(await ev(()=>plan[0].exercises[0].muscle),'Икры');
+    await ev(()=>window.scrollTo(0,0));
+    await drag(build(2),build(4));
+    await c('[data-w=train-here]');
+    await page.fill('#emptyPanelCustom .move-search','тяга спина');
+    await c('[data-op=add][data-muscle="Спина"]');
+    assert.deepEqual(await ev(()=>plan.map(d=>[d.slot,d.exercises[0].muscle])),[[2,'Икры'],[4,'Спина']]);
+    await c('[data-op=next]');await c('[data-w=finish]');
+    await page.waitForSelector('#daySelector .wk-grid');
+    await ev(()=>window.scrollTo(0,0));
+    await drag(live(2),live(4));await drag(live(4),live(2));
+    assert.equal(await page.locator('#editPlan').count(),0);
+    const original=await ev(()=>JSON.stringify(state.program));
+    const once=op=>c('#onceEditor [data-op='+op+']:enabled');
+    const edit=()=>c('[data-action=edit-once]');
+    await edit();await once('remove');await once('cancel');
+    assert.equal(await ev(()=>getActiveDraft().exercises.length),1);
+    await edit();await once('replace');
+    await page.fill('#onceEditor .move-search','жим штанги лежа');
+    await once('add');await once('more');
+    await page.fill('#onceEditor .move-search','подтягивания');
+    await once('add');await once('up');await once('down');
+    await once('apply');
+    await page.waitForSelector('.once-notice');
+    await reload();
+    assert.equal(await ev(()=>JSON.stringify(state.program)),original);
+    assert.deepEqual(await ev(()=>getActiveDraft().exercises.map(x=>[x.muscle,x.sets.length])),[['Грудь',4],['Спина',3]]);
+    await edit();await once('reset');await once('apply');
+    await page.waitForSelector('#onceEditor',{state:'hidden'});
+    assert.equal(await ev(()=>getActiveDraft().exercises[0].muscle),'Икры');
+    await edit();await once('replace');await page.fill('#onceEditor .move-search','жим штанги лежа');
+    await once('add');await once('apply');
+    await c('[data-action=begin-session]');
+    await page.fill('[data-input=weight]','55');await page.fill('[data-input=reps]','7');
+    await c('[data-action=toggle-done]');
+    assert.equal(await page.textContent('#sessionPercent'),'33%');
+    await page.fill('[data-input=weight]','55.5');
+    assert.equal(await page.textContent('#statTonnage'),'388,5');
+    assert.equal(await page.textContent('#exTonnage-0'),'388,5 кг');
+    await page.fill('[data-input=weight]','55');
+    await c('#sessionBack');await edit();await once('remove');await c('#confirmModalCancel');await once('cancel');
+    await reload();
+    await c('[data-action=begin-session]');
+    assert.equal(await page.inputValue('[data-input=weight]'),'55');
+    assert.ok(await ev(()=>saveCurrentWorkout()));
+    await reload();
+    assert.equal(await ev(()=>JSON.stringify(state.program)),original);
+    assert.deepEqual(await ev(()=>[state.history[0].muscles,state.history[0].exercises[0].name,state.history[0].totalTonnage,getActiveDraft().exercises[0].muscle,!!getActiveDraft().oneTime]),['Грудь','Жим штанги лёжа',385,'Икры',false]);
+    await ev(()=>switchTab('history'));
+    const circle=page.locator('[data-iso="2026-12-18"] .planned-orbit circle');
+    assert.equal(await circle.evaluate(n=>getComputedStyle(n).animationName),'planOrbit');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await circle.evaluate(n=>getComputedStyle(n).animationName),'none');
+    await ev(()=>openExerciseModal(state.program[0].day));
+    await page.fill('#exSearch','тяга спина');
+    await c('#exMatches button');
+    assert.equal(await page.inputValue('#exModalMuscle'),'Спина');
+    assert.match(await page.inputValue('#exModalName'),/тяга/i);
+    await c('#exModalCancel');
+    await ev(()=>switchTab('workout'));
+    await c('[data-action=week-extra]');
+    await c('#weekSheet [data-w=start][data-i="2"]');
+    await c('[data-action=swap-exercise]');
+    await page.fill('#swapSearch','жим лежа');
+    await c('#swapMatches button:enabled');
+    assert.ok(await page.inputValue('#swapQuickSelect'));
+    await c('#swapModalForm [type=submit]');
+    await page.waitForSelector('#swapModal',{state:'hidden'});
+    assert.equal(await ev(()=>getActiveDraft().exercises[0].muscle),'Грудь');
+    assert.equal(await ev(()=>JSON.stringify(state.program)),original);
+    assert.deepEqual(errors,[]);
+    console.log('OK touch, search, one-time editor, resume, saved history, original program, calendar motion');
+  } finally {await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

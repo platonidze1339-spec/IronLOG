@@ -27,6 +27,14 @@ browserTest(async page=>{
   assert.ok(await page.evaluate(()=>{if(releaseDialog.open)releaseDialog.close();return saveCurrentWorkout()}));
   await page.reload();
   await page.waitForFunction(()=>window.ironlogReady);
-  assert.deepEqual(await page.evaluate(()=>[state.history[0].exercises[0].sets[0].weight,state.editingWorkoutId,getActiveDraft().exercises[0].sets[0].weight]),['63',null,'73']);
+  assert.deepEqual(await page.evaluate(()=>[state.history[0].exercises[0].sets[0].weight,state.editingWorkoutId,state.program.length,state.drafts['1'].exercises[0].sets[0].weight]),['63',null,0,'73']);
+  await page.waitForSelector('#emptyPanelTemplates .plan-row');
+  await page.evaluate(()=>applyProgramTemplate(PROGRAM_TEMPLATES[0].id));
+  for (const i of [0,1,3,4]) await page.click('#weekSheet [data-slot="'+i+'"]');
+  await page.click('#weekSheet [data-w=apply]');
+  await page.click('#confirmModalOk');
+  await page.waitForSelector('#daySelector .wk-grid');
+  await page.reload();await page.waitForFunction(()=>window.ironlogReady);
+  assert.deepEqual(await page.evaluate(()=>[state.history[0].exercises[0].sets[0].weight,state.program.map(d=>d.slot)]),['63',[0,1,3,4]]);
   console.log('OK upgrade with unfinished workout and active edit');
 }).catch(e=>{console.error(e);process.exitCode=1});

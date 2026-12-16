@@ -45,7 +45,7 @@ const HistoryList = (() => {
     const badges = (rating ? `<span class="rating-chip">${rating}</span>` : '') +
       (improvements?.size ? `<span class="gain-chip">↗ Рост веса · ${improvements.size}</span>` : '');
     return `<span class="history-copy">
-      <strong>${escapeHtml(w.dayTitle || 'Тренировка')}</strong>
+      <strong>${escapeHtml((w.dayKind==='light'?'Разгрузка · ':'')+(w.dayTitle || 'Тренировка'))}</strong>
       ${w.muscles && !compact ? `<span class="history-muscles">${escapeHtml(w.muscles)}</span>` : ''}
       <span class="history-meta">
         <span>${iosSymbol('layers')}${planQuantity(totals.sets, ['подход','подхода','подходов'])}</span>

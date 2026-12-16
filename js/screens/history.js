@@ -11,7 +11,7 @@ function renderHistoryScreen() {
   filterBar.hidden = !state.program.length || !state.history.length;
   const filters = [
     { id: 'all', label: 'Все' },
-    ...state.program.map(d => ({ id: String(d.day), label: d.title }))
+    ...state.program.map(d => ({ id: String(d.day), label: isWeekPlan()?weekNames[d.slot]:d.title }))
   ];
   const filterSig = filters.map(f => `${f.id}:${f.label}`).join('\u001f');
   if (filterBar.dataset.filterSig === filterSig && histFilterCtrl) {
@@ -102,7 +102,8 @@ function monthData(iso) {
 function lastCalendarMonth(){
   const today=getTodayISO();
   const newest=HistoryData.index(state.history).newest[0]?.date;
-  return (newest>today?newest:today).slice(0,7);
+  const horizon=isWeekPlan()?weekShift(today,31):today;
+  return (newest>horizon?newest:horizon).slice(0,7);
 }
 function selectCalendarMonth(prefix) {
   const today=getTodayISO();
@@ -181,14 +182,17 @@ function calendarDays({first,length,prefix,days},today) {
     const info=days.get(date);
     const level=!info?0:info.sets>=19?3:info.sets>=11?2:1;
     const reason=!info && date<=today ? dayReason(date) : '';
-    return `<button type="button" class="cal-day" data-rest="${reason||0}" data-iso="${date}" data-level="${level}" style="--day-index:${i}"
-      aria-label="${calendarDayLabel(date,info,reason)}" aria-pressed="${date===calendarDate}"
-      ${date===today?'aria-current="date"':''} ${date>today&&!info?'disabled':''}>
-      ${level?calendarRing(level):''}<span>${i+1}</span>${info?.sessions.length>1?'<i aria-hidden="true"></i>':''}</button>`;
+    const planned=calendarPlan(date);
+    const status=info?(info.sessions.some(s=>s.w.dayKind==='light')?'light':''):!planned?'':date<today?'missed':weekKind(planned);
+    return `<button type="button" class="cal-day" data-plan="${status}" data-rest="${reason||0}" data-iso="${date}" data-level="${level}" style="--day-index:${i}"
+      aria-label="${calendarDayLabel(date,info,reason)}${planned?", "+weekTypes[weekKind(planned)]:""}" aria-pressed="${date===calendarDate}"
+      ${date===today?'aria-current="date"':''} ${date>today&&!info&&!planned?'disabled':''}>
+      ${level?calendarRing(level):''}${!info&&planned&&date>=today?`<svg class="planned-orbit" aria-hidden="true" viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="17.5" pathLength="100" stroke-dasharray="6.5 3.5"/></svg>`:''}<span>${i+1}</span>${info?.sessions.length>1?'<i aria-hidden="true"></i>':''}</button>`;
   }).join('');
   return `<div class="cal-grid" role="group" aria-label="Дни месяца">
     ${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<small aria-hidden="true">'+d+'</small>').join('')}
     ${'<span aria-hidden="true"></span>'.repeat(offset)}${cells}</div>
+    ${isWeekPlan()?'<div class="wk-cal-key"><span>Тренировка</span><span>Разгрузка</span><span>Пропуск</span></div>':''}
     <div class="cal-key">Подходы${calendarLevels.map((name,i)=>`<span>${calendarRing(i+1)}${name}</span>`).join('')}</div>`;
 }
 
@@ -206,12 +210,14 @@ function calendarDetail(date,today,day) {
   const selected=parseISODateLocal(date);
   const weekday=date===today?'Сегодня':FMT_CAL_WEEKDAY.format(selected);
   const label=weekday[0].toUpperCase()+weekday.slice(1)+', '+FMT_CAL_MONTH_DAY.format(selected);
+  const planned=calendarPlan(date);
   const sessions=day?.sessions||[];
   const items=sessions.map(({w,totals})=>
     `<button type="button" class="cal-event" data-session="${escapeHtml(w.id)}">${HistoryList.summary(w,totals,null,true)}</button>`
   ).join('');
   return `<h4>${iosSymbol('calendar')}<time datetime="${date}">${label}</time>
     ${sessions.length>1?`<span>${planQuantity(day.sets,['подход','подхода','подходов'])}</span>`:''}</h4>
+    ${!items&&planned?'<p class="wk-calendar-note">'+(date<today?'Пропущено · ':planned.title===weekTypes[weekKind(planned)]?'':weekTypes[weekKind(planned)]+' · ')+escapeHtml(planned.title)+'</p>':''}
     ${items||(date<=today?absenceControls(date):'')}`;
 }
 
@@ -248,7 +254,7 @@ function renderCalendar() {
   const today=getTodayISO();
   const histIdx=HistoryData.index(state.history);
   if(!calendarDate) calendarDate=histIdx.month(today.slice(0,7)).find(w=>w.date<=today)?.date||today;
-  if(calendarDate>today && !histIdx.month(calendarDate.slice(0,7)).some(w=>w.date===calendarDate)) calendarDate=today;
+  if(!isWeekPlan() && calendarDate>today && !histIdx.month(calendarDate.slice(0,7)).some(w=>w.date===calendarDate)) calendarDate=today;
   const panel=document.getElementById('monthPanel');
   const prefix=calendarDate.slice(0,7);
   const last=lastCalendarMonth();
@@ -259,12 +265,12 @@ function renderCalendar() {
   // При выборе даты сохраняем сетку и положение ползунка. Перенос записи между
   // днями должен обновить кольца даже при одинаковых суммах за весь месяц.
   if (!calendarView || calendarView.data.prefix!==prefix || calendarView.today!==today ||
-      calendarView.history!==state.history || calendarView.absences!==absences) {
+      calendarView.program!==state.program || calendarView.history!==state.history || calendarView.absences!==absences) {
     monthChanged=true;
     calSliderCtrl?.destroy();
     const previousMonth=calendarView?.data.prefix;
     const data=monthData(calendarDate);
-    calendarView={data,today,history:state.history,absences,detailSig:''};
+    calendarView={data,today,program:state.program,history:state.history,absences,detailSig:''};
     const year=data.first.getFullYear();
     const month=calendarMonths[data.first.getMonth()];
     panel.innerHTML=`

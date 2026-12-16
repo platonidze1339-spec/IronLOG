@@ -1,0 +1,485 @@
+/* ZeriLl 20.1 • Старт и неделя */
+html[data-theme] :is(#emptyPanelCustom,#daySelector,#programWeek,#weekSheet,#onceEditor){
+  --well:color-mix(in srgb,var(--fg) 5%,var(--panel));
+  --mute:color-mix(in srgb,var(--fg) 62%,var(--panel));
+  --rim-edge:inset 0 1px 0 var(--rim,#ffffff12),inset 0 0 0 1px var(--hair);
+}
+html[data-theme] #workoutEmptySetup #planActions,
+html[data-theme] :is(#daySelector,#emptyPanelCustom,#programWeek,#weekSheet) .wk-grid{
+  position:relative;isolation:isolate;overflow:clip;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;
+  box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--rim,#ffffff0d);background:var(--panel);gap:0;
+}
+html[data-theme] :is(#daySelector,#emptyPanelCustom,#programWeek,#weekSheet) .wk-grid{
+  padding:5px;border-radius:25px;background:var(--panel);box-shadow:var(--card-edge),var(--elev-sm)
+}
+html[data-theme] #workoutEmptySetup #planActions{border-radius:26px;padding:4px}
+#planActions.has-slider::before,.wk-grid.has-slider::before{
+  content:"";position:absolute;inset:4px auto 4px 0;width:var(--slide-w,0);
+  transform:translate3d(var(--slide-x,0),0,0);background:var(--key);border-radius:24px;
+  box-shadow:inset 0 1px 1px #ffffff59,0 3px 9px #0002;z-index:-1;pointer-events:none;transition:none
+}
+.wk-grid.has-slider::before{
+  inset-block:5px;border-radius:20px;background:color-mix(in srgb,var(--mark) 11%,var(--subpanel));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 18%,transparent),inset 0 1px 0 var(--rim,#ffffff12)
+}
+#planActions.has-slider[data-selected=templates]::before{background:var(--thumb)}
+#planActions.has-slider.glide:not(.dragging)::before,.wk-grid.has-slider.glide:not(.dragging)::before{
+  transition:transform .32s cubic-bezier(.2,.8,.2,1.08),width .28s,background-color .24s
+}
+#planActions.dragging::before,.wk-grid.dragging::before{scale:1.02;box-shadow:0 6px 18px #0003,inset 0 1px 1px #fff5}
+html[data-theme] #workoutEmptySetup #planActions .empty-setup-tab{transition:color .16s;min-height:44px}
+html[data-theme] #workoutEmptySetup #planActions.dragging .empty-setup-tab{color:var(--dim)}
+html[data-theme] #workoutEmptySetup #planActions.dragging .empty-setup-tab.preview{color:var(--fg)}
+html[data-theme] #workoutEmptySetup #planActions.dragging[data-selected=custom] .empty-setup-tab.preview{color:var(--key-ink)}
+html[data-theme] #tab-workout #workoutEmptySetup #emptyPanelCustom .wk-grid .wk-cell,
+html[data-theme] :is(#workoutActiveArea #daySelector,#programWeek,#weekSheet) .wk-grid .wk-cell{
+  color:var(--dim);background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  min-height:0;min-width:0;height:62px;gap:7px;border-radius:20px;font-size:clamp(13px,3.55vw,14px);font-weight:600;letter-spacing:-.01em;
+  padding:0;box-shadow:none;border:0;transition:color .16s,background .16s
+}
+.wk-grid .wk-cell i{display:grid;place-items:center;width:18px;height:18px;color:var(--fg)}
+.wk-grid .wk-cell svg{height:17px;width:17px;padding:0;opacity:1}
+.wk-grid [data-kind=rest] i{color:var(--dim)}
+.wk-grid [data-kind=rest] svg{width:15px;height:15px}
+.wk-grid [data-kind=light] i{color:var(--mint)}
+.wk-grid .wk-cell[data-status=done] i{border-radius:50%;background:var(--mark);color:var(--panel)}
+.wk-grid .wk-cell[data-status=done] svg{width:15px;height:15px;stroke-width:2.6}
+.wk-grid .wk-cell[data-status=missed] i{color:#ffaf7a}
+html[data-theme=white] .wk-grid .wk-cell[data-status=missed] i{color:#a2491f}
+/* Дни с предстоящей или начатой тренировкой выделены и вне ползунка. */
+.wk-grid .wk-cell[data-kind=train]:is([data-status=""],[data-status=active]){
+  --training-ink:var(--mark)
+}
+.wk-grid .wk-cell[data-kind=train] span{color:var(--training-ink,inherit);font-weight:650}
+.wk-grid .wk-cell[data-kind=train]:is([data-status=""],[data-status=active]) i{
+  color:var(--training-ink);border-radius:50%;box-shadow:0 0 0 3.5px color-mix(in srgb,currentColor 10%,transparent);
+  background:color-mix(in srgb,currentColor 10%,transparent)
+}
+.wk-grid.has-slider:not(.dragging):has(.wk-cell[data-kind=train]:is([data-status=""],[data-status=active])[aria-pressed=true])::before,
+.wk-grid.dragging:has(.wk-cell[data-kind=train]:is([data-status=""],[data-status=active]).preview)::before{
+  background:var(--key)
+}
+.wk-grid.has-slider:not(.dragging) .wk-cell[data-kind=train]:is([data-status=""],[data-status=active])[aria-pressed=true],
+.wk-grid.dragging .wk-cell[data-kind=train]:is([data-status=""],[data-status=active]).preview{
+  --training-ink:var(--key-ink)
+}
+#daySelector .wk-cell[data-kind=train][aria-current=date]::after{background:var(--training-ink,var(--mark))}
+#daySelector .wk-cell[aria-current=date]::after{
+  content:"";position:absolute;bottom:4px;width:13px;height:2px;border-radius:5px;background:var(--mark)
+}
+.wk-grid .wk-cell:focus-visible{outline:2px solid var(--mark);outline-offset:-2px}
+html[data-theme] #tab-workout #workoutEmptySetup #emptyPanelCustom .wk-grid.has-slider:not(.dragging) .wk-cell[aria-pressed=true],
+html[data-theme] #workoutActiveArea #daySelector .wk-grid.has-slider:not(.dragging) .wk-cell[aria-pressed=true],
+html[data-theme] #tab-workout #workoutEmptySetup #emptyPanelCustom .wk-grid.dragging .wk-cell.preview,
+html[data-theme] #workoutActiveArea #daySelector .wk-grid.dragging .wk-cell.preview{color:var(--mark);font-weight:700}
+html[data-theme] #weekSheet .wk-grid .wk-cell[data-kind=train]{background:var(--key-bg);color:var(--mark)}
+html[data-theme] #weekSheet .wk-grid .wk-cell[data-kind=light]{background:color-mix(in srgb,var(--mint) 12%,transparent);color:var(--mint)}
+html[data-theme] #workoutActiveArea #daySelector .wk-head{margin:1px 2px 0}
+#daySelector .wk-cell.wk-hold{animation:pressDay .5s ease both}
+@keyframes pressDay{to{transform:scale(.88);background:var(--key-bg)}}
+#emptyPanelCustom .wk-step{min-height:32px}
+@media(min-height:540px){
+  #emptyPanelCustom{--week-top:calc(79px + env(safe-area-inset-top))}
+  html[data-theme] #emptyPanelCustom .wk-grid[data-mode=exercises]{
+    position:sticky;top:var(--week-top);z-index:5;box-shadow:inset 0 0 0 1px var(--hair),0 0 0 5px var(--canvas),0 7px 18px #0001
+  }
+  html[data-theme] #tab-workout #emptyPanelCustom .move-picker .bp-list{max-height:clamp(172px,calc(100dvh - 612px),248px)}
+  #emptyPanelCustom:has([data-mode=exercises]) .wk-rest{margin-bottom:max(0px,calc(100dvh - 565px))}
+  #emptyPanelCustom :is(.move-picker,.move-row,.move-search){scroll-margin-top:calc(var(--week-top) + 86px)}
+}
+@media(max-width:767px){#emptyPanelCustom{--week-top:calc(63px + env(safe-area-inset-top))}}
+#emptyPanelCustom .wk-head{margin:0 2px}
+html[data-theme] #emptyPanelCustom #bpTitle{border-radius:16px;background:var(--panel);padding:14px;font-size:16px;box-shadow:var(--rim-edge)}
+#emptyPanelCustom .wk-rest{text-align:center;padding:24px 16px 16px}
+html[data-theme] #emptyPanelCustom .wk-rest .wk-link{margin-top:8px;width:100%;min-height:44px;background:transparent}
+html[data-theme] #emptyPanelCustom .wk-rest .wk-primary{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:6px}
+/* Подбор и состав занятия */
+.move-plan:empty{display:none}
+.move-totals,.move-picker h3,.move-heading,.move-controls,.move-custom,.move-order,.move-field,.move-counter,.move-picker .bp-list button,.move-matches button{
+  display:flex;align-items:center;gap:9px;min-width:0
+}
+.move-totals,.move-picker h3{font-size:15px;letter-spacing:-.022em;color:var(--fg);font-weight:680;line-height:1.3}
+.move-totals{margin:4px 3px 12px}
+.move-totals svg,.move-picker h3 svg{color:var(--mark);width:18px;height:18px}
+.move-totals span{font-size:13px;font-weight:550;color:var(--dim);margin-left:auto}
+.move-stack,.move-picker{border-radius:22px;background:var(--panel);color:var(--fg);box-shadow:var(--rim-edge);overflow:hidden}
+.move-row{padding:14px 15px 12px;--muscle:rgb(var(--group));animation:rowAppear .24s ease}
+.move-row+.move-row{border-top:1px solid var(--hair)}
+.move-heading>b,.session-index{display:grid;place-items:center;flex:none;width:38px;height:38px;
+  border-radius:14px;color:var(--muscle);background:color-mix(in srgb,var(--muscle) 12%,transparent);font-size:14px;font-weight:720;
+  font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.move-heading>div{flex:1;min-width:0}
+.move-heading strong{display:block;font-size:16px;font-weight:650;line-height:1.24;letter-spacing:-.03em;overflow-wrap:anywhere}
+.move-heading small{display:block;color:var(--muscle);font-size:11px;font-weight:630;line-height:1.2;margin-bottom:3px}
+.move-controls{margin-top:12px;justify-content:flex-start}
+.move-controls>span{font-size:13px;color:var(--dim);letter-spacing:-.025em;font-weight:520}
+.move-controls .ex-count{display:contents}
+.move-controls .ex-count>span{display:none}
+.move-controls .ex-step,.move-controls .move-order,.move-counter{
+  display:inline-flex;align-items:center;gap:0;overflow:hidden;border-radius:22px;background:var(--well);box-shadow:inset 0 0 0 1px var(--hair);
+  border:0;padding:0;min-width:0
+}
+.move-controls .move-order{margin-left:auto}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-row button,
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-row .ex-step input[type=number],.move-counter b{
+  display:grid;place-items:center;text-align:center;padding:0;margin:0;width:36px;height:36px;min-width:0;min-height:0;
+  background:transparent;border:none;box-shadow:none;border-radius:50%;color:var(--fg);font-size:19px;font-weight:550;line-height:1
+}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-row .ex-step input[type=number],.move-counter b{
+  font-size:16px;font-weight:700;width:32px;color:var(--mark);appearance:textfield
+}
+.move-controls input::-webkit-inner-spin-button{appearance:none}
+.move-row button svg{width:17px;height:17px}
+.move-row [data-op=up] svg{transform:rotate(180deg)}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-heading button{color:var(--dim);background:var(--well);width:33px;height:33px}
+html[data-theme] #onceEditor .move-heading button[data-op=replace]{color:var(--mark);background:var(--key-bg)}
+.move-order::before{content:"";order:1;height:14px;width:1px;background:var(--hair)}
+.move-order button:last-child{order:2}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-row button:disabled{opacity:.28}
+.move-picker{padding:16px 13px 13px;display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.move-picker h3{margin:0 2px;font-size:17px}
+.move-field{padding-left:12px;color:var(--dim);background:var(--well);box-shadow:inset 0 0 0 1px var(--hair);border-radius:15px}
+.move-field svg{width:19px;flex:none}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-picker input:not([type=number]){
+  font-size:16px;min-width:0;min-height:44px;border:0;background:transparent;box-shadow:none;
+  color:var(--fg);outline:0;flex:1;width:100%;border-radius:15px;padding:0 10px 0 0;letter-spacing:-.025em
+}
+.move-field:focus-within{box-shadow:inset 0 0 0 1.5px var(--mark);color:var(--mark)}
+.move-field input::placeholder,.move-custom input::placeholder{font-size:14px;color:var(--dim)}
+.move-groups{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
+.move-picker:has(.move-search:not(:placeholder-shown)) .move-groups{display:none}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-groups button{
+  background:var(--well);border-radius:22px;padding:0 4px;min-width:0;border:0;min-height:37px;
+  font-weight:575;color:var(--fg);font-size:clamp(11px,3.52vw,14px);letter-spacing:-.03em
+}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-groups button[aria-pressed=true]{color:var(--mark);background:var(--key-bg)}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-picker .bp-list,.move-matches:not([hidden]){
+  max-height:248px;overflow:auto;overscroll-behavior:contain;border-radius:14px;box-shadow:none;
+  scrollbar-width:thin;scrollbar-color:var(--thumb) transparent;background:transparent;border:0
+}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-picker .bp-list button,html[data-theme] :is(#exerciseModal,#swapModal) .move-matches button{
+  width:100%;min-height:49px;justify-content:space-between;padding:8px 4px;text-align:left;color:var(--fg);background:transparent;
+  font-size:15px;letter-spacing:-.02em;line-height:1.25;border:0;border-bottom:1px solid var(--hair);border-radius:0
+}
+.move-picker .bp-list button strong,.move-matches button strong{font-weight:560;overflow-wrap:anywhere}
+.move-picker .bp-list button small,.move-matches button small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-picker .bp-list button span,.move-matches button span{
+  width:27px;height:27px;display:grid;place-items:center;border-radius:50%;flex:none;color:var(--mark);background:var(--key-bg)
+}
+.move-picker .bp-list button span svg,.move-matches button svg{width:16px;height:16px;stroke-width:2.5}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-picker .bp-list button:disabled,.move-matches button:disabled{color:var(--dim);opacity:.69}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-custom input:not([type=number]){background:var(--well);padding:0 12px}
+html[data-theme] :is(#emptyPanelCustom,#onceEditor) .move-custom button{
+  background:var(--key);border:0;border-radius:50%;display:grid;place-items:center;color:var(--key-ink);padding:0;min-width:41px;height:41px
+}
+.editor-dialog input.move-search[type=search]{display:block;width:100%;background:var(--subpanel);font-size:16px;border-radius:13px;min-height:43px;padding:9px 13px;color:var(--fg);margin-top:5px}
+.editor-dialog .move-matches:not([hidden]){max-height:160px;--thumb:var(--dim)}
+.moves-empty{color:var(--dim);font-size:14px;padding:12px 4px}
+@keyframes rowAppear{from{transform:translateY(6px);opacity:.4}}
+html[data-theme=white] :is(.move-row,.exercise-card){--muscle:color-mix(in srgb,rgb(var(--group)) 58%,#101722)}
+/* Меню дня и редактор занятия */
+html[data-theme] dialog:is(#weekSheet,#onceEditor){
+  width:min(490px,100%);margin:auto auto 0;border-radius:30px 30px 0 0;max-height:90dvh;max-width:100%;
+  background:color-mix(in srgb,var(--panel) 95%,var(--fg) 5%);padding:10px 16px calc(17px + env(safe-area-inset-bottom));border:1px solid var(--hair);
+  color:var(--fg);box-shadow:0 -16px 62px #0003;overscroll-behavior:contain
+}
+html[data-theme] dialog#weekSheet[open]{animation:none}
+:is(#weekSheet,#onceEditor)::before{content:"";display:block;width:37px;height:4px;border-radius:5px;background:var(--dim);opacity:.38;margin:0 auto 15px}
+#onceEditor::backdrop,#weekSheet::backdrop{background:#0008;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#weekSheet header{margin:0 2px 10px}
+#weekSheet header h2{font-size:23px}
+#weekSheet .wk-selected,#weekSheet .wk-origin{display:flex;align-items:center;gap:7px;color:var(--dim);overflow-wrap:anywhere;font-size:14px;font-weight:540;margin:-6px 3px 18px}
+#weekSheet :is(.wk-selected,.wk-origin) svg{width:17px;height:17px;color:var(--tone);flex:none}
+.wk-menu,.wk-dest{background:var(--panel);border-radius:20px;box-shadow:var(--rim-edge);overflow:hidden}
+html[data-theme] #weekSheet .wk-menu .wk-option,#weekSheet .wk-target{
+  background:transparent;display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  min-height:58px;font-size:16px;letter-spacing:-.025em;font-weight:570;line-height:1.24;padding:10px 14px;animation:none;color:var(--fg)
+}
+#weekSheet .wk-scope{display:inline-flex;vertical-align:top;padding:6px 11px;margin:-5px 0 0 2px;font-size:12px;line-height:1.2;font-weight:625;color:var(--mark);background:var(--key-bg);border-radius:16px}
+#weekSheet .wk-menu .wk-option:after{content:"";height:8px;width:8px;border-top:2px solid var(--dim);border-right:2px solid var(--dim);transform:rotate(45deg);margin-right:5px}
+html[data-theme] #weekSheet .wk-menu .wk-option>svg,#weekSheet .wk-target b{
+  flex:none;display:grid;place-items:center;border-radius:12px;padding:8px;width:36px;height:36px;
+  background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone);font-weight:670;font-size:14px
+}
+#weekSheet .wk-menu .wk-option:nth-child(2){--tone:var(--mint)}
+#weekSheet .wk-menu .wk-option:nth-child(3){--tone:var(--load,#69bdff)}
+#weekSheet .wk-caption{color:var(--dim);margin:18px 4px 8px;letter-spacing:.045em;font-size:11px;text-transform:uppercase;font-weight:650}
+#weekSheet .wk-target+.wk-target{border-top:1px solid var(--hair)}
+#weekSheet .wk-target span{flex:1;min-width:0;overflow-wrap:anywhere}
+#weekSheet .wk-target small{display:block;color:var(--dim);font-size:13px;font-weight:450;margin-top:3px}
+#weekSheet .wk-target svg{width:17px;color:var(--dim);flex:none}
+#onceEditor[open]{display:flex;flex-direction:column;animation:wkRise .28s ease-out}
+#onceEditor header,#onceEditor footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#onceEditor header{padding-bottom:14px}
+#onceEditor header small{font-size:12px;font-weight:640;color:var(--mark)}
+#onceEditor header h2{font-size:21px;font-weight:700;letter-spacing:-.04em}
+#onceEditor header button{border-radius:50%;width:35px;height:35px;flex:none;display:grid;place-items:center;color:var(--dim);background:var(--subpanel)}
+#onceEditor .once-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+#onceEditor .once-picker{margin-top:14px}
+#onceEditor footer{padding-top:12px}
+#onceEditor footer button{font-weight:650;min-height:46px;color:var(--mark);padding:0 8px;font-size:14px}
+#onceEditor footer [data-op=apply]{background:var(--key);color:var(--key-ink);border-radius:24px;flex:1}
+#onceEditor button:disabled{opacity:.4}
+#onceEditor .once-replacing{display:flex;gap:10px;justify-content:space-between;align-items:center;width:100%;background:var(--key-bg);color:var(--mark);font-weight:600;font-size:14px;padding:12px;border-radius:15px;margin-bottom:10px}
+.once-notice{font-size:13px;color:var(--mark);margin-bottom:10px}
+@media(min-width:650px){html[data-theme] dialog:is(#weekSheet,#onceEditor){margin:auto;border-radius:27px}}
+@media(max-width:360px){.move-row{padding-inline:10px}.move-controls{gap:6px}.move-controls>span{font-size:12px}.move-heading{gap:6px}.move-heading>b{width:32px;height:32px}.move-heading strong{font-size:14px}}
+
+
+/* Активное занятие */
+html[data-theme] body.training-now .session-bar{
+  padding-block:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;border:0;align-items:center
+}
+html[data-theme] body.training-now .session-bar::after{display:none}
+html[data-theme] body.training-now .session-bar #sessionBack{justify-self:start;min-width:0;background:transparent;box-shadow:none;padding:0 6px 0 0;color:var(--mark);font-weight:620;font-size:14px}
+html[data-theme] body.training-now .session-bar #sessionRest{justify-self:end;min-width:0}
+html[data-theme] body.training-now .session-time{background:var(--panel);border-radius:24px;padding:5px 5px 5px 15px;box-shadow:inset 0 0 0 1px var(--hair);gap:10px}
+html[data-theme] body.training-now .session-time #sessionTimerToggle{color:var(--fg);font-variant-numeric:tabular-nums}
+html[data-theme] body.training-now .session-time #focusClock{font-size:17px;font-weight:650;letter-spacing:-.02em;color:var(--fg)}
+html[data-theme] body.training-now .session-time #sessionTimerReset{width:30px;height:30px}
+#tab-workout #workoutActiveArea:not(.preview-mode) .session-summary{
+  padding:18px;border:0;color:var(--fg);border-radius:26px;
+  background:radial-gradient(ellipse at 95% -10%,color-mix(in srgb,var(--mark) 15%,transparent),transparent 66%),var(--panel);
+  box-shadow:inset 0 0 0 1px var(--hair),inset 0 1px 0 var(--rim,#ffffff14),var(--elev-sm)
+}
+.session-hero,.session-foot,.session-metrics,#saveWorkoutBtn{display:flex;align-items:center;gap:12px}
+.session-hero{justify-content:space-between}
+.session-copy{flex:1;min-width:0}
+html[data-theme] #workoutActiveArea .session-summary .session-copy #workoutDate{
+  color:var(--mark);padding:0;background:transparent;min-height:28px;height:28px;border:none;box-shadow:none;
+  font-size:14px;letter-spacing:-.02em;font-weight:600;min-width:0;max-width:100%;width:auto;justify-content:start
+}
+#tab-workout #sessionName{font-size:clamp(22px,6.2vw,30px);font-weight:730;letter-spacing:-.045em;line-height:1.13;
+  white-space:normal;overflow-wrap:anywhere;max-width:100%;margin-top:5px}
+.session-dial{position:relative;display:grid;place-items:center;flex:none;width:clamp(74px,20vw,94px);aspect-ratio:1;color:var(--mark)}
+.session-dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.session-dial strong{color:var(--fg);font-size:19px;letter-spacing:-.05em;font-weight:700;font-variant-numeric:tabular-nums}
+html[data-theme] #tab-workout #workoutActiveArea .session-summary #workoutProgressBar{box-shadow:none;background:none;transition:stroke-dashoffset .44s cubic-bezier(.27,.75,.22,1)}
+.session-foot{border-top:1px solid var(--hair);margin-top:16px;padding-top:14px;justify-content:space-between}
+#tab-workout .session-foot .session-metrics{flex:1;min-width:0;justify-content:start;gap:clamp(12px,4vw,36px);text-align:left}
+.session-metrics>div{display:grid;gap:2px;min-width:0}
+.session-metrics>div>span{font-size:12px;color:var(--dim);font-weight:520;letter-spacing:-.015em}
+.session-metrics strong,.session-metrics b{font-size:17px;font-weight:660;letter-spacing:-.025em;line-height:1.18;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] #workoutActiveArea .session-summary .session-foot #saveWorkoutBtn{
+  background:var(--key);color:var(--key-ink);min-height:43px;justify-content:center;gap:6px;border-radius:26px;
+  width:auto;flex:none;padding:0 17px;font-size:14px;font-weight:680;letter-spacing:-.02em
+}
+html[data-theme] #tab-workout #exerciseList .exercise-card{
+  --muscle:rgb(var(--group));padding:16px 14px 12px;border:0;border-radius:25px;position:relative;
+  background:radial-gradient(ellipse 75% 118px at left top,rgb(var(--group)/.10),transparent),var(--panel);
+  box-shadow:inset 0 1px 0 var(--rim,#ffffff14),inset 0 0 0 1px var(--hair),var(--elev-sm);
+  display:flex;flex-direction:column;gap:14px
+}
+html[data-theme=white] #tab-workout #exerciseList .exercise-card{--muscle:color-mix(in srgb,rgb(var(--group)) 58%,#101722)}
+html[data-theme] #tab-workout #exerciseList .exercise-card>*{margin:0}
+html[data-theme] #tab-workout #exerciseList .exercise-card::before{display:none}
+html[data-theme] #tab-workout #exerciseList .ex-head{align-items:center;gap:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+#exerciseList .session-index{width:40px;height:42px}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-card .muscle-tag{color:var(--muscle);background:none;box-shadow:none;padding:0;text-transform:none;font-size:12px;font-weight:620;letter-spacing:-.01em}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-card .muscle-tag::before{display:none}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-card h3{margin-top:3px;font-size:18px;line-height:1.18;letter-spacing:-.035em;font-weight:690}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-actions{gap:0;padding:2px;box-shadow:none;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-actions button{height:31px;width:29px}
+html[data-theme] #workoutActiveArea #exerciseList .exercise-actions [data-action=swap-exercise]{background:var(--subpanel);color:var(--fg)}
+html[data-theme] #tab-workout #exerciseList .ex-kpi{gap:0;border-radius:0;background:none;box-shadow:none;order:2;padding:0}
+html[data-theme] #tab-workout #exerciseList .ex-kpi>div{border-radius:0;box-shadow:none;background:transparent;gap:3px;padding:1px 6px;border:0;min-width:0}
+html[data-theme] #tab-workout #exerciseList .ex-kpi>div+div{border-left:1px solid var(--hair)}
+html[data-theme] #tab-workout #exerciseList .ex-kpi span{font-size:12px;text-transform:none;letter-spacing:-.01em;line-height:1.2;font-weight:500;color:var(--dim)}
+html[data-theme] #tab-workout #exerciseList .ex-kpi strong{font-size:15px;min-height:18px}
+html[data-theme] #tab-workout #exerciseList .ex-table{order:1;padding:0;margin:0}
+html[data-theme] #tab-workout #exerciseList .ex-footer{order:3;gap:8px;padding-top:11px}
+html[data-theme] #tab-workout #exerciseList .ex-footer [data-input=note]{min-height:38px;font-size:15px;letter-spacing:-.015em}
+html[data-theme] #tab-workout #exerciseList .ex-footer .ex-set-bar{border:0;gap:6px;padding:0}
+html[data-theme] #tab-workout #exerciseList .ex-footer .ex-set-bar button{min-height:36px;border:0;box-shadow:none;padding:0 14px;font-size:14px}
+html[data-theme] #tab-workout #exerciseList .ex-footer .ex-set-bar [data-action=remove-set]{padding:0;width:36px;font-size:20px;line-height:1;color:var(--dim);background:var(--subpanel)}
+html[data-theme] #tab-workout #exerciseList .ex-footer .ex-set-bar [data-action=add-set]{background:var(--key-bg);color:var(--mark)}
+html[data-theme] #tab-workout #exerciseList .ex-cols,
+html[data-theme] #tab-workout #exerciseList .set-entry>div:first-child{
+  display:grid;grid-template-columns:29px repeat(2,minmax(0,1fr)) minmax(42px,.65fr) 39px;align-items:center;gap:6px
+}
+html[data-theme] #tab-workout #exerciseList .ex-cols{padding:0 4px;margin-bottom:5px;min-height:21px;text-transform:none;font-size:12px;color:var(--dim);font-weight:530;letter-spacing:-.01em}
+html[data-theme] #tab-workout #exerciseList .ex-cols>div{width:auto}
+html[data-theme] #tab-workout #exerciseList .set-entry,
+html[data-theme] #tab-workout #exerciseList .set-entry.set-row-done:not(.set-row-warmup),
+html[data-theme] #tab-workout #exerciseList .set-entry.set-row-warmup{
+  margin:0;padding:4px;border:0;border-radius:16px
+}
+html[data-theme] #tab-workout #exerciseList .set-entry+.set-entry{border:0}
+html[data-theme] #tab-workout #exerciseList .set-entry input[data-input]{
+  min-width:0;width:100%;height:42px;min-height:42px;font-size:16px;padding:3px;border:0;border-radius:12px;
+  background:color-mix(in srgb,var(--fg) 5%,var(--panel));color:var(--fg)
+}
+html[data-theme] #tab-workout #exerciseList .set-entry input[data-input=rir]{background:color-mix(in srgb,#9e84ff 9%,var(--panel))}
+html[data-theme] #tab-workout #exerciseList .set-entry input[data-input]:focus{box-shadow:inset 0 0 0 1.5px var(--mark);background:var(--key-bg)}
+html[data-theme] #tab-workout #exerciseList .set-entry [data-action=toggle-warmup]{min-width:0;width:100%;height:38px;font-weight:620;font-size:14px}
+html[data-theme] #tab-workout #exerciseList .set-entry [data-action=toggle-done]{min-width:0;width:38px;min-height:38px;height:38px;border:0;box-shadow:inset 0 0 0 1px var(--hair)}
+html[data-theme] #tab-workout #exerciseList .set-entry [data-action=toggle-done][aria-pressed=false]{background:var(--subpanel);color:var(--dim)}
+@media(max-width:360px){
+  html[data-theme] #tab-workout #exerciseList .exercise-card,#tab-workout #workoutActiveArea:not(.preview-mode) .session-summary{padding:14px 10px 12px}
+  .session-foot{gap:7px}
+  html[data-theme] #workoutActiveArea .session-summary .session-foot #saveWorkoutBtn{font-size:13px;padding:0 11px}
+  .session-metrics strong,.session-metrics b{font-size:15px}
+  html[data-theme] #tab-workout #exerciseList .ex-cols,html[data-theme] #tab-workout #exerciseList .set-entry>div:first-child{grid-template-columns:24px repeat(2,minmax(0,1fr)) 42px 36px;gap:4px}
+  #exerciseList .session-index{width:32px;height:36px}
+  html[data-theme] #workoutActiveArea #exerciseList .exercise-actions button{width:27px}
+  html[data-theme] #workoutActiveArea #exerciseList .exercise-card h3{font-size:16px}
+}
+/* Контуры запланированных тренировок */
+#monthPanel .cal-day:is([data-plan=train],[data-plan=light]) span{outline:none}
+#monthPanel .cal-day .planned-orbit{
+  position:absolute;inset:3%;width:94%;height:94%;color:var(--mark);pointer-events:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;animation:calendarReveal .42s ease-out backwards;animation-delay:calc(var(--day-index) * 13ms)
+}
+#monthPanel .cal-day[data-plan=light] .planned-orbit{color:var(--mint)}
+#monthPanel .cal-day .planned-orbit circle{animation:planOrbit 10s linear infinite}
+#monthPanel .cal-day[aria-pressed=true] .planned-orbit{color:var(--key-ink)}
+@keyframes planOrbit{to{stroke-dashoffset:-100}}
+@keyframes calendarReveal{from{scale:.68;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  #monthPanel .planned-orbit,#monthPanel .planned-orbit circle,#onceEditor,.move-row,.wk-cell,.wk-grid::before,#planActions::before,#workoutProgressBar{animation:none!important;transition:none!important}
+}
+
+/* Сводка за выбранную дату */
+#exerciseList .week-result{
+  padding:clamp(20px,4.7vw,32px);border-radius:24px;
+  background:var(--summary-bg);box-shadow:var(--card-edge),var(--elev-sm)
+}
+.week-result-title{display:flex;gap:15px;align-items:center}
+.week-result-title>div{min-width:0}
+.week-result-title i,.week-next i{display:grid;place-items:center;flex:none}
+.week-result-title i{
+  width:52px;height:52px;border-radius:50%;background:var(--key-bg);color:var(--mark);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 32%,transparent)
+}
+.week-result-title svg{width:29px;height:29px}
+#exerciseList .week-result .hero-kicker{color:var(--mark);margin-bottom:5px}
+#exerciseList .week-result h3{
+  color:var(--fg);font-size:clamp(24px,6.35vw,32px);line-height:1.1;letter-spacing:-.042em;
+  font-weight:710;overflow-wrap:anywhere
+}
+.week-result dl{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+  margin-top:21px;padding-top:17px;border-top:1px solid var(--hair)
+}
+.week-result dt{color:var(--dim);font-size:13px;letter-spacing:-.01em;font-weight:500}
+.week-result dd{
+  color:var(--fg);font-weight:680;line-height:1.2;font-size:clamp(20px,3vw,26px);
+  letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:3px
+}
+#exerciseList .week-next{
+  display:flex;align-items:center;text-align:left;gap:12px;color:var(--dim);width:100%;
+  background:var(--panel);box-shadow:var(--card-edge),var(--elev-sm);border-radius:20px;
+  padding:16px 18px;font-size:14px;line-height:1.3;font-weight:570;margin-top:14px
+}
+.week-next i{background:var(--subpanel);color:var(--mark);width:40px;height:40px;border-radius:14px}
+.week-next>svg{width:17px;height:17px;flex:none}
+.week-next span{min-width:0;flex:1;display:grid;gap:3px}
+#exerciseList .week-next small{white-space:normal;color:var(--dim);font-size:13px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
+#exerciseList .week-next strong{color:var(--fg);font-size:16px;line-height:1.22;font-weight:630;letter-spacing:-.022em;overflow-wrap:anywhere}
+.week-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#exerciseList .week-tools button{
+  display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:28px;gap:7px;
+  background:var(--subpanel);color:var(--fg);font-size:14px;font-weight:610;letter-spacing:-.01em
+}
+#exerciseList .week-tools button:first-child{color:var(--mark);background:var(--key-bg)}
+.week-tools svg{width:17px;height:17px;flex:none}
+#weekSheet .wk-extra{margin-top:16px}
+@media(max-width:600px){
+  .week-tools{grid-template-columns:1fr;gap:8px}
+  .week-result dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+  #exerciseList .week-next{padding:15px;gap:10px}
+  #exerciseList .week-next small{font-size:12px}
+}
+@media(max-width:390px){
+  .week-result-title i{width:42px;height:42px}
+  .week-result-title{gap:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .wk-grid.has-slider:not(.dragging) [aria-pressed=true] i,.week-result-title i{animation:zl-pop .29s ease-out}
+  .week-result,.week-next,.week-tools{animation:zl-soft .24s cubic-bezier(.22,1,.36,1) backwards}
+}
+
+/* Обмен днями */
+html[data-theme] :is(#emptyPanelCustom,#programWeek) .wk-exchange,
+html[data-theme] #tab-program .program-day .program-options .wk-exchange{
+  display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;width:100%;border:0;
+  background:var(--key-bg);border-radius:24px;color:var(--mark);font-weight:620;font-size:14px;letter-spacing:-.02em;grid-column:1/-1
+}
+.wk-exchange svg{width:18px;height:18px}
+:is(#programWeek,.wk-card) .wk-exchange{margin-top:16px}
+html[data-theme] dialog#weekSheet[open]:has(.wk-pair){display:flex;flex-direction:column;overflow:hidden}
+#weekSheet:has(.wk-pair) header{flex:none}
+#weekSheet:has(.wk-pair)::before{flex:none}
+#weekSheet .wk-pair-hint{margin:0 3px 12px;line-height:1.35;font-size:14px;min-height:2.7em;flex:none}
+#weekSheet .wk-pair-hint span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#weekSheet .wk-pair-hint b{color:var(--mark)}
+#weekSheet .wk-pair{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:365px){
+  #weekSheet:has(.wk-pair) h2{font-size:20px}
+  #weekSheet .wk-pair-hint{font-size:13px}
+}
+@media(max-height:490px){
+  #weekSheet:has(.wk-pair)::before{display:none}
+  #weekSheet:has(.wk-pair) header{margin-bottom:4px}
+  #weekSheet .wk-pair-hint{font-size:12px;margin-bottom:6px}
+}
+#weekSheet .wk-pair .wk-target{min-height:52px;padding:8px 13px}
+#weekSheet .wk-pair .wk-target b{display:grid;place-items:center}
+#weekSheet .wk-pair .wk-target svg{color:inherit;width:18px;height:18px}
+#weekSheet .wk-pair .wk-target i{
+  width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair);
+  font-size:13px;font-weight:720;font-style:normal
+}
+#weekSheet .wk-pair .wk-target[aria-pressed=true]{background:var(--key-bg)}
+#weekSheet .wk-pair .wk-target[aria-pressed=true] i{background:var(--key);color:var(--key-ink)}
+#weekSheet .wk-pair-footer{flex:none;padding-top:12px}
+#weekSheet .wk-pair-footer button{margin:0}
+@media(prefers-reduced-motion:no-preference){
+  #weekSheet .wk-pair .wk-target{transition:background .16s}
+  #weekSheet .wk-pair .wk-target[aria-pressed=true] i{animation:zl-pop .24s ease}
+}
+
+/* Порядок упражнений в программе */
+html[data-theme] #tab-program .program-day .program-buttons [data-action=order-exercises]{
+  grid-column:1/-1;color:var(--mark);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)
+}
+html[data-theme] #weekSheet[open]:has(.order-list){
+  display:flex;flex-direction:column;overflow:hidden
+}
+#weekSheet:has(.order-list)>:not(.order-list),#weekSheet:has(.order-list)::before{flex:none}
+#weekSheet .order-label{color:var(--mark);font-weight:620;font-size:14px;letter-spacing:-.02em;margin:0 3px;overflow-wrap:anywhere}
+#weekSheet .order-tip{font-size:13px;margin:6px 3px 14px;line-height:1.35;min-height:2.7em}
+#weekSheet .order-list{
+  position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+  background:var(--panel);box-shadow:var(--rim-edge);border-radius:20px;scrollbar-width:thin;
+  list-style:none;padding:0;margin:0;user-select:none;-webkit-user-select:none
+}
+.order-row{display:flex;align-items:stretch;position:relative;box-shadow:inset 0 -1px 0 var(--hair)}
+.order-row:last-child{box-shadow:none}
+html[data-theme] #weekSheet .order-row button{
+  display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:65px;padding:10px 0 10px 13px;
+  background:none;text-align:left;border:none;box-shadow:none;border-radius:0;color:var(--fg)
+}
+.order-row .program-name small{font-weight:500;white-space:normal}
+.order-row .order-grip{
+  display:grid;place-items:center;flex:none;width:48px;color:var(--dim);touch-action:none;cursor:grab;
+  -webkit-touch-callout:none
+}
+.order-grip svg{width:19px;height:19px}
+.order-row:has([aria-pressed=true]){background:var(--key-bg)}
+.order-row:has([aria-pressed=true]) .program-number{background:var(--key);color:var(--key-ink)}
+.order-row.lifting{
+  z-index:1;box-shadow:0 5px 16px #0003,inset 0 0 0 1px var(--mark);border-radius:15px;
+  background:color-mix(in srgb,var(--mark) 9%,var(--panel))
+}
+.order-row.lifting .order-grip{color:var(--mark);cursor:grabbing}
+@media(max-width:365px){
+  #weekSheet:has(.order-list) h2{font-size:20px}
+  html[data-theme] #weekSheet .order-row button{padding-left:9px;gap:7px}
+  .order-row .order-grip{width:42px}
+}
+@media(max-height:520px){
+  #weekSheet:has(.order-list)::before,#weekSheet .order-label{display:none}
+  #weekSheet .order-tip{min-height:0;margin:0 2px 6px}
+  #weekSheet:has(.order-list) header{margin-bottom:3px}
+}

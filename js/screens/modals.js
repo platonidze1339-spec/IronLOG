@@ -33,7 +33,7 @@ function deleteDayById(dayId) {
 
   showConfirmModal(
     `Удалить «${d.title}»?`,
-    'День будет убран из программы. Уже сохранённые тренировки в истории останутся.',
+    'День будет убран из программы.'+(state.drafts[dayId]&&draftHasInput(state.drafts[dayId])?' Незавершённая тренировка этого дня будет удалена.':'')+' Сохранённая история останется.',
     async () => {
       if(!await changeProgram(()=>{
       state.program = state.program.filter(item => String(item.day) !== String(dayId));
@@ -54,6 +54,8 @@ function openExerciseModal(dayId) {
   const dialog=document.getElementById('exerciseModal');
   if(dialog.open) return;
   exerciseModalDayId = dayId;
+  document.getElementById('exSearch').value='';
+  document.getElementById('exMatches').hidden=true;
   document.getElementById('exModalMuscle').innerHTML = MUSCLE_GROUPS
     .map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
   document.getElementById('exModalName').value = '';
@@ -85,6 +87,8 @@ function openSwapModal(exIdx, day = null) {
   const target = day || getActiveDraft();
   const ex = target?.exercises[exIdx];
   if (!ex) return;
+  document.getElementById('swapSearch').value='';
+  document.getElementById('swapMatches').hidden=true;
   swapDay = day;
   swapExerciseIdx = exIdx;
   document.querySelector('#swapModal h3').textContent = day ? 'Замена в программе' : 'Замена в тренировке';
@@ -147,9 +151,9 @@ async function prepareSwap(form) {
     const muscles = day.muscles === formatGroups(day) ? formatGroups({exercises}) : day.muscles;
     const program = state.program.map(d=>d===day ? {...day, exercises, muscles} : d);
     const draft = structuredClone(state.drafts[day.day]);
-    if(draft) linkDraftToDay(draft,day);
+    if(draft&&!draft.oneTime) linkDraftToDay(draft,day);
     const drafts = {...state.drafts};
-    if (draft) {
+    if (draft&&!draft.oneTime) {
       const items = draft.exercises.slice();
       const slot = items.findIndex(e=>e.slotId===old.id);
       if (slot !== -1) {
@@ -204,6 +208,7 @@ function refreshMoveSelect() {
 
 
 function initModalEvents() {
+  initMoveSearch();
   document.getElementById('exModalMuscle').onchange = refreshMoveSelect;
   document.getElementById('exPreset').onchange = e => {
     document.getElementById('exModalName').value = e.target.value;

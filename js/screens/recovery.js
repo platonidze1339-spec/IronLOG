@@ -143,20 +143,20 @@ function renderRecoveryScreen() {
 }
 function syncTrainingOptions() {
   document.getElementById('sideOptions').hidden=state.settings.sideMenu!==true;
-  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) document.getElementById(key).checked=state.settings[key]===true;
+  for (const key of ['weekSuggest','weekProgress','weekMove','weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) document.getElementById(key).checked=state.settings[key]===true;
   const enabled=experimentEnabled('recovery');
   document.documentElement.classList.toggle('has-recovery',enabled);
   syncLabTabs();
 }
 function initTrainingOptions() {
-  for (const key of ['weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) {
+  for (const key of ['weekSuggest','weekProgress','weekMove','weightHints','recoveryEnabled','ratingEnabled','gainsEnabled']) {
     document.getElementById(key).onchange=e=>{
       const next={...state.settings,[key]:e.target.checked};
       if (writeKey(STORAGE_KEYS.SETTINGS,next)) state.settings=next;
       syncTrainingOptions();
       if (state.activeTab==='history') renderHistoryScreen();
       if (state.activeTab==='recovery') renderRecoveryScreen();
-      if (state.activeTab==='workout' && (state.editingWorkoutId || focusedDay!==null)) renderWorkoutScreen();
+      if (state.activeTab==='workout' && (key.startsWith('week') || state.editingWorkoutId || focusedDay!==null)) renderWorkoutScreen();
     };
   }
 }

@@ -29,7 +29,8 @@ require('./browser.cjs')(async page => {
   assert.equal(await page.textContent('#statSetsDone'),String(expected.done));
   assert.equal(await page.textContent('#statSetsTotal'),String(expected.total));
   const pct = Math.round(100*expected.done/expected.total)+'%';
-  assert.equal(await page.locator('#workoutProgressBar').evaluate(el=>el.style.width),pct);
+  assert.equal(await page.textContent('#sessionPercent'),pct);
+  assert.equal(await page.locator('#workoutProgressBar').evaluate(el=>Number(el.style.strokeDashoffset)),100-parseInt(pct,10));
   await page.click('#sessionBack svg');
   assert.equal(await page.textContent('.day-ring b'),pct);
   assert.equal(await page.locator('.day-count svg').count(),1);

@@ -2,15 +2,19 @@
 // ЭКРАН 1: ТРЕНИРОВКА
 // =========================================================================
 
+let setupSlider;
 function renderEmptySetupTabs() {
   document.querySelectorAll('.empty-setup-tab').forEach(btn => {
     const active = btn.dataset.emptyTab === state.emptySetupTab;
-    btn.hidden=active;
+    btn.setAttribute('aria-pressed',String(active));
+    btn.parentElement.dataset.selected=state.emptySetupTab;
   });
 
   document.getElementById('emptyPanelCustom').classList.toggle('hidden', state.emptySetupTab !== 'custom');
   document.getElementById('emptyPanelTemplates').classList.toggle('hidden', state.emptySetupTab !== 'templates');
 
+  setupSlider?.moveToActive();
+  if (state.emptySetupTab==='custom')syncWeekRail(document.getElementById('emptyPanelCustom'));
   if (state.emptySetupTab === 'templates') {
     document.getElementById('emptyTemplatesList').innerHTML = buildTemplatesCardsHtml('home');
     initLibraryFilter();
@@ -39,15 +43,15 @@ function leaveSession() {
 }
 
 // Дуга соответствует доле рабочих подходов группы мышц. После старта — выполненной части плана.
-function dayRing(groups, total, completed, started) {
+function dayRing(groups, total, completed, started, finished=false) {
   const ratio = total ? completed / total : 0;
-  const label = started && total ? `Выполнено ${completed} из ${total} рабочих подходов`
+  const label = finished?'Тренировка выполнена':started && total ? `Выполнено ${completed} из ${total} рабочих подходов`
     : [...groups].map(([name,n]) => name + ' — ' + n).join(', ') || 'Нет рабочих подходов';
   return `<div class="day-ring" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">
     <svg class="day-dial" viewBox="0 0 80 80" fill="none" stroke-width="7" aria-hidden="true">
       <circle cx="40" cy="40" r="35" stroke="var(--subpanel)"/>${muscleRingArcs(groups, total, started ? completed : null)}
     </svg>
-    ${started && total ? `<b>${Math.round(ratio * 100)}<small>%</small></b>` : iosSymbol('barbell')}
+    ${finished ? iosSymbol("check") : started && total ? `<b>${Math.round(ratio * 100)}<small>%</small></b>` : iosSymbol('barbell')}
   </div>`;
 }
 
@@ -77,19 +81,22 @@ function dayPreview(draft,title) {
     </li>`;
   }).join('');
   const started = !!draft.startedAt || completed > 0;
+  const current=getDayById(state.activeDay);
+  const done=!started&&isWeekPlan()&&weekDone(current,selectedDate||getTodayISO());
+  const light=weekKind(current)==='light';
   const feature = planHero({
-    ring: dayRing(groups,total,completed,started),
-    kicker: iosSymbol('flame') + (started ? 'В процессе' : 'Твой план') +
+    ring: dayRing(groups,total,done?total:completed,started||done,done),
+    kicker: iosSymbol(done?'check':light?'pulse':'flame') + (started ? 'В процессе' : done?'Выполнено':light?'Разгрузка':escapeHtml(current?.planName||'Твой план')) +
       (draft.startedAt ? '<span class="live-time" id="previewClock"></span>' : ''),
     title: escapeHtml(title),
     info: `<span>${exerciseCount(draft.exercises.length)}</span>
       <span>${!total ? 'Только разминка' : started ? completed+' из '+total+' подх.' : planQuantity(total,['подход','подхода','подходов'])}</span>`,
-    actions: `<button type="button" class="main-action" data-action="begin-session">${iosSymbol('play')}${started?'Продолжить тренировку':'Начать тренировку'}</button>`
+    actions: `<button type="button" class="main-action" data-action="begin-session">${iosSymbol('play')}${started?'Продолжить тренировку':done?'Повторить тренировку':'Начать тренировку'}</button>`
   });
   return `<article class="day-preview">${feature}
     <div class="catalog-head"><h3>${iosSymbol('layers')}Упражнения</h3>
-      <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}">${iosSymbol('plus')}Добавить</button>
-    </div><ol>${rows}</ol></article>`;
+      <button type="button" data-action="edit-once" aria-haspopup="dialog">${iosSymbol('pencil')}Изменить</button>
+    </div>${draft.oneTime?'<div class="once-notice">Изменения только для этой тренировки</div>':''}<ol>${rows}</ol></article>`;
 }
 
 const FMT_TODAY_HEADING = new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'});
@@ -101,7 +108,6 @@ function updateTrainingHeading(){
     time.textContent=FMT_TODAY_HEADING.format(new Date());
   }
   document.getElementById('planActions').hidden=!!state.program.length || !!state.editingWorkoutId;
-  document.getElementById('editPlan').hidden=!state.program.length || !!state.editingWorkoutId;
 }
 let dayStripCtrl = null;
 function initDayStrip(strip){
@@ -124,17 +130,18 @@ function renderWorkoutScreen(passive=false) {
 
   if (state.editingWorkoutId) {
     editBanner.classList.remove('hidden');
-    saveBtnText.textContent = 'Обновить запись';
+    saveBtnText.textContent = 'Обновить';
   } else {
     editBanner.classList.add('hidden');
-    saveBtnText.textContent = 'Сохранить тренировку';
+    saveBtnText.textContent = 'Сохранить';
   }
 
-  if (state.program.length === 0 && !state.editingWorkoutId) {
+  if ((state.program.length === 0 || builderMode) && !state.editingWorkoutId) {
     dayStripCtrl?.destroy();
     dayStripCtrl = null;
     emptySetupEl.classList.remove('hidden');
     activeAreaEl.classList.add('hidden');
+    document.getElementById('planActions').hidden=builderMode==='edit';
     drawPlan();
     renderEmptySetupTabs();
     return;
@@ -143,12 +150,23 @@ function renderWorkoutScreen(passive=false) {
   emptySetupEl.classList.add('hidden');
   activeAreaEl.classList.remove('hidden');
 
+  const days = document.getElementById('daySelector');
+  const weekly=isWeekPlan();
+  days.hidden=!!state.editingWorkoutId;
+  if(weekly && !state.editingWorkoutId){
+    dayStripCtrl?.destroy();dayStripCtrl=null;
+    if(focusedDay===null && !renderLiveWeek())return;
+  }else{
+    days.classList.remove('wk-live');
+    days.onclick=null;
+    document.getElementById('exerciseList').classList.remove('wk-light');
+  }
   const draft = passive===true && state.activeDay!=null
     ? state.drafts[state.activeDay] || {date:getTodayISO(),startedAt:null,exercises:getDayById(state.activeDay).exercises.map(makeDraftExercise)}
     : getActiveDraft();
   if (!draft) return;
 
-  const days = document.getElementById('daySelector');
+  if(!weekly && !state.editingWorkoutId){
   const current = escapeHtml(String(state.activeDay));
   const daySig = state.program.map(d => `${d.day}:${d.title}`).join('\u001f');
   const existingStrip = days.querySelector('.day-strip');
@@ -186,12 +204,13 @@ function renderWorkoutScreen(passive=false) {
     if(choice) strip.scrollLeft = choice.offsetLeft - (strip.clientWidth-choice.clientWidth)/2;
     dayStripCtrl = initDayStrip(strip);
   }
+  }
   document.getElementById('workoutDate').value = draft.date || getTodayISO();
 
   const listEl = document.getElementById('exerciseList');
 
   renderSessionRecovery(draft);
-  const dayTitle = getDayById(state.activeDay)?.title || 'Тренировка';
+  const dayTitle = (state.editingWorkoutId?state.history.find(w=>w.id===state.editingWorkoutId)?.dayTitle:getDayById(state.activeDay)?.title) || 'Тренировка';
   activeAreaEl.classList.toggle('preview-mode',focusedDay === null && !state.editingWorkoutId);
   document.getElementById('sessionName').textContent = dayTitle;
   if (focusedDay === null && !state.editingWorkoutId && draft.exercises.length) {
@@ -206,7 +225,7 @@ function renderWorkoutScreen(passive=false) {
         <img class="empty-art" src="./assets/lift-1.webp" alt="">
         <div class="text-sm font-bold text-white">В этом дне пока нет упражнений</div>
         <div class="text-xs text-zinc-400">Добавь первое упражнение прямо здесь или во вкладке «Программа».</div>
-        <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}"
+        <button type="button" data-action="edit-once" aria-haspopup="dialog"
           ${state.editingWorkoutId ? 'hidden' : ''}
           class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primaryHover text-black text-xs font-extrabold transition">
           + Добавить упражнение
@@ -221,14 +240,7 @@ function renderWorkoutScreen(passive=false) {
   const recentHistory=HistoryData.index(state.history).newest;
   const exercisesHtml=draft.exercises.map((_,i)=>exerciseCardHtml(draft,i,recentHistory)).join('');
 
-  const addExFooterBtn = !state.editingWorkoutId ? `
-    <button type="button" data-action="open-add-exercise" data-day-id="${escapeHtml(state.activeDay)}"
-      class="w-full py-3 rounded-2xl border border-dashed border-borderSubtle hover:border-primary/60 bg-card/40 hover:bg-card text-zinc-400 hover:text-highlight text-xs font-extrabold transition">
-      + Добавить упражнение в этот день
-    </button>
-  ` : '';
-
-  listEl.innerHTML = exercisesHtml + (focusedDay === null ? addExFooterBtn : '');
+  listEl.innerHTML = exercisesHtml;
   updateWorkoutSummary();
   updateSessionTimerUI();
 }
@@ -317,6 +329,7 @@ function exerciseCardHtml(draft,exIdx,recentHistory) {
     return `
       <div data-muscle="${escapeHtml(muscleName)}" class="exercise-card bg-card rounded-2xl border border-borderSubtle p-3.5 sm:p-4 space-y-3 shadow-lg">
         <div class="ex-head flex items-start justify-between gap-2">
+          <span class="session-index">${String(exIdx+1).padStart(2,'0')}</span>
           <div class="min-w-0">
             <div class="ex-kicker flex flex-wrap items-center gap-1.5">
               <span class="muscle-tag">${escapeHtml(muscleName)}</span>
@@ -340,16 +353,16 @@ function exerciseCardHtml(draft,exIdx,recentHistory) {
 
         <div class="ex-kpi">
           <div><span>Раб. вес</span><strong class="tabular-nums" id="exWorkCount-${exIdx}">${avgWeight > 0 ? avgWeight + ' кг' : '—'}</strong></div>
-          <div><span>Тоннаж</span><strong class="tabular-nums" id="exTonnage-${exIdx}">${stats.tonnage} кг</strong></div>
+          <div><span>Тоннаж</span><strong class="tabular-nums" id="exTonnage-${exIdx}">${sessionNumber.format(stats.tonnage)} кг</strong></div>
           <div><span>1ПМ</span><strong class="text-warmupText tabular-nums" id="ex1RM-${exIdx}">${stats.best1RM > 0 ? stats.best1RM + ' кг' : '—'}</strong></div>
         </div>
 
         <div class="ex-table">
           <div class="ex-cols flex items-center gap-1.5 sm:gap-2 px-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500 text-center">
-            <div class="w-9 shrink-0">Сет</div>
+            <div class="w-9 shrink-0">№</div>
             <div class="flex-1 min-w-0">Вес (кг)</div>
-            <div class="flex-1 min-w-0">Повт.</div>
-            <div class="rir-label w-12 sm:w-14 shrink-0">RIR<small>Запас</small></div>
+            <div class="flex-1 min-w-0">Повторы</div>
+            <div class="rir-label w-12 sm:w-14 shrink-0" title="Повторы в запасе">RIR</div>
             <div class="w-9 shrink-0">✓</div>
           </div>
 
@@ -369,11 +382,11 @@ function exerciseCardHtml(draft,exIdx,recentHistory) {
                   ? 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-400'
                   : 'bg-surfaceInput border-borderSubtle text-zinc-600'
               }">
-              − подход
+              −
             </button>
-            <button type="button" data-action="add-set" data-ex-idx="${exIdx}"
+            <button type="button" aria-label="Добавить подход" data-action="add-set" data-ex-idx="${exIdx}"
               class="min-h-[30px] px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/20 border border-primary/30 text-highlight text-xs font-bold transition active:scale-95">
-              + подход
+              + Подход
             </button>
           </div>
         </div>
@@ -401,6 +414,7 @@ function refreshExerciseCard(exIdx) {
 
 // Полный рендер пересчитывает все упражнения. При вводе обновляется только одно.
 const workoutStatsCache=new WeakMap();
+const sessionNumber=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1});
 function updateWorkoutSummary(changedIndex=null, draft=getActiveDraft()) {
   if (!draft) return;
 
@@ -424,7 +438,7 @@ function updateWorkoutSummary(changedIndex=null, draft=getActiveDraft()) {
     const tonEl = document.getElementById(`exTonnage-${exIdx}`);
     const rmEl = document.getElementById(`ex1RM-${exIdx}`);
     if (wcEl) wcEl.textContent = avgWeight > 0 ? `${avgWeight} кг` : '—';
-    if (tonEl) tonEl.textContent = `${stats.tonnage} кг`;
+    if (tonEl) tonEl.textContent = `${sessionNumber.format(stats.tonnage)} кг`;
     if (rmEl) rmEl.textContent = stats.best1RM > 0 ? `${stats.best1RM} кг` : '—';
   });
 
@@ -434,12 +448,15 @@ function updateWorkoutSummary(changedIndex=null, draft=getActiveDraft()) {
   const barEl = document.getElementById('workoutProgressBar');
   const doneStr = String(doneWorking);
   const totalStr = String(totalWorking);
-  const tonStr = Math.round(totalTonnage).toLocaleString('ru-RU');
+  const tonStr = sessionNumber.format(totalTonnage);
   const pctWidth = (totalWorking > 0 ? Math.round((doneWorking / totalWorking) * 100) : 0) + '%';
   if (doneEl.textContent !== doneStr) doneEl.textContent = doneStr;
   if (totalEl.textContent !== totalStr) totalEl.textContent = totalStr;
   if (tonEl.textContent !== tonStr) tonEl.textContent = tonStr;
-  if (barEl.style.width !== pctWidth) barEl.style.width = pctWidth;
+  const percentage=parseInt(pctWidth,10);
+  barEl.style.strokeDashoffset=String(100-percentage);
+  barEl.closest('.session-dial').setAttribute('aria-valuenow',String(percentage));
+  document.getElementById('sessionPercent').textContent=pctWidth;
 }
 
 function addSet(exIdx) {
@@ -636,8 +653,10 @@ async function persistWorkout(draft,includeFilled) {
       createdAt: Date.now(),
       date: draft.date || getTodayISO(),
       day: state.activeDay,
-      dayTitle: dayTemplate ? dayTemplate.title : 'Тренировка',
-      muscles: dayTemplate ? dayTemplate.muscles : '',
+      dayTitle: dayTemplate ? (isWeekPlan()?weekLabel(dayTemplate,weekDay(draft.date||getTodayISO())):dayTemplate.title) : 'Тренировка',
+      dayKind: weekKind(dayTemplate),
+      muscles: draft.oneTime || draft.exercises.some(ex=>ex.swappedFrom)
+        ? formatGroups({exercises:exercisesCopy}) : dayTemplate?.muscles || '',
       totalTonnage: totals.tonnage,
       totalSets: totals.sets,
       durationSec,
@@ -653,6 +672,7 @@ async function persistWorkout(draft,includeFilled) {
     document.getElementById('timerWidget').classList.add('hidden');
     if (focusedDay !== null) window.scrollTo(0,0);
     focusedDay = null;
+    if(isWeekPlan())selectedDate=weekStart(workout.date)===weekStart()?workout.date:getTodayISO();
     updateProfileUI();
     renderWorkoutScreen();
     ZeriMotion.saved(totals,durationSec);
@@ -682,6 +702,10 @@ function initDayRefresh() {
       updateTrainingHeading();
       if(calendarDate===previous) calendarDate=today;
       previous=today;
+      if(focusedDay===null&&!state.editingWorkoutId&&!builderMode&&isWeekPlan()){
+        selectedDate=today;
+        if(state.activeTab==='workout')renderWorkoutScreen();
+      }
       refreshWeightDate();
       if(state.activeTab==='history'){
         renderCalendar();
@@ -721,7 +745,7 @@ function initWorkoutEvents() {
       if (!options.open) options.showModal();
       return;
     }
-    if (options.open) options.close();
+    if (options?.open) options.close();
     if (action === 'add-day') {
       if (state.editingWorkoutId) {
         showToast('Сначала завершите редактирование записи', 'info');
@@ -778,6 +802,7 @@ function initWorkoutEvents() {
     const setIdx = parseInt(btn.dataset.setIdx, 10);
 
     if (action === 'begin-session') enterSession();
+    else if(action==='edit-once')openSessionEditor();
     else if (action === 'add-set') addSet(exIdx);
     else if (action === 'remove-set') removeSet(exIdx);
     else if (action === 'toggle-done') toggleSetDone(exIdx, setIdx);
@@ -785,7 +810,6 @@ function initWorkoutEvents() {
     else if (action === 'move-ex-up') moveExerciseInDraft(exIdx, -1);
     else if (action === 'move-ex-down') moveExerciseInDraft(exIdx, 1);
     else if (action === 'swap-exercise') openSwapModal(exIdx);
-    else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
   });
 
   exerciseListEl.addEventListener('input', (e) => {

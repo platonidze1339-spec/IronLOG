@@ -87,6 +87,7 @@ async function restoreBackup(data) {
   state.historyFilter="all";
   state.volumeWeekOffset=0;
   focusedDay=null;
+  selectedDate=null;clearWeekBuilder();
   editingDays.clear();
   document.body.classList.remove('training-now');
   document.getElementById('undoSet').hidden=true;

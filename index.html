@@ -31,6 +31,8 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./ios.css">
   <link rel="stylesheet" href="./motion.css">
+  <link rel="stylesheet" href="./week.css">
+  <link rel="stylesheet" href="./training.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-primary selection:text-black">
 
@@ -99,11 +101,6 @@
     <section id="tab-workout" class="tab-section space-y-4 animate-fade-in">
       <div class="ios-page-heading">
         <div><time id="todayLabel"></time><span id="seasonTitle"></span><h2>Тренировка</h2></div>
-        <div id="planActions">
-          <button type="button" data-empty-tab="custom" class="empty-setup-tab" aria-label="Создать программу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="22" height="22"><path d="M12 4v16M4 12h16"/></svg><span>Создать<span class="long-label"> программу</span></span></button>
-          <button type="button" data-empty-tab="templates" class="empty-setup-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="22" height="22"><path d="M14.5 5l-7 7 7 7"/></svg>Программы</button>
-        </div>
-        <button type="button" class="ios-manage" id="editPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="22" height="22"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>Изменить</button>
       </div>
       <div id="editModeBanner" class="hidden rounded-2xl bg-warmup/15 border border-warmup/40 p-3 flex items-center justify-between gap-3">
         <div class="text-xs sm:text-sm text-orange-200">
@@ -116,6 +113,10 @@
 
       <!-- Пустой старт: две вкладки (Добавить день / Готовая программа + список) -->
       <div id="workoutEmptySetup" class="hidden space-y-4 animate-fade-in">
+        <div id="planActions" role="group" aria-label="Выбор программы">
+          <button type="button" class="empty-setup-tab" data-empty-tab="custom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Создать свою</button>
+          <button type="button" class="empty-setup-tab" data-empty-tab="templates">Готовые программы</button>
+        </div>
         <div id="emptyPanelCustom" class="bp hidden"></div>
         <div id="emptyPanelTemplates"><div id="emptyTemplatesList"></div></div>
       </div>
@@ -126,41 +127,36 @@
 
         <div class="session-bar">
           <button type="button" id="sessionBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>К плану</button>
-          <div class="session-heading"><strong id="sessionName"></strong><div class="session-time">
+          <div class="session-heading"><div class="session-time">
             <button type="button" id="sessionTimerToggle" title="Запустить таймер тренировки"><span id="focusClock">00:00</span></button>
             <button type="button" id="sessionTimerReset" hidden aria-label="Сбросить таймер тренировки" title="Сбросить таймер тренировки"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg></button>
           </div></div>
           <button type="button" id="sessionRest" hidden aria-controls="timerWidget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg>Отдых</button>
         </div>
-        <div class="sticky z-30 session-summary rounded-2xl border border-borderSubtle p-3 sm:p-4 shadow-xl" style="top: calc(4.25rem + env(safe-area-inset-top));">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="session-line flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <input type="date" id="workoutDate" aria-label="Дата тренировки" class="bg-surfaceInput border border-borderSubtle text-white text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-primary transition" />
-              <div class="session-metrics flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
-                <div>
-                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Подходы</div>
-                  <div class="font-extrabold text-white tabular-nums"><span id="statSetsDone" class="text-highlight">0</span> / <span id="statSetsTotal">0</span></div>
-                </div>
-                <div class="h-6 w-px bg-borderSubtle"></div>
-                <div>
-                  <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Тоннаж</div>
-                  <div class="font-extrabold text-white tabular-nums"><span id="statTonnage">0</span> <span class="text-zinc-400 font-medium text-xs">кг</span></div>
-                </div>
-
-              </div>
+        <div class="session-summary">
+          <div class="session-hero">
+            <div class="session-copy">
+              <input type="date" id="workoutDate" aria-label="Дата тренировки">
+              <h2 id="sessionName"></h2>
             </div>
-
-            <button type="button" id="saveWorkoutBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primaryHover active:scale-[0.98] text-black font-extrabold text-sm tracking-tight transition-colors shadow-glow-save flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            <div class="session-dial" role="progressbar" aria-label="Выполнено подходов" aria-valuemin="0" aria-valuemax="100">
+              <svg viewBox="0 0 88 88" aria-hidden="true" fill="none" stroke-width="7">
+                <circle cx="44" cy="44" r="37" stroke="var(--subpanel)"/>
+                <circle id="workoutProgressBar" cx="44" cy="44" r="37" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
               </svg>
-              <span id="saveWorkoutBtnText">Сохранить тренировку</span>
+              <strong id="sessionPercent">0%</strong>
+            </div>
+          </div>
+          <section class="session-foot">
+            <div class="session-metrics">
+              <div><span>Подходы</span><strong><b id="statSetsDone">0</b> / <b id="statSetsTotal">0</b></strong></div>
+              <div><span>Тоннаж</span><strong><b id="statTonnage">0</b> кг</strong></div>
+            </div>
+            <button type="button" id="saveWorkoutBtn">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+              <span id="saveWorkoutBtnText">Сохранить</span>
             </button>
-          </div>
-
-          <div class="mt-3 h-1.5 w-full bg-surfaceInput rounded-full overflow-hidden">
-            <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-primary to-warmup rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
+          </section>
         </div>
 
         <div id="sessionRecovery"></div>
@@ -358,11 +354,13 @@
           <div id="programTotals"></div>
         </div>
         <div class="program-tools">
+          <button type="button" id="wkNew"><span data-plan-icon="plus"></span>Создать свою</button>
           <button type="button" id="programAddDayBtn" aria-haspopup="dialog"><span data-plan-icon="plus"></span>Добавить день</button>
           <button type="button" id="programOpenTemplatesBtn"><span data-plan-icon="tiles"></span>Шаблоны</button>
         </div>
       </section>
 
+      <div id="programWeek"></div>
       <div id="programDaysHead">
         <h3 class="program-caption"><span data-plan-icon="layers"></span>Дни программы</h3>
         <button type="button" id="programExpand" aria-controls="programEditorList"></button>
@@ -420,9 +418,9 @@
         </div>
         <section data-symbol-name="barbell">
           <h3>Программа и тренировки</h3>
-          <details><summary>Как начать первую тренировку?</summary><p>На вкладке «Тренировка» нажми «Подробнее» или открой карточку из списка. Проверь упражнения по дням и нажми «Выбрать программу». Для собственного плана нажми «Создать». Выбери день и нажми «Начать тренировку». Время пойдёт автоматически. Введи вес и повторы. Кнопка «К плану» вернёт к списку без остановки времени. Нажми «Продолжить тренировку», чтобы вернуться к подходам. Отмечай выполненные подходы галочками. В конце нажми «Сохранить тренировку».</p></details>
-          <details><summary>Как составить свой план по дням?</summary><p>Если программы ещё нет, нажми «Создать». Кнопками − и + выбери число дней. Назови каждый день, нажми на группу мышц и выбери упражнения или впиши свои. Стрелки меняют порядок, а − и + под названием задают число подходов. Добавь хотя бы одно упражнение на каждый день и нажми «Создать программу».</p></details>
-          <details><summary>Как изменить программу или заменить упражнение?</summary><p>В «Тренировке» нажми «•••» рядом с днями, чтобы добавить, изменить или удалить день. В «Программе» раскрой день и нажми «Изменить», чтобы настроить упражнения и подходы. Кнопка «Изменить» рядом с заголовком открывает весь план для правки. Изменения сохраняются автоматически. Две стрелки напротив упражнения открывают замену в программе. На экране тренировки замена действует только для этой записи.</p><p>Сначала предлагаются варианты на ту же мышцу. Можешь поменять группу или ввести аналог вручную. При замене в самой тренировке приложение предупредит перед сбросом заполненных подходов.</p></details>
+          <details><summary>Как начать первую тренировку?</summary><p>Открой «Готовые программы» и нажми на карточку. Проверь упражнения по дням и нажми «Выбрать программу». Отметь нужные дни и примени программу. Для своего плана нажми «Создать свою». Выбери день и нажми «Начать тренировку». Время пойдёт автоматически. Введи вес и повторы. Кнопка «К плану» вернёт к списку без остановки времени. Нажми «Продолжить тренировку», чтобы вернуться к подходам. Отмечай выполненные подходы галочками. В конце нажми «Сохранить тренировку».</p></details>
+          <details><summary>Как составить свой план по дням?</summary><p>Открой «Создать свою». Нажми на каждый нужный день недели и выбери тренировку или разгрузку. Остальные дни останутся выходными. Добавь упражнения и подходы. На последнем шаге можно нажать «Поменять дни местами», выбрать два дня и подтвердить обмен. Затем сохрани программу. Разгрузку можно оставить без упражнений.</p></details>
+          <details><summary>Как изменить программу или заменить упражнение?</summary><p>Зелёная галочка обозначает выполненную тренировку, оранжевый значок — пропуск. Удерживай день, чтобы изменить его тип, перенести занятие или открыть расписание. Во вкладке «Программа» под календарём нажми «Поменять дни местами», чтобы обменять два занятия или перенести одно из них на день отдыха. Для копирования открой расписание и выбери заполненный день. В «Программе» раскрой день и нажми «Порядок упражнений». Нажми на два упражнения, чтобы поменять их местами, или перетащи упражнение за три полоски. Нажми «Сохранить порядок». Для настройки подходов нажми «Изменить». Кнопка «Изменить» рядом с упражнениями на экране тренировки меняет только одно занятие. Нажми «Применить», чтобы сохранить эти изменения в черновике. Для постоянных правок открой «Программу». Две стрелки напротив упражнения открывают замену в программе. На экране тренировки замена действует только для этой записи.</p><p>Сначала предлагаются варианты на ту же мышцу. Можешь поменять группу или ввести аналог вручную. При замене в самой тренировке приложение предупредит перед сбросом заполненных подходов.</p></details>
           <details><summary>Как включить таймер отдыха?</summary><p>Открой «Профиль» → «Настройки» → «Тренировки» и включи «Таймер отдыха». В шапке появится секундомер, а во время занятия — кнопка «Отдых». Выбери длительность в окне таймера. Если включить «Автозапуск», отсчёт начнётся после отметки подхода.</p><p>По умолчанию таймер выключен. При отключении текущий отсчёт остановится. Время самой тренировки учитывается отдельно.</p><button id="helpTimerSettings" type="button">Открыть настройки таймера <i data-symbol="next"></i></button></details>
           <details><summary>Как сбросить время тренировки?</summary><p>Время занятия видно под названием дня. Нажми стрелку рядом, чтобы сбросить отсчёт. Чтобы запустить его снова, нажми «Старт».</p></details>
           <details><summary>Почему таймер не прозвучал после разблокировки?</summary><p>Браузер может приостановить звук в фоне. Если с окончания отдыха прошло больше двух секунд, ZeriLl пропустит запоздавший сигнал. Оставшееся время пересчитывается при возврате в приложение.</p></details>
@@ -441,8 +439,8 @@
         <section data-symbol-name="sidebar">
           <h3>Настройки и навигация</h3>
           <details><summary>Как включить боковое меню?</summary><p>Открой профиль → Настройки → Навигация. Включи «Боковая панель». На телефоне нажми ☰ слева вверху для перехода между разделами. Чтобы вернуть нижние вкладки, открой ☰ → Настройки и отключи панель.</p></details>
-          <details><summary>Почему в настройках нет экспериментальных функций?</summary><p>В разделе «Навигация» включи «Боковая панель». Появится переключатель вкладки «Восстановление». Оценка тренировки доступна независимо от боковой панели.</p></details>
-          <details><summary>Что произойдёт, если выключить боковую панель?</summary><p>На телефоне вернутся нижние вкладки. Экспериментальные функции скроются, а их настройки сохранятся. Включи панель снова, чтобы вернуть выбранные функции. Подсказки и отметки роста веса работают независимо от панели.</p></details>
+          <details><summary>Где включить эксперименты с расписанием?</summary><p>В настройках открой «Экспериментальные функции». Подбор расписания, прогресс недели и разовый перенос включаются отдельно. При разовом переносе с понедельника вернётся обычный план. Для вкладки «Восстановление» включи боковую панель.</p></details>
+          <details><summary>Что произойдёт, если выключить боковую панель?</summary><p>На телефоне вернутся нижние вкладки. Вкладка «Восстановление» скроется. Настройки недели сохранятся. Включи панель снова, чтобы вернуть выбранные функции. Подсказки и отметки роста веса работают независимо от панели.</p></details>
           <details><summary>Как сменить тему?</summary><p>Открой «Настройки» → «Оформление». Нажми на название или перетащи ползунок. Доступны три темы — обычная, белая и новогодняя. Выбор сохраняется на устройстве.</p></details>
         </section>
         <section data-symbol-name="trend">
@@ -491,6 +489,9 @@
       <div id="helpNews" hidden>
         <h3>История обновлений</h3>
         <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+          <article><b>v20.1</b><div><h4>Тренировка под рукой</h4><ul><li>Плавающий выбор дня, поиск упражнений и разовые изменения занятия.</li></ul></div></article>
+          <article><b>v20</b><div><h4>Твоя неделя</h4><ul><li>Расписание по дням недели, разгрузочные дни и календарь предстоящих тренировок.</li></ul></div></article>
+          <article><b>v19.15</b><div><h4>Плавность на iPhone и оптимизация</h4><ul><li>Ускорены списки упражнений, календарь и расчёты истории. Снижена нагрузка на графику при прокрутке.</li></ul></div></article>
         <article><b>v19.13</b><div><h4>Новое имя — ZeriLl</h4><ul><li>На домашнем экране и в шапке дневника появилась новая иконка с буквой Z.</li><li>История тренировок, программы, недельные цели и настройки сохраняются при обновлении.</li></ul></div></article>
         <article><b>v19.12</b><div><h4>Недельные цели и ползунки</h4><ul><li>В «Объёме» нажми «Цели» и задай число рабочих подходов в неделю для каждой группы мышц. Пустое поле или 0 отключает цель.</li><li>В карточках видны выполненные подходы и цель. Выбери группу, чтобы узнать, сколько осталось до цели.</li><li>Ползунки следуют за пальцем и фиксируют выбор при отпускании. В длинных списках можно потянуть выделение к краю, чтобы прокрутить ленту.</li></ul></div></article>
         <article><b>v19.11</b><div><h4>Календарь тренировок</h4><ul><li>Кольцо вокруг даты показывает число рабочих подходов за день. Две точки отмечают дни с несколькими тренировками.</li><li>Нажми на название месяца, чтобы выбрать год и месяц. Под каждым месяцем видно число тренировок.</li><li>В сводке за месяц собраны тренировки, тоннаж и время. Выбери день, чтобы открыть запись или отметить отдых, пропуск или болезнь.</li></ul></div></article>
@@ -661,8 +662,13 @@
             <input id="sideToggle" type="checkbox" role="switch" aria-label="Боковая панель" aria-controls="sideOptions" aria-describedby="sideHint">
           </label>
         </div>
+        <h3>Экспериментальные функции</h3>
+        <div class="setting-group">
+          <label class="season-switch"><i data-symbol="calendar"></i><span>Предложить расписание<small>Показать кнопку подбора дней в конструкторе и готовых программах.</small></span><input id="weekSuggest" type="checkbox" role="switch" aria-label="Предложить расписание"></label>
+          <label class="season-switch"><i data-symbol="trend"></i><span>Прогресс недели<small>Показывать выполненные тренировки с понедельника по воскресенье.</small></span><input id="weekProgress" type="checkbox" role="switch" aria-label="Прогресс недели"></label>
+          <label class="season-switch"><i data-symbol="swap"></i><span>Перенос на одну неделю<small>Разрешить переносы без изменения постоянного расписания.</small></span><input id="weekMove" type="checkbox" role="switch" aria-label="Перенос на одну неделю"></label>
+        </div>
         <div id="sideOptions" hidden>
-          <h3>Экспериментальные функции</h3>
           <div class="setting-group">
           <label class="season-switch">
             <i data-symbol="pulse"></i><span>Восстановление<small>Дневник самочувствия и динамика за семь тренировок.</small></span>
@@ -817,6 +823,8 @@
           <select id="exModalMuscle" autofocus required
             class="w-full bg-surfaceInput border border-borderSubtle focus:border-primary rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none"></select>
         </div>
+        <label class="bp-label">Поиск по всем группам<input type="search" class="move-search" id="exSearch" placeholder="Найти упражнение" autocomplete="off"></label>
+        <div class="move-matches" id="exMatches" hidden></div>
         <label class="bp-label">Из каталога<select id="exPreset"></select></label>
         <div>
           <label for="exModalName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Название упражнения</label>
@@ -849,6 +857,8 @@
           <select id="swapModalMuscle" autofocus required
             class="w-full bg-surfaceInput border border-borderSubtle focus:border-primary rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-zinc-200 focus:outline-none"></select>
         </div>
+        <label class="bp-label">Поиск по всем группам<input type="search" class="move-search" id="swapSearch" placeholder="Найти замену" autocomplete="off"></label>
+        <div class="move-matches" id="swapMatches" hidden></div>
         <div>
           <label for="swapQuickSelect" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Выбрать из каталога</label>
           <select id="swapQuickSelect"
@@ -925,6 +935,8 @@
       <button type="submit" autofocus>Понятно</button>
     </form>
   </dialog>
+  <dialog id="onceEditor" aria-labelledby="onceHeading"></dialog>
+  <dialog id="weekSheet" aria-labelledby="weekSheetTitle"></dialog>
   <script src="./js/release.js"></script>
   <script src="./js/templates.js"></script>
   <script src="./js/state.js"></script>
@@ -940,6 +952,8 @@
   <script src="./js/screens/templates-catalog.js"></script>
   <script src="./js/screens/profile.js"></script>
   <script src="./js/screens/builder.js"></script>
+  <script src="./js/screens/week.js"></script>
+  <script src="./js/screens/moves.js"></script>
   <script src="./js/screens/modals.js"></script>
   <script src="./js/timers.js"></script>
   <script src="./js/navigation.js"></script>

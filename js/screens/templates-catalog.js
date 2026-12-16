@@ -29,6 +29,8 @@ const iosIcons={
   calendar:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 3v4m9-4v4M3 10h18"/>',
   layers:'<path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
   more:'<path stroke-width="4" d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  order:'<path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/>',
+  grip:'<path stroke-width="2.4" d="M4 7h16M4 12h16M4 17h16"/>',
   swap:'<path d="M3 8h17l-5-5m6 13H4l5 5"/>',
   next:'<path d="M9 5l7 7-7 7"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',
@@ -148,47 +150,15 @@ function applyProgramTemplate(templateId) {
   if (!tpl) return;
 
   if(state.editingWorkoutId!=null) return showToast('Сначала заверши редактирование тренировки','info');
-  const doApply = async () => {
-    if(!await changeProgram(()=>{
-    const previous=state.program;
-    state.program = JSON.parse(JSON.stringify(tpl.days));
-    const stamp = newId('d');
-    state.program.forEach((d, i) => { d.day = `${stamp}_${i}`; });
-    for(const d of state.program) for(const ex of d.exercises)
-      if(!ex.id) ex.id=findExerciseIdByName(ex.name,state.program,[]) ||
-        findExerciseIdByName(ex.name,previous,state.history) || newId('ex');
-    state.activeDay = state.program[0] ? state.program[0].day : null;
-    state.drafts = {};
-    })) return;
-    editingDays.clear();
-    openProgramDays.clear();
-    closeProfileDrawer();
-    switchTab('workout');
-    showToast(`Выбрана программа «${planTitles[PROGRAM_TEMPLATES.indexOf(tpl)]}»`);
-  };
-
-  if (state.program.length > 0) {
-    showConfirmModal(
-      `Установить «${tpl.name}»?`,
-      'Текущий список дней и упражнений будет заменён выбранным шаблоном. Незаконченные тренировки будут сброшены. Сохранённая история останется на месте.',
-      doApply
-    );
-  } else {
-    doApply();
-  }
+  templateSchedule(tpl);
 }
 
-
 function initTemplateEvents() {
-  document.querySelectorAll('.empty-setup-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.emptySetupTab = btn.dataset.emptyTab;
-      renderEmptySetupTabs();
-    });
+  setupSlider=initSegmentSlider(document.getElementById('planActions'),btn=>{
+    state.emptySetupTab=btn.dataset.emptyTab;
+    renderEmptySetupTabs();
   });
-
   initBuilder();
-  document.getElementById('editPlan').onclick=()=>switchTab('program');
   const sheet=document.getElementById('planSheet');
   sheet.querySelector('.sheet-close').onclick=()=>sheet.close();
   sheet.onclick=e=>{

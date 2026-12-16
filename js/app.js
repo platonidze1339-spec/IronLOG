@@ -16,6 +16,8 @@ async function initApp() {
   document.body.inert=false;
   initPWA();
   loadState();
+  restoreBuilder();
+  initWeekPress();
   initHelp();
   initSideMenu();
   initTrainingOptions();

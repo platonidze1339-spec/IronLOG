@@ -6,7 +6,7 @@ function programSummary() {
   const count = state.program.length;
   const exercises = state.program.flatMap(d => d.exercises);
   const sets = exercises.reduce((sum,ex) => sum + plannedSets(ex),0);
-  document.getElementById('programTitle').textContent = count ? planDays(count) : 'Новый план';
+  document.getElementById('programTitle').textContent = count ? state.program[0].planName||planDays(count) : 'Новый план';
   document.getElementById('programTotals').innerHTML = count
     ? `<span>${iosSymbol('barbell')}${exerciseCount(exercises.length)}</span>
        <span>${iosSymbol('layers')}${planQuantity(sets,['подход','подхода','подходов'])}</span>`
@@ -22,10 +22,10 @@ function programDaySummary(day) {
     groups.set(muscle,(groups.get(muscle) || 0) + count);
     total += count;
   }
-  const description = day.muscles || [...groups.keys()].join(', ');
+  const description = [day.kind==='light'&&day.title!=='Разгрузка'?'Разгрузка':'',day.title===day.muscles?'':day.muscles || [...groups.keys()].join(', ')].filter(Boolean).join(' · ');
   const info = total
     ? exerciseCount(day.exercises.length) + ' · ' + planQuantity(total,['подход','подхода','подходов'])
-    : 'Добавь первое упражнение';
+    : day.kind==='light'?'Свободная активность':'Добавь первое упражнение';
   const legend = [...groups].map(([m,n])=>m+' — '+n).join(', ');
   return `<span class="program-ring" aria-hidden="true" title="${escapeHtml(legend)}">
     <svg viewBox="0 0 80 80" fill="none" stroke-width="8">
@@ -33,7 +33,7 @@ function programDaySummary(day) {
     </svg>
     ${iosSymbol(total ? 'barbell' : 'plus')}
   </span>
-  <span class="program-day-copy"><strong>${escapeHtml(day.title)}</strong>
+  <span class="program-day-copy"><strong>${escapeHtml(isWeekPlan()?weekLabel(day):day.title)}</strong>
     ${description ? `<span>${escapeHtml(description)}</span>` : ''}
     <small>${info}</small>
   </span>${iosSymbol('down')}`;
@@ -80,6 +80,7 @@ function programDayCard(day, index, locked) {
       ${editing ? iosSymbol('check')+'Готово' : iosSymbol('pencil')+'Изменить'}
     </button>
     <button type="button" data-action="open-add-exercise" ${key} aria-haspopup="dialog">${iosSymbol('plus')}Упражнение</button>
+    ${day.exercises.length>1?`<button type="button" data-action="order-exercises" ${key} aria-haspopup="dialog">${iosSymbol('order')}Порядок упражнений</button>`:''}
   </div>`;
   return `<article class="program-day" id="program-day-${index}">
     <h4><button type="button" class="program-toggle" data-action="toggle-day" ${key}
@@ -88,6 +89,7 @@ function programDayCard(day, index, locked) {
       ${open ? `${locked ? '' : actions}
         ${day.exercises.map((ex,i)=>programExercise(ex,i,index,editing,locked)).join('')}
         ${editing ? `<div class="program-options">
+          ${isWeekPlan()?`<button type="button" class="wk-exchange" data-action="exchange-days" ${key} aria-haspopup="dialog">${iosSymbol('swap')}Поменять дни местами</button>`:''}
           <button type="button" data-action="edit-day" ${key} aria-haspopup="dialog">${iosSymbol('calendar')}Изменить день</button>
           <button type="button" data-action="delete-day" ${key} aria-haspopup="dialog">${iosSymbol('trash')}Удалить день</button>
         </div>` : ''}` : ''}
@@ -120,6 +122,18 @@ function renderProgramScreen() {
   expand.textContent = allOpen ? 'Свернуть все' : 'Раскрыть все';
   expand.setAttribute('aria-expanded',String(allOpen));
   programSummary();
+  const bar=document.getElementById('programWeek');
+  bar.inert=locked;
+  document.getElementById('wkNew').hidden=empty;
+  bar.innerHTML=isWeekPlan()?weekGrid(state.program,'program')+weekCount(state.program)+(locked?'':exchangeButton()):
+    !empty&&state.program.length<=7?weekOption('assign','Распределить по дням недели','calendar'):'';
+  bar.onclick=e=>{
+    if(e.target.closest('[data-w=exchange]'))return openWeekExchange(false);
+    if(e.target.closest('[data-w=assign]'))return templateSchedule({days:state.program},true);
+    const b=e.target.closest('[data-slot]');
+    if(b)quickDay(+b.dataset.slot,true);
+  };
+  document.getElementById('programAddDayBtn').innerHTML=iosSymbol('calendar')+(empty?'Создать свою':isWeekPlan()?'Расписание':'Добавить день');
   container.innerHTML = empty
     ? `<button type="button" data-action="prog-empty-add-day">
         ${iosSymbol('layers')}<span>Конструктор программы<small>Выбери дни, упражнения и подходы</small></span>${iosSymbol('next')}
@@ -138,6 +152,7 @@ function revealProgramDay(dayId) {
 }
 
 function initProgramEvents() {
+  document.getElementById('wkNew').onclick=()=>openScheduleEditor(false);
   document.querySelectorAll('#tab-program [data-plan-icon]').forEach(icon => {
     icon.innerHTML = iosSymbol(icon.dataset.planIcon);
   });
@@ -156,7 +171,7 @@ function initProgramEvents() {
     if (!close) state.program.forEach(d=>editingDays.add(String(d.day)));
     renderProgramScreen();
   };
-  document.getElementById('programAddDayBtn').addEventListener('click', () => openDayModal('add'));
+  document.getElementById('programAddDayBtn').addEventListener('click', () => state.program.length&&!isWeekPlan()?openDayModal('add'):openScheduleEditor());
   document.getElementById('programOpenTemplatesBtn').addEventListener('click', () => openProfileDrawer('programs'));
 
   document.getElementById('clearProgramBtn').addEventListener('click', () => {
@@ -168,6 +183,7 @@ function initProgramEvents() {
         if(!await changeProgram(()=>{
           state.program=[];state.activeDay=null;state.drafts={};
         })) return;
+        clearWeekBuilder();state.emptySetupTab='templates';selectedDate=null;
         renderActiveTab();
         showToast('Программа очищена', 'info');
       }
@@ -209,6 +225,8 @@ function initProgramEvents() {
       input.dispatchEvent(new Event('change', { bubbles:true }));
       return;
     }
+    if(action==='order-exercises')return openExerciseOrder(btn.dataset.dayId);
+    if(action==='exchange-days')return openWeekExchange(false,getDayById(btn.dataset.dayId)?.slot);
     if (action === 'edit-day') openDayModal('edit', btn.dataset.dayId);
     else if (action === 'delete-day') deleteDayById(btn.dataset.dayId);
     else if (action === 'open-add-exercise') openExerciseModal(btn.dataset.dayId);
@@ -274,4 +292,167 @@ function initProgramEvents() {
     if (field === 'muscle') el.closest('.program-field').dataset.muscle = el.value;
     showToast('Программа обновлена');
   });
+}
+
+// Меняем порядок целых упражнений. У черновика замена может иметь другой exId,
+// но slotId по-прежнему указывает на соответствующее упражнение программы.
+function reorderProgramExercises(dayId,order){
+  const day=getDayById(dayId);
+  const draft=state.drafts[dayId];
+  const next=order.map(i=>day.exercises[i]);
+  if(draft&&!draft.oneTime){
+    linkDraftToDay(draft,day);
+    const rank=new Map(next.map((ex,i)=>[ex.id,i]));
+    const linked=ex=>rank.has(ex.slotId);
+    const sorted=draft.exercises.filter(linked).sort((a,b)=>rank.get(a.slotId)-rank.get(b.slotId));
+    let i=0;
+    draft.exercises=draft.exercises.map(ex=>linked(ex)?sorted[i++]:ex);
+  }
+  day.exercises=next;
+}
+
+function openExerciseOrder(dayId){
+  const day=getDayById(dayId);
+  if(!day||day.exercises.length<2||state.editingWorkoutId!=null||programBusy)return;
+  const sheet=document.getElementById('weekSheet');
+  const label=isWeekPlan()?weekLabel(day):day.title;
+  const content=day.exercises.map((ex,i)=>`
+    <li class="order-row" data-muscle="${escapeHtml(getExerciseMuscle(ex))}" data-original="${i}">
+      <button type="button" data-w="pick-exercise" aria-pressed="false">
+        <b class="program-number">${String(i+1).padStart(2,'0')}</b>
+        <span class="program-name"><strong>${escapeHtml(ex.name)}</strong>
+          <small>${escapeHtml(getExerciseMuscle(ex))} · ${planQuantity(plannedSets(ex),['подход','подхода','подходов'])}</small>
+        </span>
+      </button>
+      <span class="order-grip" aria-hidden="true">${iosSymbol('grip')}</span>
+    </li>`).join('');
+  weekPanel('Порядок упражнений',`
+    <div class="order-label">${escapeHtml(label)}</div>
+    <p class="order-tip" aria-live="polite"></p>
+    <ol class="order-list" aria-label="Упражнения">${content}</ol>
+    <button type="button" class="wk-primary" data-w="save-order" disabled>Сохранить порядок</button>`,handle);
+  const list=sheet.querySelector('.order-list');
+  const save=sheet.querySelector('[data-w=save-order]');
+  const tip=sheet.querySelector('.order-tip');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const rows=()=>Array.from(list.children);
+  const indices=()=>rows().map(row=>Number(row.dataset.original));
+  let selected=null,drag=null,frame=0;
+
+  function update(){
+    rows().forEach((row,i)=>{
+      row.querySelector('b').textContent=String(i+1).padStart(2,'0');
+      row.querySelector('button').setAttribute('aria-pressed',String(row===selected));
+    });
+    save.disabled=!!selected||!!drag||indices().every((n,i)=>n===i);
+    tip.textContent=selected?'Выбери второе упражнение для обмена. Повторное нажатие отменит выбор.':
+      'Выбери два упражнения для обмена или перетащи строку за три полоски.';
+  }
+  function arrange(items){
+    const before=new Map(items.map(row=>[row,row.offsetTop]));
+    const scrollTop=list.scrollTop;
+    list.replaceChildren(...items);
+    list.scrollTop=scrollTop;
+    update();
+    if(reduced.matches)return;
+    for(const row of items){
+      if(row===drag?.row)continue;
+      const delta=before.get(row)-row.offsetTop;
+      if(!delta)continue;
+      row.getAnimations().forEach(a=>a.cancel());
+      row.animate([{transform:`translateY(${delta}px)`},{transform:'none'}],{duration:215,easing:'ease-out'});
+    }
+  }
+  async function handle(action,button){
+    if(drag||programBusy)return;
+    if(action==='pick-exercise'){
+      const row=button.closest('.order-row');
+      if(selected&&selected!==row){
+        const items=rows(),a=items.indexOf(selected),b=items.indexOf(row);
+        [items[a],items[b]]=[items[b],items[a]];
+        selected=null;
+        arrange(items);
+        button.focus({preventScroll:true});
+      }else{
+        selected=selected===row?null:row;
+        update();
+      }
+    }
+    if(action!=='save-order'||save.disabled)return;
+    if(getDayById(dayId)!==day){
+      sheet.close();
+      showToast('Программа обновилась. Открой список заново','info');
+      return;
+    }
+    const order=indices();
+    if(!await changeProgram(()=>reorderProgramExercises(dayId,order)))return;
+    sheet.close();
+    renderProgramScreen();
+    const card=document.getElementById('program-day-'+state.program.indexOf(getDayById(dayId)));
+    card?.querySelector('[data-action=order-exercises]')?.focus({preventScroll:true});
+    showToast('Порядок упражнений сохранён');
+  }
+
+  // Захват на списке сохраняется, даже когда строка меняет позицию в DOM.
+  function move(){
+    const {row,y,grab}=drag;
+    const rect=list.getBoundingClientRect();
+    const last=list.lastElementChild;
+    const maxTop=last.offsetTop+last.offsetHeight-row.offsetHeight;
+    const top=Math.max(0,Math.min(maxTop,y-rect.top+list.scrollTop-grab));
+    // Сравниваем верх строки с серединами остальных без пустого места под ней.
+    const items=rows().filter(item=>item!==row);
+    const index=items.filter(item=>{
+      const gap=item.offsetTop>row.offsetTop?row.offsetHeight:0;
+      return item.offsetTop-gap+item.offsetHeight/2<top;
+    }).length;
+    if(list.children[index]!==row){
+      items.splice(index,0,row);
+      arrange(items);
+    }
+    row.style.transform=`translateY(${top-row.offsetTop}px)`;
+  }
+  function scroll(){
+    frame=0;
+    if(!drag||!drag.moved)return;
+    const {top,bottom}=list.getBoundingClientRect();
+    const speed=Math.min(12,Math.max(0,drag.y-bottom+36)/3)-Math.min(12,Math.max(0,top+36-drag.y)/3);
+    const start=list.scrollTop;
+    list.scrollTop+=speed;
+    if(list.scrollTop!==start){move();frame=requestAnimationFrame(scroll);}
+  }
+  list.onpointerdown=e=>{
+    const grip=e.target.closest('.order-grip');
+    if(!grip||drag||e.button!==0||!e.isPrimary)return;
+    const row=grip.closest('.order-row');
+    list.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,row,start:e.clientY,y:e.clientY,grab:e.clientY-row.getBoundingClientRect().top,original:rows()};
+  };
+  list.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    drag.y=e.clientY;
+    if(!drag.moved){
+      if(Math.abs(drag.start-drag.y)<4)return;
+      drag.moved=true;
+      selected=null;
+      drag.row.getAnimations().forEach(a=>a.cancel());
+      drag.row.classList.add('lifting');
+      update();
+    }
+    move();
+    if(!frame)frame=requestAnimationFrame(scroll);
+  };
+  function finish(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    cancelAnimationFrame(frame);frame=0;
+    const {row,original}=drag;
+    drag=null;
+    row.classList.remove('lifting');
+    row.style.transform='';
+    if(e.type==='pointerup')update();
+    else arrange(original);
+  }
+  list.onpointerup=list.onpointercancel=list.onlostpointercapture=finish;
+  sheet.addEventListener('close',()=>cancelAnimationFrame(frame),{once:true});
+  update();
 }

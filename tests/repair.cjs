@@ -13,6 +13,8 @@ async function run(){
     await HistoryDB.idle();
     if(!await HistoryDB.save([w],{},{append:true})) throw Error('save');
     applyProgramTemplate(PROGRAM_TEMPLATES[0].id);
+    for(const slot of [0,1,3,4])weekSheet.querySelector('[data-slot="'+slot+'"]').click();
+    weekSheet.querySelector('[data-w=apply]').click();
     confirmModalOk.click();
     return ex.id;
   });

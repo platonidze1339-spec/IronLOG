@@ -132,7 +132,7 @@ async function run(){
     await click('#helpClear');
     await click('[aria-controls=helpNews]');
     assert.equal(await loc('#latestRelease b').textContent(),await page.evaluate(()=>IRONLOG_RELEASE.version));
-    assert.equal(await loc('#latestRelease+article b').textContent(),'v19.13');
+    assert.equal(await loc('#latestRelease+article b').textContent(),'v20.1');
 
     for(const width of [320,390,768,1366]){
       await page.setViewportSize({width,height:760});
