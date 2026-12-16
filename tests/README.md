@@ -1,4 +1,4 @@
-# Проверка ZeriLl v20.2.2
+# Проверка ZeriLl v20.2.3
 
 Запускайте команды из корня распакованного архива с Node.js 22 или новее. Для первой проверки достаточно Node.js.
 
@@ -7,6 +7,7 @@ node --test tests/core.test.cjs
 npm install --no-save playwright
 npx playwright install chromium
 node tests/week.cjs
+node tests/week-session.cjs
 node tests/week-results.cjs
 node tests/program-order.cjs
 node tests/session-editor.cjs

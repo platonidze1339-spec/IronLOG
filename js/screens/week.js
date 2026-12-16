@@ -76,8 +76,7 @@ function weekCount(days){
 }
 // Сохраняем ползунок между перерисовками. Координаты и жесты общие с навигацией.
 const weekRails=new WeakMap();
-function syncWeekRail(host){
-  const grid=host.querySelector('.wk-grid[data-mode="live"],.wk-grid[data-mode="exercises"]');
+function syncWeekRail(host,grid=host.querySelector('.wk-grid[data-mode="live"],.wk-grid[data-mode="exercises"]')){
   const current=weekRails.get(host);
   if(!grid){
     current?.slider.destroy();
@@ -95,13 +94,27 @@ function syncWeekRail(host){
         }
         if(cell.innerHTML!==button.innerHTML)cell.innerHTML=button.innerHTML;
       });
-      grid.replaceWith(node);
+      if(node.parentNode!==host)grid.replaceWith(node);
     }
     slider.moveToActive();
     return;
   }
   const slider=initSegmentSlider(grid,b=>b.click(),{nativeClick:true,locked:()=>!!document.querySelector('dialog[open]')});
   weekRails.set(host,{node:grid,slider});
+}
+// Во время жеста оставляем ползунок и его кнопки в документе, включая момент pointerup.
+function renderWeekSelector(host,gridHtml,info){
+  const current=weekRails.get(host);
+  if(current?.node.parentNode!==host){
+    host.innerHTML=gridHtml+'<div class="wk-info"></div>';
+    host.lastElementChild.innerHTML=info;
+    syncWeekRail(host);
+    return;
+  }
+  const template=document.createElement('template');
+  template.innerHTML=gridHtml;
+  host.lastElementChild.innerHTML=info;
+  syncWeekRail(host,template.content.firstElementChild);
 }
 function weekGrid(days,mode,selected=-1,base=getTodayISO()){
   const live=mode==='live',monday=weekStart(base),today=getTodayISO();
@@ -207,7 +220,8 @@ function weekSelect(date){
   if(state.editingWorkoutId!=null)return;
   selectedDate=date;
   focusedDay=null;
-  renderWorkoutScreen();
+  // Просмотр соседнего дня не должен записывать все черновики в хранилище.
+  renderWorkoutScreen(true);
 }
 function renderLiveWeek(){
   const today=getTodayISO();
@@ -225,19 +239,29 @@ function renderLiveWeek(){
     `<div class="wk-progress">Тренировки недели <b>${done} из ${train.length}</b><div><i style="width:${100*done/train.length}%"></i></div></div>`:'';
   const selector=document.getElementById('daySelector');
   selector.classList.add('wk-live');
-  selector.innerHTML=`${weekGrid(state.program,'live',i,selectedDate)}${progress}
+  const start=active&&state.drafts[active.day].startedAt;
+  const resume=active?`<button type="button" class="wk-resume" data-w="resume">
+    ${iosSymbol('play')}<span>Продолжить · ${escapeHtml(weekTitle(active))}</span>
+    ${start?`<b id="resumeClock" data-start="${Number(start)}"></b>`:''}</button>`:'';
+  const info=`${progress}
     ${completed?'':`<div class="wk-head"><strong>${selectedDate===today?'Сегодня · ':monday>weekStart()?'Следующая неделя · ':''}${weekNames[i]}</strong>
     ${selectedDate!==today?'<button data-w="today">Сегодня</button>':''}
     <button data-w="options" aria-label="Действия с выбранным днём">${iosSymbol('more')}</button></div>`}
-    ${active?weekOption('resume','Продолжить · '+weekTitle(active),'play'):''}`;
-  syncWeekRail(selector);
+    ${resume}`.trim();
+  renderWeekSelector(selector,weekGrid(state.program,'live',i,selectedDate),info);
+  if(start)updateResumeClock();
   selector.onclick=e=>{
     const b=e.target.closest('button');
     if(!b||weekHeld)return;
     const action=b.dataset.w;
     if(action==='options')return quickDay(i);
     if(action==='today')return weekSelect(today);
-    if(action==='resume'){weekSelect(weekIso(weekSlot(active)));enterSession();return;}
+    if(action==='resume'){
+      selectedDate=weekIso(weekSlot(active));
+      state.activeDay=active.day;
+      enterSession();
+      return;
+    }
     if(b.dataset.slot!=null)weekSelect(weekShift(monday,+b.dataset.slot));
   };
   const list=document.getElementById('exerciseList');

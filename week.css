@@ -79,6 +79,16 @@ html[data-theme] :is(#emptyPanelCustom,#weekSheet) .wk-primary{
 }
 html[data-theme] :is(#weekSheet,#emptyPanelCustom) .wk-primary:disabled{opacity:.42}
 html[data-theme] #workoutActiveArea #daySelector.wk-live{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.wk-info{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.wk-info:empty{display:none}
+html[data-theme] #daySelector .wk-resume{
+  display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:12px 16px;
+  min-height:46px;color:var(--mark);background:var(--key-bg);border:0;border-radius:24px;
+  font-size:15px;line-height:1.3;font-weight:620;letter-spacing:-.02em;text-align:left
+}
+.wk-resume svg,.wk-resume b{flex:none}
+.wk-resume span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-resume b{font-size:14px;font-variant-numeric:tabular-nums}
 .wk-head button[data-w=options]{min-width:40px}
 .wk-progress{font-size:13px;color:var(--dim);flex-wrap:wrap;row-gap:6px}
 .wk-progress b{margin-left:auto;color:var(--fg)}
@@ -90,7 +100,7 @@ html[data-theme] #workoutActiveArea #daySelector.wk-live{display:grid;grid-templ
 .wk-orbit svg{width:34px;height:34px;stroke-width:1.6}
 .wk-next{border-top:1px solid var(--hair);margin:20px 0 12px;padding:14px 0 0;color:var(--dim);font-size:13px}
 .wk-next strong{display:block;font-size:17px;color:var(--fg);margin:4px 0;overflow-wrap:anywhere}
-html[data-theme] #exerciseList .wk-rest .wk-option,html[data-theme] #daySelector .wk-option{background:var(--key-bg);border-radius:24px;color:var(--mark);min-height:44px;justify-content:center;margin-top:7px}
+html[data-theme] #exerciseList .wk-rest .wk-option{background:var(--key-bg);border-radius:24px;color:var(--mark);min-height:44px;justify-content:center;margin-top:7px}
 html[data-theme] #exerciseList .wk-rest .wk-option span{flex:none;max-width:85%}
 html[data-theme] #exerciseList .wk-rest [data-w=manage]{background:transparent}
 #tab-program .program-tools #wkNew{grid-column:1/-1}
