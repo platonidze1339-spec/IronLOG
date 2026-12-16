@@ -1,3 +1,4 @@
+let themeSlider;
 function applySeason() {
   syncTrainingOptions();
   syncRestTimerSetting();
@@ -11,6 +12,7 @@ function applySeason() {
   root.classList.toggle('winter',choice==='winter');
   root.classList.toggle('dark',choice !== 'white');
   document.querySelector('#themePicker input[value="'+choice+'"]').checked = true;
+  themeSlider?.moveToActive();
   document.querySelector('meta[name="theme-color"]').content =
     {white:'#f2f2f7',winter:'#091425',default:'#0a0a0c'}[choice];
 }
@@ -18,27 +20,9 @@ function applySeason() {
 function initHelp() {
   applySeason();
   const picker = document.getElementById('themePicker');
-  const choices = picker.querySelectorAll('input');
-  let drag;
-  picker.onpointerdown = e => {
-    if (e.isPrimary && e.button===0) drag={id:e.pointerId,x:e.clientX};
-  };
-  picker.onpointermove = e => {
-    if (drag?.id!==e.pointerId || (!drag.moving && Math.abs(e.clientX-drag.x)<6)) return;
-    if (!drag.moving) picker.setPointerCapture(e.pointerId);
-    drag.moving=true;
-    const rect=picker.getBoundingClientRect();
-    drag.index=Math.max(0,Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width)));
-    picker.style.setProperty('--position',drag.index);
-  };
-  function finishDrag(e) {
-    if (drag?.id!==e.pointerId) return;
-    const index=drag.index;
-    drag=null;
-    picker.style.removeProperty('--position');
-    if (index!==undefined && e.type==='pointerup') choices[index].click();
-  }
-  picker.onpointercancel=picker.onpointerup=picker.onlostpointercapture=finishDrag;
+  themeSlider = initSegmentSlider(picker, label=>label.querySelector('input').click(), {
+    selector:'label',active:label=>label.querySelector('input').checked,nativeClick:true
+  });
   picker.onchange = e => {
     const theme = e.target.value;
     const next = {...state.settings,theme,winterTheme:theme==='winter'};
@@ -131,7 +115,7 @@ function initHelp() {
 // Одна сводка для FAQ и первого запуска новой сборки.
 function setupRelease(release = IRONLOG_RELEASE) {
   const article = document.getElementById('latestRelease');
-  document.getElementById('faqVersion').textContent = 'IronLog · ' + release.version;
+  document.getElementById('faqVersion').textContent = 'ZeriLl · ' + release.version;
   article.querySelector('b').textContent = release.version;
   article.querySelector('h4').textContent = release.title;
   const makeItems = () => release.changes.map(text => {
@@ -154,7 +138,7 @@ function setupRelease(release = IRONLOG_RELEASE) {
     return;
   }
   if (dialog.open || typeof dialog.showModal !== 'function') return;
-  document.getElementById('releaseVersion').textContent = 'IronLog · ' + release.version;
+  document.getElementById('releaseVersion').textContent = 'ZeriLl · ' + release.version;
   document.getElementById('releaseTitle').textContent = release.title;
   document.getElementById('releaseChanges').replaceChildren(...makeItems());
   document.getElementById('releaseHistory').onclick = () => {

@@ -2,6 +2,8 @@
 const planTitles=['Верх тела','Всё тело','Верх / Низ','Push / Pull / Legs','Сплит Арнольда','Бро-сплит','Низ / Верх','Всё тело для женщин','Низ / Верх · Баланс','Акцент на ягодицы','Старт в зале'];
 const planTints=['#baff42','#4aa9ff','#ff823c','#a87cff','#ff4566','#39d9a1','#fa72ad','#4cbaff','#ffbb3c','#b48bff','#50dfd6'];
 const iosIcons={
+  moon:'<path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z"/>',
+  skip:'<path d="m5 5 10 7-10 7zM19 5v14"/>',
   person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>',
   height:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 3h2m14 0h2M3 21h2m14 0h2"/>',
   scale:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-4 10 0m-5 3 2-3"/>',
@@ -86,7 +88,7 @@ function planCatalogHeroHtml(filter){
   const plans=PROGRAM_TEMPLATES.filter(t=>filter==='all'||t.category===filter);
   const tpl=plans[0], i=PROGRAM_TEMPLATES.indexOf(tpl);
   return planHero({
-    kicker:iosSymbol('flame')+'Выбор IronLog',
+    kicker:iosSymbol('flame')+'Выбор ZeriLl',
     art:i,title:planTitles[i],
     info:`<span>${iosSymbol('calendar')}${planDays(tpl.days.length)} в неделю</span><span>${iosSymbol('layers')}${exerciseCount(planTotal(tpl))}</span>`,
     actions:`<button class="main-action" type="button" data-action="apply-template" data-tpl-id="${tpl.id}">Выбрать программу</button>
@@ -110,147 +112,18 @@ function planCatalog(filter){
     </div>
     <div id="catalogGroups">${planCatalogGroupsHtml(filter)}</div>`;
 }
-let filterAbort = null;
+let librarySlider;
 function initLibraryFilter(){
-  const bar = document.getElementById('libraryFilter');
-  if(!bar) return;
-  filterAbort?.abort();
-  filterAbort = new AbortController();
-  const { signal } = filterAbort;
-  const buttons = Array.from(bar.querySelectorAll('button[data-kind]'));
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-  const left = { x:0, v:0 }, right = { x:0, v:0 };
-  let target = Math.max(0, buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
-  let frame = 0, last = 0, dragging = false, gesture = null, suppressClick = false;
-
-  function paint(){
-    const center = (left.x + right.x) / 2;
-    const spread = Math.max(-.075, Math.min(.33, right.x - left.x));
-    const scale = .88 + spread;
-    const pos = Math.min(buttons.length - .5 - scale/2, Math.max((scale-1)/2, center));
-    bar.style.setProperty('--fluid-x', pos.toFixed(4));
-    bar.style.setProperty('--fluid-width', scale.toFixed(4));
-    bar.style.setProperty('--fluid-height', (1 - spread * .34).toFixed(4));
-    const strength = Math.min(1, Math.abs(left.v + right.v) / 15 + Math.abs(spread));
-    const speed = Math.min(1, Math.max(-1, (left.v + right.v) / 22));
-    bar.style.setProperty('--shine', (35 + pos * 15 + speed * 14).toFixed(1) + '%');
-    buttons.forEach((btn, i) => {
-      const distance = i - pos;
-      const push = Math.sign(distance) * Math.max(0, 1 - Math.abs(Math.abs(distance) - .68)) * strength;
-      btn.style.setProperty('--nudge', (push * 2.7).toFixed(2) + 'px');
-    });
-  }
-  function snap(){
-    cancelAnimationFrame(frame);
-    frame = last = 0;
-    left.x = right.x = target;
-    left.v = right.v = 0;
-    paint();
-  }
-  function step(now){
-    frame = 0;
-    if(reduced.matches) return snap();
-    const dt = last ? Math.min((now - last) / 1000, .033) : 1 / 60;
-    last = now;
-    const forward = target >= (left.x + right.x) / 2;
-    function advance(edge, leading){
-      const rate = dragging ? (leading ? 57 : 36) : (leading ? 26 : 20);
-      const damping = dragging ? .92 : .74;
-      const n = Math.max(1, Math.ceil(dt * 240));
-      for(let i = 0; i < n; i++){
-        edge.v += ((target - edge.x) * rate * rate - 2 * damping * rate * edge.v) * dt / n;
-        edge.x += edge.v * dt / n;
-      }
-    }
-    advance(left, !forward);
-    advance(right, forward);
-    if([left, right].every(e => Math.abs(e.x - target) < .001 && Math.abs(e.v) < .02)) return snap();
-    paint();
-    frame = requestAnimationFrame(step);
-  }
-  function moveTo(index, held = false){
-    target = index;
-    dragging = held;
-    if(reduced.matches || !bar.clientWidth) return snap();
-    if(!frame) frame = requestAnimationFrame(step);
-  }
-  function select(kind){
-    const index = buttons.findIndex(b => b.dataset.kind === kind);
-    if(index < 0) return;
-    moveTo(index, false);
-    if(buttons[index].getAttribute('aria-pressed') === 'true') return;
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
-    const hero = document.getElementById('catalogHero');
-    const groups = document.getElementById('catalogGroups');
-    if(hero) hero.innerHTML = planCatalogHeroHtml(kind);
-    if(groups) groups.innerHTML = planCatalogGroupsHtml(kind);
-  }
-  function track(event){
-    const g = gesture;
-    const dx = event.clientX - g.start;
-    if(!g.dragging && Math.abs(dx) < 5) return;
-    if(!g.dragging){
-      g.dragging = true;
-      bar.classList.add('dragging');
-    }
-    const position = clamp(g.from + dx / g.step, 0, buttons.length - 1);
-    g.index = Math.round(position);
-    moveTo(position, true);
-    bar.style.setProperty('--shine', clamp(50 + (event.clientX - g.left) / g.width * 60 - 30, 18, 82) + '%');
-    buttons.forEach((btn, i) => btn.classList.toggle('preview', i === g.index));
-  }
-  function end(commit){
-    const g = gesture;
-    if(!g) return;
-    gesture = null;
-    if(g.dragging){
-      suppressClick = true;
-      bar.classList.remove('dragging');
-      buttons.forEach(btn => btn.classList.remove('preview'));
-      if(commit) select(buttons[g.index].dataset.kind);
-      else moveTo(Math.max(0, buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true')), false);
-    }
-    if(g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
-  }
-  bar.addEventListener('pointerdown', event => {
-    if(gesture || !event.isPrimary || event.button !== 0) return;
-    suppressClick = false;
-    const button = event.target.closest('button[data-kind]');
-    const index = buttons.indexOf(button);
-    if(index < 0) return;
-    const rect = bar.getBoundingClientRect();
-    const stepW = rect.width / buttons.length;
-    gesture = {
-      id: event.pointerId, button, index, step: stepW, left: rect.left, width: rect.width,
-      from: button.getAttribute('aria-pressed') === 'true' ? index : (event.clientX - rect.left) / stepW - .5,
-      start: event.clientX, dragging: false
-    };
-    button.setPointerCapture(event.pointerId);
+  librarySlider?.destroy();
+  const bar=document.getElementById('libraryFilter');
+  if (!bar) return;
+  librarySlider=initSegmentSlider(bar,button=>{
+    const kind=button.dataset.kind;
+    for (const option of bar.children) option.setAttribute('aria-pressed',String(option===button));
+    librarySlider.moveToActive();
+    document.getElementById('catalogHero').innerHTML=planCatalogHeroHtml(kind);
+    document.getElementById('catalogGroups').innerHTML=planCatalogGroupsHtml(kind);
   });
-  bar.addEventListener('pointermove', e => { if(gesture?.id === e.pointerId) track(e); });
-  bar.addEventListener('pointerup', e => {
-    if(gesture?.id !== e.pointerId) return;
-    track(e);
-    end(true);
-  });
-  for(const type of ['pointercancel', 'lostpointercapture']){
-    bar.addEventListener(type, e => { if(gesture?.id === e.pointerId) end(false); });
-  }
-  window.addEventListener('blur', () => end(false), { signal });
-  window.addEventListener('resize', () => { end(false); snap(); }, { signal });
-  bar.addEventListener('click', event => {
-    if(suppressClick && event.detail !== 0){
-      event.preventDefault();
-      event.stopPropagation();
-      suppressClick = false;
-      return;
-    }
-    suppressClick = false;
-    const option = event.target.closest('button[data-kind]');
-    if(option) select(option.dataset.kind);
-  });
-  snap();
 }
 function buildTemplatesCardsHtml(prefix) {
   if(prefix==='home')return planCatalog('all');

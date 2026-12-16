@@ -101,166 +101,9 @@ function updateTrainingHeading(){
 }
 let dayStripCtrl = null;
 function initDayStrip(strip){
-  const buttons = Array.from(strip.querySelectorAll('.day-choice'));
-  if(!buttons.length){
-    return { moveToActive(){}, snap(){}, destroy(){}, consumeSuppress(){ return false; } };
-  }
-  const abort = new AbortController();
-  const { signal } = abort;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-  const bounds = btn => ({ l: btn.offsetLeft, r: btn.offsetLeft + btn.offsetWidth });
-  const left = { x:0, v:0 }, right = { x:0, v:0 };
-  let targetL = 0, targetR = 0, frame = 0, last = 0, dragging = false, gesture = null, suppressClick = false;
-
-  function syncScrollable(){
-    strip.classList.toggle('is-scrollable', strip.scrollWidth > strip.clientWidth + 2);
-  }
-  function paint(){
-    const w = Math.max(0, right.x - left.x);
-    const baseW = Math.max(24, targetR - targetL);
-    const extra = clamp((w - baseW) / baseW, -.08, .35);
-    const sy = 1 - clamp(extra * .34, -.06, .28);
-    strip.style.setProperty('--day-x', left.x.toFixed(2) + 'px');
-    strip.style.setProperty('--day-w', w.toFixed(2) + 'px');
-    strip.style.setProperty('--day-sy', sy.toFixed(4));
-    const thumbCenter = (left.x + right.x) / 2;
-    const strength = Math.min(1, Math.abs(left.v + right.v) / 900 + Math.abs(extra));
-    buttons.forEach(btn => {
-      const distance = (btn.offsetLeft + btn.offsetWidth / 2 - thumbCenter) / baseW;
-      const push = Math.sign(distance) * Math.max(0, 1 - Math.abs(Math.abs(distance) - .68)) * strength;
-      btn.style.setProperty('--nudge', (push * 2.2).toFixed(2) + 'px');
-    });
-  }
-  function snap(){
-    cancelAnimationFrame(frame);
-    frame = last = 0;
-    const active = strip.querySelector('[aria-current=true]') || buttons[0];
-    const b = bounds(active);
-    left.x = targetL = b.l;
-    right.x = targetR = b.r;
-    left.v = right.v = 0;
-    paint();
-    buttons.forEach(btn => btn.style.setProperty('--nudge', '0px'));
-  }
-  function step(now){
-    frame = 0;
-    if(reduced.matches || !strip.clientWidth) return snap();
-    const dt = last ? Math.min((now - last) / 1000, .033) : 1 / 60;
-    last = now;
-    const forward = (targetL + targetR) >= (left.x + right.x);
-    function advance(edge, dest, leading){
-      const rate = dragging ? (leading ? 57 : 36) : (leading ? 26 : 20);
-      const damping = dragging ? .92 : .74;
-      const n = Math.max(1, Math.ceil(dt * 240));
-      for(let i = 0; i < n; i++){
-        edge.v += ((dest - edge.x) * rate * rate - 2 * damping * rate * edge.v) * dt / n;
-        edge.x += edge.v * dt / n;
-      }
-    }
-    advance(left, targetL, !forward);
-    advance(right, targetR, forward);
-    if(Math.abs(left.x - targetL) < .4 && Math.abs(right.x - targetR) < .4 && Math.abs(left.v) < 4 && Math.abs(right.v) < 4) return snap();
-    paint();
-    frame = requestAnimationFrame(step);
-  }
-  function moveToBounds(l, r, held = false){
-    targetL = l;
-    targetR = r;
-    dragging = held;
-    if(reduced.matches || !strip.clientWidth) return snap();
-    if(!frame) frame = requestAnimationFrame(step);
-  }
-  function moveToActive(animate = true){
-    const choice = strip.querySelector('[aria-current=true]') || buttons[0];
-    const b = bounds(choice);
-    if(strip.scrollWidth > strip.clientWidth + 2){
-      const leftPos = Math.max(0, choice.offsetLeft - (strip.clientWidth - choice.clientWidth) / 2);
-      strip.scrollTo({ left: leftPos, behavior: animate && !reduced.matches ? 'smooth' : 'auto' });
-    }
-    if(animate) moveToBounds(b.l, b.r, false);
-    else snap();
-  }
-  function track(event){
-    const g = gesture;
-    const dx = event.clientX - g.start;
-    if(!g.dragging && Math.abs(dx) < 5) return;
-    if(!g.dragging){
-      g.dragging = true;
-      strip.classList.add('dragging');
-    }
-    const px = event.clientX - strip.getBoundingClientRect().left + strip.scrollLeft;
-    let bestIdx = 0, bestDist = Infinity;
-    buttons.forEach((btn, i) => {
-      const dist = Math.abs(btn.offsetLeft + btn.offsetWidth / 2 - px);
-      if(dist < bestDist){ bestDist = dist; bestIdx = i; }
-    });
-    g.index = bestIdx;
-    buttons.forEach((btn, i) => btn.classList.toggle('preview', i === bestIdx));
-    const w = buttons[bestIdx].offsetWidth;
-    const minL = buttons[0].offsetLeft;
-    const maxR = buttons[buttons.length - 1].offsetLeft + buttons[buttons.length - 1].offsetWidth;
-    const clampedL = clamp(px - w / 2, minL, Math.max(minL, maxR - w));
-    moveToBounds(clampedL, clampedL + w, true);
-  }
-  function end(commit){
-    const g = gesture;
-    if(!g) return;
-    gesture = null;
-    if(g.dragging){
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 0);
-      strip.classList.remove('dragging');
-      buttons.forEach(btn => btn.classList.remove('preview'));
-      if(commit){
-        const targetDay = getDayById(buttons[g.index]?.dataset.dayId);
-        if(targetDay && String(targetDay.day) !== String(state.activeDay)){
-          state.activeDay = targetDay.day;
-          renderWorkoutScreen();
-        } else {
-          moveToActive(true);
-        }
-      } else {
-        moveToActive(true);
-      }
-    }
-    if(g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
-  }
-  strip.addEventListener('pointerdown', event => {
-    if(gesture || !event.isPrimary || event.button !== 0 || state.editingWorkoutId) return;
-    suppressClick = false;
-    const button = event.target.closest('.day-choice');
-    if(!button) return;
-    const scrollable = strip.scrollWidth > strip.clientWidth + 2;
-    if(scrollable && button.getAttribute('aria-current') !== 'true') return;
-    gesture = {
-      id: event.pointerId, button, index: buttons.indexOf(button),
-      start: event.clientX, dragging: false
-    };
-    button.setPointerCapture(event.pointerId);
-  }, { signal });
-  strip.addEventListener('pointermove', e => { if(gesture?.id === e.pointerId) track(e); }, { signal });
-  strip.addEventListener('pointerup', e => {
-    if(gesture?.id !== e.pointerId) return;
-    track(e);
-    end(true);
-  }, { signal });
-  for(const type of ['pointercancel', 'lostpointercapture']){
-    strip.addEventListener(type, e => { if(gesture?.id === e.pointerId) end(false); }, { signal });
-  }
-  window.addEventListener('blur', () => end(false), { signal });
-  window.addEventListener('resize', () => { end(false); syncScrollable(); snap(); }, { signal });
-  const ro = typeof ResizeObserver !== 'undefined'
-    ? new ResizeObserver(() => { syncScrollable(); if(!frame && !gesture && strip.clientWidth) snap(); })
-    : null;
-  ro?.observe(strip);
-  syncScrollable();
-  snap();
-  return {
-    moveToActive, snap,
-    destroy(){ abort.abort(); ro?.disconnect(); cancelAnimationFrame(frame); },
-    consumeSuppress(){ if(!suppressClick) return false; suppressClick = false; return true; }
-  };
+  return initSegmentSlider(strip, b=>b.click(), {
+    nativeClick:true,scrollable:true,locked:()=>state.editingWorkoutId!=null
+  });
 }
 function renderWorkoutScreen(passive=false) {
   updateTrainingHeading();
@@ -662,8 +505,9 @@ function toggleSetDone(exIdx, setIdx) {
   }
 
   saveDrafts();
-  refreshSetButton(exIdx,setIdx,current);
+  const checkButton = refreshSetButton(exIdx,setIdx,current);
   updateWorkoutSummary(exIdx);
+  ZeriMotion.check(checkButton,current);
 
   if (current.done && !state.editingWorkoutId && isRestTimerEnabled() && state.settings.autoStartTimer === true) {
     document.getElementById('timerWidget').classList.remove('hidden');
@@ -706,6 +550,7 @@ function refreshSetButton(exIdx,setIdx,set) {
   button.setAttribute('aria-pressed',String(set.done));
   button.className=setCheckClasses(set);
   row.querySelector('[data-action="toggle-warmup"]').className=setLabelClasses(set);
+  return button;
 }
 
 function chooseSets(count,done) {
@@ -798,8 +643,8 @@ async function persistWorkout(draft,includeFilled) {
     if (focusedDay !== null) window.scrollTo(0,0);
     focusedDay = null;
     updateProfileUI();
-    showToast(durationSec > 0 ? `Сохранено (${formatDurationShort(durationSec)}) 🔥` : 'Тренировка сохранена! 🔥');
     renderWorkoutScreen();
+    ZeriMotion.saved(totals,durationSec);
   }
   document.getElementById('undoSet').hidden=true;
   return true;
@@ -811,7 +656,7 @@ function winterBannerFor(date) {
   const year = date.getFullYear() + (month === 11 ? 1 : 0);
   return {
     festive,
-    kicker: festive ? 'IRON LOG　✦　' + year : 'IRON LOG',
+    kicker: festive ? 'ZeriLl　✦　' + year : 'ZeriLl',
     title: !festive ? 'Зимний сезон' : month === 11 ? 'С наступающим!' : 'С Новым годом!'
   };
 }
@@ -884,7 +729,6 @@ function initWorkoutEvents() {
       }
       deleteDayById(dayId);
     } else if (action === 'select-day') {
-      if (e.detail !== 0 && dayStripCtrl?.consumeSuppress()) return;
       if (state.editingWorkoutId) {
         showToast('Сначала завершите или отмените редактирование записи', 'info');
         return;
@@ -893,7 +737,7 @@ function initWorkoutEvents() {
       if (targetDay) {
         state.activeDay = targetDay.day;
         renderWorkoutScreen();
-        if (e.detail===0) document.querySelector('#daySelector .day-choice[aria-current=true]')?.focus();
+        if (e.detail===0) document.querySelector('#daySelector .day-choice[aria-current=true]')?.focus({preventScroll:true});
       }
     }
   });
@@ -970,16 +814,11 @@ function initWorkoutEvents() {
   });
 
   const saveButton = document.getElementById('saveWorkoutBtn');
-  let feedbackTimeout;
   saveButton.addEventListener('click', async () => {
-    saveButton.classList.remove('saved');
-    clearTimeout(feedbackTimeout);
     saveButton.disabled=true;
     try {
-      if (!await saveCurrentWorkout() || state.settings.winterTheme !== true) return;
+      await saveCurrentWorkout();
     } finally { saveButton.disabled=false; }
-    saveButton.classList.add('saved');
-    feedbackTimeout = setTimeout(() => saveButton.classList.remove('saved'), 1300);
   });
 
   document.getElementById('cancelEditBtn').addEventListener('click', () => {

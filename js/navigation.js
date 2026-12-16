@@ -29,7 +29,8 @@ function switchTab(tabName) {
   const restore = wasSecondary && tabName === lastMainTab;
   if (secondary && !wasSecondary) returnScroll = window.scrollY;
   if (!secondary) lastMainTab = tabName;
-  if (state.activeTab !== tabName) window.scrollTo(0,0);
+  const changed = state.activeTab !== tabName;
+  if (changed) window.scrollTo(0,0);
   if(state.activeTab==='workout' && tabName!=='workout') flushDraftInput();
   if(tabName!=='workout'){
     document.body.classList.remove('training-now');
@@ -59,162 +60,16 @@ function switchTab(tabName) {
       btn.setAttribute('aria-current', active ? 'page' : 'false');
       if (active) {
         bar.style.setProperty('--tab-index', index);
-        glassMotion.get(bar)?.(index);
       }
     });
+    mainSliders.get(bar)?.moveToActive();
   });
   renderActiveTab();
+  if (changed && tabName==='program') ZeriMotion.openProgram();
   if (restore) window.scrollTo(0, returnScroll);
 }
 
-// Во время жеста меняется только положение линзы. Переход — при отпускании.
-function enableGlassDrag(bar) {
-  let tabs = Array.from(bar.querySelectorAll('[data-tab]'));
-  let gesture = null;
-  let suppressClick = false;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-
-  function track(event) {
-    const g = gesture;
-    const dx = event.clientX - g.start;
-    if (!g.dragging && Math.abs(dx) < 5) return;
-    if (!g.dragging) {
-      g.dragging = true;
-      bar.classList.add('dragging');
-    }
-    const position = clamp(g.from + dx / g.step, 0, tabs.length - 1);
-    g.index = Math.round(position);
-    glassMotion.get(bar)?.(position,true);
-    bar.style.setProperty('--drag-index', reduced.matches ? g.index : position);
-    bar.style.setProperty('--shine', clamp(50 + (event.clientX - g.left) / g.width * 60 - 30, 20, 80) + '%');
-    const speed = Math.abs(event.clientX - g.lastX) / Math.max(8, event.timeStamp - g.time);
-    bar.style.setProperty('--stretch', reduced.matches ? 1 : 1.035 + Math.min(.13, speed * .065));
-    g.lastX = event.clientX;
-    g.time = event.timeStamp;
-    tabs.forEach((tab,i) => tab.classList.toggle('preview', i === g.index));
-  }
-
-  function end(commit) {
-    const g = gesture;
-    if (!g) return;
-    gesture = null;
-    if (g.dragging) {
-      suppressClick = true;
-      bar.classList.remove('dragging');
-      for (const prop of ['--drag-index','--shine','--stretch']) bar.style.removeProperty(prop);
-      tabs.forEach(tab => tab.classList.remove('preview'));
-      const next = tabs[g.index].dataset.tab;
-      if (commit && next !== state.activeTab) switchTab(next);
-      else glassMotion.get(bar)?.(Math.max(0,tabs.findIndex(t=>t.dataset.tab===mainRoute(state.activeTab))));
-    }
-    if (g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
-  }
-
-  bar.addEventListener('pointerdown', event => {
-    if (gesture || !event.isPrimary || event.button !== 0) return;
-    suppressClick = false;
-    const button = event.target.closest('[data-tab]');
-    tabs = visibleTabs(bar);
-    const index = tabs.indexOf(button);
-    if (index < 0) return;
-    const rect = bar.getBoundingClientRect();
-    const step = rect.width / tabs.length;
-    gesture = {
-      id:event.pointerId, button, index, step, left:rect.left, width:rect.width,
-      from:button.getAttribute('aria-current') === 'page' ? index : (event.clientX - rect.left) / step - .5,
-      start:event.clientX, lastX:event.clientX, time:event.timeStamp, dragging:false
-    };
-    button.setPointerCapture(event.pointerId);
-  });
-  bar.addEventListener('pointermove', e => {
-    if (gesture?.id === e.pointerId) track(e);
-  });
-  bar.addEventListener('pointerup', e => {
-    if (gesture?.id !== e.pointerId) return;
-    track(e);
-    end(true);
-  });
-  for (const type of ['pointercancel','lostpointercapture']) {
-    bar.addEventListener(type, e => { if (gesture?.id === e.pointerId) end(false); });
-  }
-  window.addEventListener('blur', () => end(false));
-  window.addEventListener('resize', () => end(false));
-  bar.addEventListener('click', event => {
-    // Не открываем исходную кнопку после перетаскивания. Клавиатурный клик остаётся доступен.
-    if (suppressClick && event.detail !== 0) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    suppressClick = false;
-  }, true);
-}
-
-// Обе границы линзы следуют за целью с разной скоростью.
-// Координаты измеряются в ширинах вкладки и не зависят от размера окна.
-const glassMotion = new WeakMap();
-function initGlassMotion(bar) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const left = { x:0, v:0 }, right = { x:0, v:0 };
-  let target = 0, frame = 0, last = 0, dragging = false;
-
-  function paint() {
-    const center = (left.x + right.x) / 2;
-    const spread = Math.max(-.075,Math.min(.33,right.x - left.x));
-    const scale = .88 + spread;
-    const tabs=visibleTabs(bar);
-    const pos = Math.min(tabs.length - .5 - scale/2, Math.max((scale-1)/2, center));
-    bar.style.setProperty('--fluid-x', pos.toFixed(4));
-    bar.style.setProperty('--fluid-width', scale.toFixed(4));
-    bar.style.setProperty('--fluid-height', (1-spread*.34).toFixed(4));
-    const strength = Math.min(1, Math.abs(left.v+right.v)/15 + Math.abs(spread));
-    const speed = Math.min(1,Math.max(-1,(left.v+right.v)/22));
-    bar.style.setProperty('--ice-glint', (25+pos*12+speed*14).toFixed(2)+'%');
-    bar.style.setProperty('--ice-light', strength.toFixed(3));
-    tabs.forEach((tab,i) => {
-      const distance = i-pos;
-      const push = Math.sign(distance)*Math.max(0,1-Math.abs(Math.abs(distance)-.68)) * strength;
-      tab.style.setProperty('--nudge', (push*2.7).toFixed(2)+'px');
-    });
-  }
-
-  function snap() {
-    cancelAnimationFrame(frame);
-    frame = last = 0;
-    left.x = right.x = target;
-    left.v = right.v = 0;
-    paint();
-  }
-
-  function step(now) {
-    frame = 0;
-    if (reduced.matches) return snap();
-    const dt = last ? Math.min((now-last)/1000,.033) : 1/60;
-    last = now;
-    const forward = target >= (left.x+right.x)/2;
-    function advance(edge, leading) {
-      const rate = dragging ? (leading ? 57 : 36) : (leading ? 26 : 20);
-      const damping = dragging ? .92 : .74;
-      const n = Math.max(1,Math.ceil(dt*240));
-      for (let i=0;i<n;i++) {
-        edge.v += ((target-edge.x)*rate*rate-2*damping*rate*edge.v)*dt/n;
-        edge.x += edge.v*dt/n;
-      }
-    }
-    advance(left,!forward);
-    advance(right,forward);
-    if ([left,right].every(e=>Math.abs(e.x-target)<.001 && Math.abs(e.v)<.02)) return snap();
-    paint();
-    frame = requestAnimationFrame(step);
-  }
-
-  glassMotion.set(bar,(index, held=false) => {
-    target = index;
-    dragging = held;
-    if (reduced.matches || !bar.clientWidth) return snap();
-    if (!frame) frame = requestAnimationFrame(step);
-  });
-}
+const mainSliders = new WeakMap();
 
 function initCompactDock() {
   const dock = document.querySelector('.mobile-dock');
@@ -282,160 +137,231 @@ function initSideMenu() {
 }
 
 
-// Общий ползунок фильтров истории и прогресса. Выбор фиксируется при отпускании.
-function initSegmentSlider(bar, onSelect){
-  const buttons = Array.from(bar.querySelectorAll('button'));
-  bar.classList.add('has-slider');
-  const abort = new AbortController();
-  const { signal } = abort;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-  const bounds = btn => ({ l: btn.offsetLeft, r: btn.offsetLeft + btn.offsetWidth });
-  const left = { x:0, v:0 }, right = { x:0, v:0 };
-  let targetL = 0, targetR = 0, frame = 0, last = 0, dragging = false, gesture = null, suppressClick = false, sized = false;
-
-  function syncScrollable(){
-    bar.classList.toggle('is-scrollable', bar.scrollWidth > bar.clientWidth + 2);
+// Один жест — один выбор. Нативный клик после перетаскивания может прийти
+// уже в следующем кадре, поэтому сброс привязан к новому нажатию, не к таймеру.
+function bindSliderDrag(bar, start, signal, twoAxes=false) {
+  let drag = null, suppress = false;
+  function finish(commit) {
+    if (!drag) return;
+    const g = drag;
+    drag = null;
+    if (g.capture.hasPointerCapture(g.id)) g.capture.releasePointerCapture(g.id);
+    if (!g.moved) {
+      if (!commit) suppress=true;
+      return;
+    }
+    suppress = true;
+    bar.classList.remove('dragging');
+    g.finish(commit);
   }
-  function paint(){
-    const w = Math.max(0, right.x - left.x);
-    const baseW = Math.max(24, targetR - targetL);
-    const extra = clamp((w - baseW) / baseW, -.08, .35);
-    const sy = 1 - clamp(extra * .34, -.06, .28);
-    bar.style.setProperty('--hf-x', left.x.toFixed(2) + 'px');
-    bar.style.setProperty('--hf-w', w.toFixed(2) + 'px');
-    bar.style.setProperty('--hf-sy', sy.toFixed(4));
-    const thumbCenter = (left.x + right.x) / 2;
-    const strength = Math.min(1, Math.abs(left.v + right.v) / 900 + Math.abs(extra));
-    buttons.forEach(btn => {
-      const distance = (btn.offsetLeft + btn.offsetWidth / 2 - thumbCenter) / baseW;
-      const push = Math.sign(distance) * Math.max(0, 1 - Math.abs(Math.abs(distance) - .68)) * strength;
-      btn.style.setProperty('--nudge', (push * 2.2).toFixed(2) + 'px');
-    });
-  }
-  function snap(){
-    cancelAnimationFrame(frame);
-    frame = last = 0;
-    const active = bar.querySelector('button[aria-pressed=true]') || buttons[0];
-    const b = bounds(active);
-    left.x = targetL = b.l;
-    right.x = targetR = b.r;
-    left.v = right.v = 0;
-    sized = bar.clientWidth > 0 && active.offsetWidth > 0;
-    paint();
-    buttons.forEach(btn => btn.style.setProperty('--nudge', '0px'));
-  }
-  function step(now){
-    frame = 0;
-    if(reduced.matches || !bar.clientWidth) return snap();
-    const dt = last ? Math.min((now - last) / 1000, .033) : 1 / 60;
-    last = now;
-    const forward = (targetL + targetR) >= (left.x + right.x);
-    function advance(edge, dest, leading){
-      const rate = dragging ? (leading ? 57 : 36) : (leading ? 26 : 20);
-      const damping = dragging ? .92 : .74;
-      const n = Math.max(1, Math.ceil(dt * 240));
-      for(let i = 0; i < n; i++){
-        edge.v += ((dest - edge.x) * rate * rate - 2 * damping * rate * edge.v) * dt / n;
-        edge.x += edge.v * dt / n;
+  function track(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved) {
+      const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y);
+      if (Math.max(dx,dy) < (e.pointerType === 'touch' ? 7 : 5)) return;
+      // На сенсорном экране вертикальный жест оставляем прокрутке страницы.
+      if ((!twoAxes || e.pointerType==='touch') && dy > dx) {
+        finish(false);
+        return;
       }
-    }
-    advance(left, targetL, !forward);
-    advance(right, targetR, forward);
-    if(Math.abs(left.x - targetL) < .4 && Math.abs(right.x - targetR) < .4 && Math.abs(left.v) < 4 && Math.abs(right.v) < 4) return snap();
-    paint();
-    frame = requestAnimationFrame(step);
-  }
-  function moveToBounds(l, r, held = false){
-    targetL = l; targetR = r; dragging = held;
-    if(reduced.matches || !bar.clientWidth) return snap();
-    if(!frame) frame = requestAnimationFrame(step);
-  }
-  function moveToActive(animate = true){
-    const active = bar.querySelector('button[aria-pressed=true]') || buttons[0];
-    const b = bounds(active);
-    if(bar.scrollWidth > bar.clientWidth + 2){
-      const leftPos = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2);
-      bar.scrollTo({ left: leftPos, behavior: animate && sized && !reduced.matches ? 'smooth' : 'auto' });
-    }
-    if(animate && sized) moveToBounds(b.l, b.r, false);
-    else snap();
-  }
-  function track(event){
-    const g = gesture;
-    if(Math.abs(event.clientX - g.start) < 5 && !g.dragging) return;
-    if(!g.dragging){
-      g.dragging = true;
+      drag.moved = true;
       bar.classList.add('dragging');
     }
-    const px = event.clientX - bar.getBoundingClientRect().left + bar.scrollLeft;
-    let bestIdx = 0, bestDist = Infinity;
-    buttons.forEach((btn, i) => {
-      const dist = Math.abs(btn.offsetLeft + btn.offsetWidth / 2 - px);
-      if(dist < bestDist){ bestDist = dist; bestIdx = i; }
-    });
-    g.index = bestIdx;
-    buttons.forEach((btn, i) => btn.classList.toggle('preview', i === bestIdx));
-    const w = buttons[bestIdx].offsetWidth;
-    const minL = buttons[0].offsetLeft;
-    const maxR = buttons[buttons.length - 1].offsetLeft + buttons[buttons.length - 1].offsetWidth;
-    const clampedL = clamp(px - w / 2, minL, Math.max(minL, maxR - w));
-    moveToBounds(clampedL, clampedL + w, true);
+    drag.move(e);
   }
-  function end(commit){
-    const g = gesture;
-    if(!g) return;
-    gesture = null;
-    if(g.dragging){
-      suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 0);
-      bar.classList.remove('dragging');
-      buttons.forEach(btn => btn.classList.remove('preview'));
-      const next = buttons[g.index];
-      if(commit && !next.disabled && next.getAttribute('aria-pressed') !== 'true') onSelect(next);
-      else moveToActive(true);
-    }
-    if(g.button.hasPointerCapture(g.id)) g.button.releasePointerCapture(g.id);
-  }
-  bar.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if(!button || button.disabled || (event.detail && suppressClick)) return;
-    if(button.getAttribute('aria-pressed') !== 'true') onSelect(button);
-  }, { signal });
-  bar.addEventListener('pointerdown', event => {
-    if(gesture || !event.isPrimary || event.button !== 0) return;
-    suppressClick = false;
-    const button = event.target.closest('button');
-    if(!button || buttons.some(b => b.disabled)) return;
-    const scrollable = bar.scrollWidth > bar.clientWidth + 2;
-    if(scrollable && button.getAttribute('aria-pressed') !== 'true') return;
-    gesture = {
-      id: event.pointerId, button, index: buttons.indexOf(button),
-      start: event.clientX, dragging: false
-    };
-    button.setPointerCapture(event.pointerId);
-  }, { signal });
-  bar.addEventListener('pointermove', e => { if(gesture?.id === e.pointerId) track(e); }, { signal });
+  bar.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    suppress = false;
+    const handlers = start(e);
+    if (!handlers) return;
+    const capture = e.target.closest('button,input') || bar;
+    drag = {...handlers,capture,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    capture.setPointerCapture(e.pointerId);
+  }, {signal});
+  bar.addEventListener('pointermove', track, {signal});
+  // Без отмены браузер может принять быстрый горизонтальный жест за инерционную
+  // прокрутку. Тогда следующее касание расходуется на её остановку вместо клика.
+  bar.addEventListener('touchmove', e => {
+    if (drag?.moved && e.cancelable && e.touches.length===1) e.preventDefault();
+  }, {passive:false,signal});
   bar.addEventListener('pointerup', e => {
-    if(gesture?.id !== e.pointerId) return;
+    if (drag?.id !== e.pointerId) return;
     track(e);
-    end(true);
-  }, { signal });
-  for(const type of ['pointercancel', 'lostpointercapture']){
-    bar.addEventListener(type, e => { if(gesture?.id === e.pointerId) end(false); }, { signal });
+    finish(true);
+  }, {signal});
+  for (const type of ['pointercancel','lostpointercapture']) {
+    bar.addEventListener(type, e => {
+      if (drag?.id === e.pointerId) finish(false);
+    }, {signal});
   }
-  window.addEventListener('blur', () => end(false), { signal });
-  window.addEventListener('resize', () => { end(false); syncScrollable(); snap(); }, { signal });
-  const ro = typeof ResizeObserver !== 'undefined'
-    ? new ResizeObserver(() => { syncScrollable(); if(!frame && !gesture && bar.clientWidth) snap(); })
-    : null;
-  ro?.observe(bar);
-  syncScrollable();
-  snap();
-  return {
-    moveToActive, snap,
-    destroy(){ abort.abort(); ro?.disconnect(); cancelAnimationFrame(frame); }
+  bar.addEventListener('click', e => {
+    if (!suppress || !e.detail) return;
+    suppress = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, {capture:true,signal});
+  const cancel = () => finish(false);
+  window.addEventListener('blur',cancel,{signal});
+  document.addEventListener('visibilitychange',cancel,{signal});
+  signal.addEventListener('abort',cancel,{once:true});
+  return cancel;
+}
+
+// Геометрия снимается до начала движения. Выделение следует за указателем
+// напрямую, плавное доведение до границ кнопки выполняет CSS после отпускания.
+function initSegmentSlider(bar, onSelect, options={}) {
+  const {selector='button', active=b=>b.getAttribute('aria-pressed')==='true',
+    grid=false, scrollable=false, optional=false, nativeClick=false, locked=()=>false} = options;
+  const abort = new AbortController();
+  const {signal} = abort;
+  const buttons = Array.from(bar.querySelectorAll(selector));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+  let lastWidth=0;
+  bar.classList.add('has-slider');
+  function bounds(button) {
+    const x=button.offsetLeft, y=button.offsetTop, w=button.offsetWidth, h=button.offsetHeight;
+    return {button,x,y,w,h,cx:x+w/2,cy:y+h/2};
+  }
+  function paint(box) {
+    bar.style.setProperty('--slide-x',box.x+'px');
+    bar.style.setProperty('--slide-w',box.w+'px');
+    if (grid) {
+      bar.style.setProperty('--slide-y',box.y+'px');
+      bar.style.setProperty('--slide-h',box.h+'px');
+    }
+    if (optional) bar.dataset.tint=box.button.dataset.reason;
+  }
+  function moveToActive(animate=true, reveal=true) {
+    if (signal.aborted || bar.classList.contains('dragging')) return;
+    const width=bar.clientWidth;
+    const selected=buttons.find(b=>active(b) && b.offsetWidth);
+    const smooth=animate && !reduced.matches && width===lastWidth;
+    lastWidth=width;
+    bar.classList.toggle('glide',smooth);
+    if (optional) bar.classList.toggle('has-active',!!selected);
+    if (!width || !selected) return;
+    const box=bounds(selected);
+    paint(box);
+    if (!scrollable) return;
+    const overflow=bar.scrollWidth > width+2;
+    bar.classList.toggle('is-scrollable',overflow);
+    if (overflow && reveal && (box.x<bar.scrollLeft+3 || box.x+box.w>bar.scrollLeft+width-3)) {
+      bar.scrollTo({left:box.cx-width/2,behavior:smooth?'smooth':'instant'});
+    }
+  }
+  function start(e) {
+    const first=e.target.closest(selector);
+    if (!first || first.disabled || locked()) return;
+    const items=buttons.filter(b=>!b.disabled && b.offsetWidth).map(bounds);
+    if (items.length<2) return;
+    const overflow=scrollable && bar.scrollWidth>bar.clientWidth+2;
+    // На длинной ленте свайп по другим кнопкам свободно прокручивает её.
+    if (overflow && e.pointerType==='touch' && !active(first)) return;
+    if (overflow) bar.scrollTo({left:bar.scrollLeft,behavior:'instant'});
+    const rect=bar.getBoundingClientRect();
+    const left=rect.left+bar.clientLeft, top=rect.top+bar.clientTop;
+    const edge=items.at(-1);
+    const origin=items.find(box=>box.button===first);
+    if (!origin) return;
+    const grab=active(first) ? e.clientX-left+bar.scrollLeft-origin.cx : 0;
+    let pointX, pointY, next, frame=0, lastTime=0;
+    function preview() {
+      const x=pointX+bar.scrollLeft, y=pointY+bar.scrollTop;
+      let best, distance=Infinity;
+      for (const box of items) {
+        // Попадание внутрь широкой кнопки важнее близости центра соседней.
+        const dx=Math.max(0,Math.abs(x-box.cx)-box.w/2);
+        const dy=grid ? Math.abs(y-box.cy) : 0;
+        const d=dx*dx+dy*dy;
+        if (d<distance) { best=box; distance=d; }
+      }
+      if (next!==best.button) {
+        next?.classList.remove('preview');
+        next=best.button;
+        next.classList.add('preview');
+      }
+      if (grid) return paint(best);
+      // Интерполяция ширины исключает скачок между разными по длине подписями.
+      const right=items.findIndex(b=>b.cx>=x);
+      const a=right<0?edge:items[Math.max(0,right-1)];
+      const b=right<0?edge:items[right];
+      const w=a===b?a.w:a.w+(b.w-a.w)*(x-a.cx)/(b.cx-a.cx);
+      const offset=grab*Math.max(0,1-Math.abs(pointX+left-e.clientX)/origin.w);
+      const px=clamp(x-offset-w/2,items[0].x,edge.x+edge.w-w);
+      paint({...best,x:px,w});
+    }
+    function pan(time) {
+      frame=0;
+      const dt=lastTime ? Math.min(time-lastTime,32) : 16;
+      lastTime=time;
+      const width=bar.clientWidth;
+      const speed=clamp((pointX-clamp(pointX,30,width-30))/30,-1,1);
+      const before=bar.scrollLeft;
+      if (!speed) return;
+      bar.scrollLeft+=speed*.44*dt;
+      if (bar.scrollLeft!==before) {
+        preview();
+        frame=requestAnimationFrame(pan);
+      }
+    }
+    return {
+      move(event) {
+        pointX=event.clientX-left;
+        pointY=event.clientY-top;
+        preview();
+        if (overflow && !frame) frame=requestAnimationFrame(pan);
+      },
+      finish(commit) {
+        cancelAnimationFrame(frame);
+        next?.classList.remove('preview');
+        if (signal.aborted) return;
+        if (commit && next && !next.disabled && !locked() && !active(next)) {
+          // Экран сам выставляет активную кнопку при отрисовке. Второй вызов
+          // прокрутки к ней прерывал доведение длинной ленты до выбранного дня.
+          onSelect(next);
+          if (document.activeElement===first && next.isConnected) next.focus({preventScroll:true});
+        } else moveToActive(true,commit);
+      }
+    };
+  }
+  const cancel=bindSliderDrag(bar,start,signal,grid);
+  if (!nativeClick) bar.addEventListener('click', e => {
+    const target=e.target.closest(selector);
+    if (target && !target.disabled && !locked() && !active(target)) onSelect(target);
+  },{signal});
+  const snap=()=>moveToActive(false);
+  const resize=()=>{
+    if (bar.clientWidth!==lastWidth) cancel();
+    snap();
   };
+  const observer=new ResizeObserver(resize);
+  observer.observe(bar);
+  window.addEventListener('resize',resize,{signal});
+  snap();
+  return {moveToActive,snap,destroy(){abort.abort();observer.disconnect()}};
+}
+
+// Сохраняем обычное поведение checkbox при клике и нажатии пробела.
+function initSwitchDrag(input) {
+  const controller = new AbortController();
+  bindSliderDrag(input, ()=>{
+    if (input.disabled) return;
+    const rect=input.getBoundingClientRect();
+    const range=input.clientWidth-input.clientHeight;
+    let next=input.checked;
+    return {
+      move(event) {
+        const x=Math.max(0,Math.min(range,event.clientX-rect.left-rect.width/2+range/2));
+        next=x>range/2;
+        input.style.setProperty('--switch-x',x+'px');
+      },
+      finish(commit) {
+        input.style.removeProperty('--switch-x');
+        if (commit && next!==input.checked) input.click();
+      }
+    };
+  },controller.signal);
 }
 
 function initNavigationEvents() {
@@ -445,8 +371,10 @@ function initNavigationEvents() {
   progressPaneSlider=initSegmentSlider(document.querySelector('#progressHeader .progress-switch'),
     button=>switchTab(button.dataset.pane));
   document.querySelectorAll('.glass-tabs').forEach(bar => {
-    initGlassMotion(bar);
-    enableGlassDrag(bar);
+    const slider=initSegmentSlider(bar, b=>switchTab(b.dataset.tab), {
+      selector:'[data-tab]',active:b=>b.getAttribute('aria-current')==='page',nativeClick:true
+    });
+    mainSliders.set(bar,slider);
   });
   document.getElementById('faqShortcut').onclick = () => {
     switchTab(state.activeTab === 'faq' ? lastMainTab : 'faq');

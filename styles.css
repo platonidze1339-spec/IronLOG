@@ -420,14 +420,14 @@ body:has(#releaseDialog[open]) { overflow:hidden; }
 .glass-tabs::before {
   content:""; position:absolute; pointer-events:none; inset:0 auto 0 0;
   z-index:-1; width:20%; border-radius:inherit;
-  transform:translate3d(calc(var(--drag-index,var(--tab-index)) * 100%),0,0) scaleX(var(--stretch,1));
+  transform:translate3d(var(--slide-x,calc(var(--tab-index) * 100%)),0,0);
   background:
     radial-gradient(ellipse at var(--shine,38%) -15%,#f0fff77a,transparent 47%),
     radial-gradient(ellipse at 70% 125%,#7affbd4a,transparent 52%),
     linear-gradient(155deg,#34895870,#11392bbd 63%,#20674588);
   box-shadow:inset 0 0 0 1px #b4ffd247,inset 0 1px 1px #effffb90,
              inset 0 -1px 3px #adffd954,0 2px 5px #001c163d;
-  transition:transform .43s cubic-bezier(.22,1.18,.34,1),opacity .16s ease,box-shadow .22s;
+  transition:opacity .16s ease,box-shadow .22s;
 }
 .glass-tabs.dragging::before {
   transition:none;
@@ -506,8 +506,6 @@ body:has(#releaseDialog[open]) { overflow:hidden; }
 }
 .winter .glass-tabs::before {
   inset:1px auto 1px 0;
-  transform:translate3d(calc(var(--fluid-x,var(--tab-index)) * 100%),0,0)
-             scale(var(--fluid-width,.88),var(--fluid-height,1));
   border-radius:24px;
   background:radial-gradient(ellipse at var(--ice-glint,32%) -10%,#e0f6ff68,transparent 45%),
     linear-gradient(155deg,#9bdcff42,#459beb26 62%,#8cdfff38);
@@ -518,7 +516,7 @@ body:has(#releaseDialog[open]) { overflow:hidden; }
 .winter .glass-tabs.dragging::before {
   box-shadow:inset 0 0 0 1px #c3ecff73,inset 0 1px 3px #d5faff57,0 2px 10px #369ce539;
 }
-.winter .glass-tabs button { color:#b5c9db; font-weight:550; text-shadow:none; transform:translateX(var(--nudge,0px)); transition:color .15s ease; }
+.winter .glass-tabs button { color:#b5c9db; font-weight:550; text-shadow:none; transition:color .15s ease; }
 .winter .glass-tabs:not(.dragging) button[aria-current=page],
 .winter .glass-tabs button.preview { color:#f1faff; font-weight:750; }
 .winter .glass-tabs:not(.dragging) button[aria-current=page] svg,
@@ -552,8 +550,6 @@ html:not(.winter) .glass-tabs::before {
   inset:3px auto 3px 0; border-radius:18px;
   background:radial-gradient(ellipse at var(--shine,45%) 0%,#edffd612,transparent 58%),rgba(166,255,55,.16);
   box-shadow:inset 0 0 0 1px #d5ff9b24,inset 0 1px 2px #e4ffbd1c;
-  transform:translate3d(calc(var(--fluid-x,var(--tab-index)) * 100%),0,0)
-    scale(var(--fluid-width,.88),var(--fluid-height,1));
   transition:opacity .16s ease;
 }
 html:not(.winter) .glass-tabs.dragging::before {
@@ -561,7 +557,7 @@ html:not(.winter) .glass-tabs.dragging::before {
 }
 html:not(.winter) .glass-tabs button {
   color:#a4a7af; text-shadow:none; font-weight:550;
-  transform:translateX(var(--nudge,0px));
+ 
   transition:color .15s ease;
 }
 html:not(.winter) .glass-tabs:not(.dragging) button[aria-current=page],
@@ -621,20 +617,13 @@ html:not(.winter) .desktop-tabs button { font-size:clamp(11px,1.15vw,13px); }
 .winter:not(.festive) .winter-scene { background:radial-gradient(ellipse at 70% 8%,#47708966,transparent 62%),linear-gradient(125deg,#0d213d,#224665); }
 .tree-star { filter:drop-shadow(0 0 4px #ffdf72a6); }
 @keyframes treeLights { 0%,100% { opacity:.72 } 50% { opacity:1 } }
-@keyframes savedGlow { 0%,100% { box-shadow:inset 0 0 0 1px #38627c; } 30% { background:#235777; box-shadow:0 0 14px #5fcaff4a,inset 0 0 0 1px #94daff; } }
-@keyframes savedTick { 0%,24% { opacity:0; transform:scale(.7) } 60% { opacity:1; transform:scale(1.2) } 100% { transform:scale(1) } }
 @media (prefers-reduced-motion:no-preference) {
   .winter.festive .tree-lights circle { animation:treeLights 4.8s ease-in-out infinite; }
   .winter.festive .tree-lights circle:nth-child(2) { animation-delay:-1.6s; }
   .winter.festive .tree-lights circle:nth-child(3) { animation-delay:-3.2s; }
   .winter.festive .tree-lights:last-child { filter:drop-shadow(0 0 2px #ffea9c88); }
   .winter :is(main,#profileDrawer,form) button:active:not(:disabled) { scale:.97; }
-  .winter #saveWorkoutBtn.saved { animation:savedGlow .8s ease-out; }
-  .winter #saveWorkoutBtn.saved svg { animation:savedTick .66s ease-out; }
 }
-.winter #saveWorkoutBtn.saved svg { color:#a5eaff; stroke-width:3; }
-.winter #saveWorkoutBtn.saved #saveWorkoutBtnText { display:none; }
-.winter #saveWorkoutBtn.saved::after { content:"Сохранено"; }
 
 /* Рабочая область */
 .winter #daySelector { gap:8px; }
@@ -958,47 +947,7 @@ html:not(.has-recovery) #sideMenu [data-route="recovery"] { display:none; }
 .all-score[aria-pressed=true] { border-color:#ffcf78; background:#ffbe5526; }
 @media(max-width:400px) { .trend-bars b { font-size:11px; } }
 
-#activityCalendar { padding:clamp(10px,3vw,20px); background-image:radial-gradient(ellipse 75% 180px at 0 0,rgba(var(--action-rgb),.07),transparent); }
-#activityCalendar header,.cal-toolbar,.cal-switch,.cal-key { display:flex; align-items:center; gap:5px; }
-#activityCalendar header { justify-content:space-between; margin-bottom:15px; flex-wrap:wrap; }
-#activityCalendar h2 { font-size:18px; font-weight:850; letter-spacing:-.03em; }
-.cal-switch { padding:4px; background:#080b1199; border-radius:13px; }
-.cal-switch button,.cal-toolbar button { font-size:12px; font-weight:700; color:#b5bac6; min-height:34px; padding:0 10px; border-radius:10px; }
-.cal-switch button[aria-pressed=true] { color:var(--action-ink); background:var(--action); }
-.cal-toolbar h3 { margin-right:auto; font-size:clamp(14px,4vw,18px); font-weight:800; }
-.cal-toolbar h3 span { color:#a0a6b1; font-weight:500; }
-.cal-toolbar button { background:#ffffff09; border:1px solid #ffffff12; color:var(--action); }
-.cal-toolbar button:not(:first-of-type) { width:36px; font:22px/1 sans-serif; color:white; }
-.cal-toolbar button:disabled,.cal-grid button:disabled { opacity:.32; }
-.cal-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:14px 0; font-size:11px; color:#b2b9c7; }
-.cal-stats div { padding:10px; background:#0002; border-radius:12px; }
-.cal-stats b { display:block; font-size:clamp(14px,3vw,19px); color:var(--action); font-variant-numeric:tabular-nums; }
-.cal-stats div:nth-child(2) b { color:#cbbaff; }
-.cal-stats div:nth-child(3) b { color:#94d4ff; }
-.cal-stats div:last-child b { color:#ffcb8c; }
-.cal-layout { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
-.cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; text-align:center; }
-.cal-grid small { color:#a6abb6; font-size:11px; padding:4px 0; }
-.cal-grid button { position:relative; font-size:13px; font-weight:650; height:clamp(38px,10vw,46px); border-radius:11px; background:#ffffff06; color:#c6cbd6; }
-.cal-grid button i { position:absolute; bottom:2px; left:0; right:0; font:14px/9px sans-serif; }
-.cal-grid [data-level="1"],.cal-key i:first-child { background:rgba(var(--action-rgb),.17); color:var(--action); }
-.cal-grid [data-level="2"],.cal-key i:nth-child(2) { background:rgba(var(--action-rgb),.58); color:#071005; }
-.cal-grid [data-level="3"],.cal-key i:last-child { background:var(--action); color:var(--action-ink); }
-.cal-grid [aria-current=date] { text-decoration:underline; text-underline-offset:3px; }
-.cal-grid [aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--action),inset 0 0 0 4px #111722; }
-.cal-key { justify-content:center; font-size:11px; color:#abb2bd; margin-top:12px; }
-.cal-key i { width:11px; height:11px; border-radius:3px; margin-left:6px; }
-.cal-detail { padding:14px; border-radius:15px; background:#06091266; align-self:start; }
-.cal-detail h4 { font-size:14px; font-weight:800; }
-.cal-detail p,.cal-event small { font-size:12px; color:#adb6c6; margin-top:6px; }
-.cal-event { position:relative; width:100%; text-align:left; padding:12px 20px 12px 12px; border-left:3px solid var(--action); background:rgba(var(--action-rgb),.06); margin-top:10px; border-radius:10px; overflow-wrap:anywhere; font-size:14px; }
-.cal-event::after { content:'›'; position:absolute; top:50%; transform:translateY(-50%); right:9px; color:var(--action); font-size:20px; }
-.cal-event small { display:block; }
-.cal-event em { color:#ffcf78; font:700 11px sans-serif; white-space:nowrap; }
 #historyList>div { scroll-margin-top:calc(80px + env(safe-area-inset-top,0px)); }
-#activityCalendar button:focus-visible { outline:2px solid white; }
-@media(min-width:730px){ .cal-layout { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); } }
-@media(max-width:480px){ .cal-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .cal-stats div { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:8px; } .cal-switch button,.cal-toolbar button { padding:0 7px; font-size:11px; } }
 .glass-tabs [hidden],#sideMenu [hidden] { display:none!important; }
 html .glass-tabs[style] { grid-template-columns:repeat(var(--count,5),minmax(0,1fr)); }
 html .glass-tabs[style]::before { width:calc(100% / var(--count,5)); }
@@ -1010,13 +959,9 @@ html .desktop-tabs.many-tabs button.nav-btn { font-size:11px; }
   .app-header:has(.many-tabs) #headerTimerText { display:none; }
   html .desktop-tabs.many-tabs button.nav-btn { font-size:10px; white-space:normal; overflow-wrap:anywhere; }
 }
-[data-rest=rest] { --day:117,195,255; }
-[data-rest=skip] { --day:255,190,103; }
-[data-rest=ill] { --day:252,136,157; }
-#activityCalendar button:is([data-rest=rest],[data-rest=skip],[data-rest=ill]) { background:rgba(var(--day),.17); color:rgb(var(--day)); }
-.rest-options { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.rest-options button { border-radius:11px; border:1px solid transparent; font-size:13px; font-weight:700; padding:10px; }
-.rest-options button[aria-pressed=true] { border-color:currentColor; }
+:is([data-rest=rest],[data-tint=rest]) { --day:117,195,255; }
+:is([data-rest=skip],[data-tint=skip]) { --day:255,190,103; }
+:is([data-rest=ill],[data-tint=ill]) { --day:252,136,157; }
 .lab { color:#eef0f6; }
 .lab h2 { font-size:23px; font-weight:850; }
 .lab h3 { font-weight:800; font-size:16px; }
@@ -1035,8 +980,6 @@ html .desktop-tabs.many-tabs button.nav-btn { font-size:11px; }
 .award-list b { font-size:12px; margin-top:6px; }
 .award-list .won { border-color:#ffce7455; background-image:linear-gradient(140deg,#ffc04a19,transparent); }
 .award-list .won small { color:#ffd58b; font-weight:800; }
-.cal-absences {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.cal-absences span {color:rgb(var(--day));background:rgba(var(--day),.09);padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700}
 html .phone-tabs button:is([data-tab=strength],[data-tab=awards]) span { font-size:9px; }
 @media(max-width:420px) {
   html .phone-tabs button[data-tab=awards] span { font-size:0; }
@@ -1073,7 +1016,6 @@ html .phone-tabs button:is([data-tab=strength],[data-tab=awards]) span { font-si
 #themePicker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #themePicker input:checked~span{color:var(--action-ink)}
 #themePicker label:has(:focus-visible){outline:2px solid var(--faq-text);border-radius:12px}
-@media(prefers-reduced-motion:no-preference){#themePicker::before{transition:transform .22s ease-out}}
 
 #themePicker,#themePicker input{touch-action:pan-y;user-select:none}
 
@@ -1102,15 +1044,15 @@ html[data-theme=white] {
   & :is(.border-borderSubtle,[class*="border-borderSubtle/"],.bp-row,.bp-list,.bp-list button,.day-item,.day-preview li,#sideMenu nav+nav) {border-color:var(--edge)}
   & .bg-borderSubtle {background:var(--edge)}
   & :is(.shadow-lg,.shadow-xl,.shadow-2xl,.session-summary,.exercise-card) {box-shadow:0 3px 12px #242b1b09}
-  & :is(.text-white,.text-zinc-200,.text-zinc-300,.lab,#sideMenu nav button,.ex-step button,.day-options button,.cal-detail h4,.cal-toolbar button:not(:first-of-type),#powerDiff b) {color:var(--ink)}
-  & :is(.text-zinc-400,.text-zinc-500,.text-zinc-600,.lab p,.lab small,.lab label,.day-preview small,.day-preview li span,.day-preview button:not([data-action=begin-session]),.bp-line label,.bp-label,#profileTabStats span,#profileTabStats p,.ex-heading strong span,.day-item strong span,.program-day p,.ex-count span,#sideHint,.rec-note,.weight-tip p,.cal-toolbar h3 span,.cal-key,.cal-detail p,.cal-event small,.cal-stats,.cal-grid small,.trend-tabs button,#powerDiff a) {color:var(--sub)}
+  & :is(.text-white,.text-zinc-200,.text-zinc-300,.lab,#sideMenu nav button,.ex-step button,.day-options button,#powerDiff b) {color:var(--ink)}
+  & :is(.text-zinc-400,.text-zinc-500,.text-zinc-600,.lab p,.lab small,.lab label,.day-preview small,.day-preview li span,.day-preview button:not([data-action=begin-session]),.bp-line label,.bp-label,#profileTabStats span,#profileTabStats p,.ex-heading strong span,.day-item strong span,.program-day p,.ex-count span,#sideHint,.rec-note,.weight-tip p,.trend-tabs button,#powerDiff a) {color:var(--sub)}
   & :is(.text-pink-300,.text-red-400,.day-options button:last-child){color:#b72a40}
   & :is(.bg-red-500,.bg-red-600){color:white}
-  & :is(.text-warmupText,.text-orange-100,.text-orange-200,.cal-event em,.session-score,.rating-chip,.all-score){color:var(--warmup-text)}
-  & :is(.bg-surfaceInput,.bg-surfaceInput\/80,.season-switch,.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,#exPreset,.lab input,.lab select,#profSex,#recPick,.cal-detail,.cal-event,.cal-switch,.cal-stats div,.cal-grid button,.rec-options button,.trend-tabs button,#menuClose) {
+  & :is(.text-warmupText,.text-orange-100,.text-orange-200,.session-score,.rating-chip,.all-score){color:var(--warmup-text)}
+  & :is(.bg-surfaceInput,.bg-surfaceInput\/80,.season-switch,.life-grid>div,.life-leader,.bp input,.bp button,.ex-step,.day-item input,.day-item select,#exPreset,.lab input,.lab select,#profSex,#recPick,.rec-options button,.trend-tabs button,#menuClose) {
     background:var(--bg-input);border-color:var(--border-subtle);color:var(--ink)
   }
-  & :is(.text-highlight,.help-head span,#helpNews b,#helpGuide summary::after,.lab-value,.lab-profile,.lab a,.lab-result,.lab summary,.life-leader b,#profileTabStats .life-total strong,.bp-list span,.bp-swap,.day-item b,.day-swap,.rec-link,.rec-box summary,.weight-tip strong,.gain-chip,.cal-stats b,.cal-event::after,.session-bar button,#focusClock,#releaseVersion,#sideMenu header span,#sideMenu nav button[aria-current=page],.day-preview p,.bp .ex-step input[type=number],.program-day .ex-step input) {color:var(--green)}
+  & :is(.text-highlight,.help-head span,#helpNews b,#helpGuide summary::after,.lab-value,.lab-profile,.lab a,.lab-result,.lab summary,.life-leader b,#profileTabStats .life-total strong,.bp-list span,.bp-swap,.day-item b,.day-swap,.rec-link,.rec-box summary,.weight-tip strong,.gain-chip,.session-bar button,#focusClock,#releaseVersion,#sideMenu header span,#sideMenu nav button[aria-current=page],.day-preview p,.bp .ex-step input[type=number],.program-day .ex-step input) {color:var(--green)}
   & :is(.life-grid .life-total,.weight-tip,.rec-box,.award-list .won,.session-bar button){background:var(--tint);border-color:#cfe3ab}
   & :is(.award-list .won small,.award-list b,.trend-bars b,#recOverview h4){color:var(--ink)}
   & #profileTabSettings .season-switch {background:var(--field);border-color:var(--edge)}
@@ -1129,23 +1071,17 @@ html[data-theme=white] {
   & #tab-workout .set-row-warmup {background:#fff5e9}
   & #tab-workout :is(.rir-label,input[data-input=rir],#statTonnage,[id^=exTonnage-]) {color:#64469b}
   & #tab-workout input[data-input=rir]::placeholder {color:#76628d}
-  & #statDuration, & .cal-stats div:last-child b {color:#9e4b10}
-  & .cal-stats div:nth-child(3) b {color:#266599}
+  & #statDuration {color:#9e4b10}
   & #tab-workout button[data-action=add-set], & #tab-program :is(#exportDataBtn,#programOpenTemplatesBtn,#programEditBtn[aria-pressed=true]), & #tab-program #programEditorList button[data-action=open-add-exercise], & #emptyPanelCustom .bp-line b, & #workoutEmptySetup #emptyPanelCustom button[aria-pressed=true] {color:var(--green)}
-  & #tab-workout #saveWorkoutBtn, & #tab-workout [data-action=select-day][aria-current=true], & #tab-workout button[data-action=toggle-done].text-black, & .bp .bp-save, & .day-tools button:last-child, & .day-tools button[aria-pressed=true], & .cal-switch button[aria-pressed=true], & .rec-options button[aria-pressed=true], & .trend-tabs button[aria-pressed=true], & .bp button[aria-pressed=true] {
+  & #tab-workout #saveWorkoutBtn, & #tab-workout [data-action=select-day][aria-current=true], & #tab-workout button[data-action=toggle-done].text-black, & .bp .bp-save, & .day-tools button:last-child, & .day-tools button[aria-pressed=true], & .rec-options button[aria-pressed=true], & .trend-tabs button[aria-pressed=true], & .bp button[aria-pressed=true] {
     color:var(--action-ink);background:var(--action);border-color:transparent;box-shadow:none
   }
   & #tab-workout [data-action=select-day][aria-current=true] :is(button,div,span){color:var(--action-ink)}
   & #tab-program .plan-symbol::before {background-color:#22321b}
   & #tab-program .program-tools #programEditBtn:not([aria-pressed=true]), & .day-tools button:not(:last-child):not([aria-pressed=true]) {background:var(--field);color:var(--ink);border-color:var(--edge)}
-  & .cal-switch button:not([aria-pressed=true]), & .cal-toolbar button {color:var(--sub)}
-  & .cal-grid button[data-level="1"] {background:#e5f7c7;color:var(--green)}
-  & .cal-grid button[data-level="2"] {background:#d0f487;color:var(--ink)}
-  & .cal-grid button[data-level="3"] {background:var(--action);color:var(--ink)}
-  & .cal-grid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green)}
-  & [data-rest=rest]{--day:26,99,154}
-  & [data-rest=skip]{--day:148,76,5}
-  & [data-rest=ill]{--day:167,43,69}
+  & :is([data-rest=rest],[data-tint=rest]){--day:26,99,154}
+  & :is([data-rest=skip],[data-tint=skip]){--day:148,76,5}
+  & :is([data-rest=ill],[data-tint=ill]){--day:167,43,69}
   & .strength-track {background:var(--edge)}
   & .strength-track:last-of-type div {background:#909b86}
 }

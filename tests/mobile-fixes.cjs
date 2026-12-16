@@ -44,10 +44,15 @@ async function run(){
       set.weight='80';
       renderWorkoutScreen();
     });
+    // Быстрый ввод и нажатие должны попадать в одно окно автосохранения
+    // даже при долгом ожидании готовности элемента в Playwright.
+    await p.clock.install();
+    await p.clock.pauseAt(new Date(Date.now()+1000));
     const row=p.locator('.set-entry').first();
     await row.locator('[data-input=reps]').fill('8');
     await row.locator('[data-action=toggle-done]').click();
-    await p.waitForTimeout(380);
+    await p.clock.runFor(380);
+    await p.clock.resume();
     assert.deepEqual(await p.evaluate(async()=>{
       await HistoryDB.idle();
       const set=HistoryDB.session()[STORAGE_KEYS.DRAFT][state.activeDay].exercises[0].sets[0];

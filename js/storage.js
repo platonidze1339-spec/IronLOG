@@ -260,7 +260,7 @@ function storageWarning(message){
 
 function persistSession(values){
   return HistoryDB.persist(values).catch(error=>{
-    console.error('IronLog: draft',error);
+    console.error('ZeriLl: draft',error);
     storageWarning('Черновик не сохранён. Проверь место и скачай JSON до перезагрузки.');
     return false;
   });

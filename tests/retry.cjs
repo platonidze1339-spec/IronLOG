@@ -14,7 +14,7 @@ browserTest(async page=>{
     return req;
   };
 },async page=>{
-  await page.getByText('Не удалось открыть историю IronLog').waitFor();
+  await page.getByText('Не удалось открыть историю ZeriLl').waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ironlog_history_v1'))[0].id),'original');
   await page.reload();
 }).catch(e=>{console.error(e);process.exitCode=1});

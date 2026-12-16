@@ -89,7 +89,7 @@ const TabSync=(()=>{
         else renderActiveTab();
       }
     } catch(error){
-      console.warn('IronLog sync',error);
+      console.warn('ZeriLl sync',error);
       storageWarning('Не удалось обновить данные другой вкладки. Сохрани копию перед перезагрузкой.');
     } finally {
       running=false;

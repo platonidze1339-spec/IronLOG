@@ -131,6 +131,7 @@ function showProgressMetric(metric, animate) {
   });
   if (!picker.hidden) metricSlider.moveToActive(animate);
   renderProgressChart(currentProgress.name, currentProgress.points, metric);
+  if (animate) ZeriMotion.change(document.getElementById('progressValue'));
 }
 
 function renderProgressChart(name, points, metric) {

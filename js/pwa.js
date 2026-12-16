@@ -49,7 +49,7 @@ async function initUpdates(recovery=false){
   function offer(worker){
     cancelAttempt();
     waiting=worker;
-    text.textContent='Доступно обновление IronLog';
+    text.textContent='Доступно обновление ZeriLl';
     apply.disabled=false;
     bar.hidden=false;
   }
@@ -130,5 +130,5 @@ async function initUpdates(recovery=false){
       sw.controller.postMessage({type:'IRONLOG_BUILD'},[channel.port2]);
       setTimeout(()=>channel.port1.close(),5000);
     }
-  }catch(error){console.warn('IronLog PWA',error);}
+  }catch(error){console.warn('ZeriLl PWA',error);}
 }

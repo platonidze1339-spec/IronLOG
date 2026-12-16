@@ -104,7 +104,7 @@ function initBackupEvents() {
   function makeBackup(){
     return new Blob([JSON.stringify(backupSnapshot(),null,2)],{type:'application/json'});
   }
-  const filename=()=>'ironlog-backup-'+getTodayISO()+'.json';
+  const filename=()=>'ZeriLl-backup-'+getTodayISO()+'.json';
   function download(blob,name=filename()){
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');
@@ -196,7 +196,7 @@ function rescueLocalData(){
   const link=document.createElement('a');
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
   link.href=url;
-  link.download='ironlog-partial-'+getTodayISO()+'.json';
+  link.download='ZeriLl-partial-'+getTodayISO()+'.json';
   document.body.append(link);
   link.click();
   link.remove();
@@ -206,8 +206,8 @@ function rescueLocalData(){
 function showRecoveryScreen(){
   const panel=document.createElement('section');
   panel.id='rescue';
-  panel.innerHTML=`<h1>Не удалось открыть историю IronLog</h1>
-    <p>Закрой другие вкладки IronLog, проверь свободное место и доступ к хранилищу. Не очищай данные сайта.</p>
+  panel.innerHTML=`<h1>Не удалось открыть историю ZeriLl</h1>
+    <p>Закрой другие вкладки ZeriLl, проверь свободное место и доступ к хранилищу. Не очищай данные сайта.</p>
     <button id="rescueRetry">Повторить подключение</button>
     <p>Аварийный JSON содержит доступные данные localStorage. История и черновики из IndexedDB в него не входят. Это неполная копия.</p>
     <button id="rescueExport">Скачать уцелевшие данные</button>
@@ -233,7 +233,7 @@ function showRecoveryScreen(){
       const data=prepareBackup(JSON.parse(await file.text()));
       if(!data.full) throw Error();
       await recover(data);
-    } catch { status.textContent='Нужна корректная полная копия IronLog JSON версии 2.'; }
+    } catch { status.textContent='Нужна корректная полная копия ZeriLl JSON версии 2.'; }
   };
   el('Repair').onclick=()=>recover(null);
   async function recover(data){
@@ -316,7 +316,7 @@ function initCsvExport(download){
     };
     if(!collect(row=>lines.push(row.map(quote).join(sep))))return;
     const blob=new Blob(['\uFEFF',lines.join('\r\n'),'\r\n'],{type:'text/csv;charset=utf-8'});
-    download(blob,'ironlog-'+el('Source').value+'-'+getTodayISO()+'.csv');
+    download(blob,'ZeriLl-'+el('Source').value+'-'+getTodayISO()+'.csv');
     dialog.close();
   };
 }

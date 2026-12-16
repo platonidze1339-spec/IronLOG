@@ -59,7 +59,8 @@ function renderVolumeWeek(monday, week, previous, muscle) {
   document.getElementById('volNextWeekBtn').disabled = offset >= 0;
 
   const count = `<span id="volWeekTotalSets">${total}</span>`;
-  amount.innerHTML = all ? count : `${value} <small>из ${count}</small>`;
+  const goal = all ? 0 : volumeGoal(muscle);
+  amount.innerHTML = all ? count : `${value} <small>из ${goal || count}</small>`;
   caption.textContent = all ? quantityForm(total, ['рабочий подход','рабочих подхода','рабочих подходов']) : muscle;
   if (previous?.total) {
     const delta = value - volumeSets(previous, muscle);
@@ -73,32 +74,140 @@ function renderVolumeWeek(monday, week, previous, muscle) {
 
   const share = total ? Math.round(value * 100 / total) + '%' : '—';
   const groupLabel = quantityForm(groups.size, ['группа','группы','групп']);
-  ring.innerHTML = `
-    <svg viewBox="0 0 80 80" fill="none" stroke-width="8" aria-hidden="true">
-      <circle cx="40" cy="40" r="35" stroke="var(--subpanel)"/>${muscleRingArcs(groups,total)}
-    </svg>
-    <strong>${all ? groups.size : share}</strong>
-    <span>${all ? groupLabel : 'объёма'}</span>`;
-  if (!all) {
-    ring.querySelectorAll('[data-muscle]').forEach(arc => {
-      arc.classList.toggle('muted',arc.dataset.muscle !== muscle);
-    });
+  // При смене группы сохраняем дуги и меняем только выделение.
+  const signature = JSON.stringify([monday.getTime(),...groups]);
+  if (ring.dataset.week !== signature) {
+    ring.querySelector('svg').innerHTML = `<circle cx="40" cy="40" r="35" stroke="var(--subpanel)"/>${muscleRingArcs(groups,total)}`;
+    ring.dataset.week = signature;
   }
+  ring.querySelector('strong').textContent = all ? groups.size : share;
+  ring.querySelector('span').textContent = all ? groupLabel : 'объёма';
+  ring.querySelector('.vol-total-a11y').innerHTML = goal ? `Всего рабочих подходов за неделю ${count}` : '';
+  ring.querySelectorAll('[data-muscle]').forEach(arc => {
+    arc.classList.toggle('muted', !all && arc.dataset.muscle !== muscle);
+  });
+}
+
+// Недельные цели хранятся отдельно от фактических подходов и программы.
+const maxVolumeGoal = 999;
+function volumeGoal(muscle, settings=state.settings) {
+  const value = settings.volumeGoals?.[muscle];
+  return Number.isInteger(value) && value > 0 && value <= maxVolumeGoal ? value : 0;
+}
+
+function initVolumeGoals() {
+  const dialog = document.getElementById('volumeGoals');
+  const form = dialog.querySelector('form');
+  const rows = document.getElementById('volGoalRows');
+  const error = document.getElementById('volGoalError');
+  const close = dialog.querySelector('.sheet-close');
+  close.innerHTML = iosSymbol('close');
+  close.onclick = () => dialog.close();
+  rows.innerHTML = MUSCLE_GROUPS.map((m,i) => `
+    <div data-muscle="${m}">
+      <label for="volGoal${i}">${m}</label>
+      <div class="goal-stepper">
+        <button type="button" data-step="-1" aria-label="Уменьшить — ${m}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <input id="volGoal${i}" name="${m}" type="number" inputmode="numeric" min="0" max="${maxVolumeGoal}" step="1" autocomplete="off" placeholder="—">
+        <button type="button" data-step="1" aria-label="Увеличить — ${m}">${iosSymbol('plus')}</button>
+      </div>
+    </div>`).join('');
+  const inputs = Array.from(rows.querySelectorAll('input'));
+  function update(input) {
+    input.removeAttribute('aria-invalid');
+    error.hidden = true;
+    const value = input.valueAsNumber || 0;
+    input.previousElementSibling.disabled = value <= 0;
+    input.nextElementSibling.disabled = value >= maxVolumeGoal;
+  }
+  document.getElementById('volGoalsOpen').onclick = () => {
+    for (const input of inputs) {
+      input.defaultValue = volumeGoal(input.name) || '';
+      input.value = input.defaultValue;
+      update(input);
+    }
+    dialog.showModal();
+    rows.scrollTop = 0;
+  };
+  document.getElementById('volGoalsClear').onclick = () => {
+    for (const input of inputs) {
+      input.value = '';
+      update(input);
+    }
+  };
+  rows.addEventListener('input', e => update(e.target));
+  rows.addEventListener('focusin', e => {
+    if (e.target.matches('input')) e.target.select();
+  });
+  rows.addEventListener('click', e => {
+    const button = e.target.closest('[data-step]');
+    if (!button) return;
+    const input = button.parentElement.querySelector('input');
+    const n = Math.round(input.valueAsNumber || 0) + Number(button.dataset.step);
+    input.value = Math.max(0, Math.min(maxVolumeGoal, n)) || '';
+    update(input);
+  });
+  function fail(text) {
+    error.textContent = text;
+    error.hidden = false;
+  }
+  form.onsubmit = e => {
+    e.preventDefault();
+    // Пока открыто окно, в другой вкладке могли поменять другие цели или тему.
+    const latest = readKey(STORAGE_KEYS.SETTINGS, state.settings, isObject);
+    const volumeGoals = {};
+    for (const input of inputs) {
+      if (!input.validity.valid) {
+        input.setAttribute('aria-invalid','true');
+        input.focus();
+        return fail(input.name + ' — введи целое число от 0 до ' + maxVolumeGoal + '.');
+      }
+      const n = input.valueAsNumber || 0;
+      const goal = n === Number(input.defaultValue) ? volumeGoal(input.name, latest) : n;
+      if (goal) volumeGoals[input.name] = goal;
+    }
+    const next = {...latest, volumeGoals};
+    if (!writeKey(STORAGE_KEYS.SETTINGS, next)) return fail('Не удалось сохранить цели. Проверь свободное место и попробуй снова.');
+    state.settings = {...state.settings, volumeGoals};
+    dialog.close();
+    renderVolumeScreen();
+  };
 }
 
 function renderVolumeGroups(week, muscle) {
   const grid = document.getElementById('volumeMuscleGrid');
+  const targets = MUSCLE_GROUPS.filter(m => volumeGoal(m));
+  const planned = targets.length > 0;
   const max = Math.max(1,...MUSCLE_GROUPS.map(m => volumeSets(week, m)));
+  const status = document.getElementById('volGoalStatus');
+  status.hidden = !planned;
+  grid.classList.toggle('has-goals', planned);
+  if (planned) {
+    const goal = volumeGoal(muscle);
+    const remaining = goal - volumeSets(week,muscle);
+    const done = targets.filter(m => volumeSets(week,m) >= volumeGoal(m)).length;
+    const label = muscle === 'all' ? 'Целей выполнено' : 'Цель на неделю';
+    const result = muscle === 'all' ? done + ' из ' + targets.length :
+      !goal ? 'Не задана' : remaining <= 0 ? 'Выполнена' :
+      'Ещё ' + planQuantity(remaining,['подход','подхода','подходов']);
+    status.innerHTML = `<span>${label}</span><b>${result}</b>`;
+  }
   document.getElementById('volAll').setAttribute('aria-pressed',String(muscle === 'all'));
-  // Обновляем существующие кнопки, чтобы не терять фокус при выборе группы.
   for (const button of grid.children) {
     const m = button.dataset.muscle;
-    const sets = volumeSets(week, m);
+    const sets = volumeSets(week,m);
+    const goal = volumeGoal(m);
+    const reached = goal > 0 && sets >= goal;
+    const actual = planQuantity(sets,['подход','подхода','подходов']);
+    const detail = goal ? ' из ' + goal + (reached ? ', цель выполнена' : '') : planned ? ', без цели' : '';
     button.setAttribute('aria-pressed',String(m === muscle));
-    button.setAttribute('aria-label',m + ', ' + planQuantity(sets, ['подход','подхода','подходов']));
+    button.setAttribute('aria-label',m + ', ' + actual + detail);
     button.classList.toggle('no-sets',!sets);
-    button.querySelector('b').textContent = sets;
-    button.style.setProperty('--share',sets * 100 / max + '%');
+    button.classList.toggle('reached',reached);
+    const note = planned ? `<small>${goal ? ' / ' + goal : ' без цели'}</small>` : '';
+    button.querySelector('b').innerHTML = sets + note + (reached ? iosSymbol('check') : '');
+    button.querySelector('i').hidden = planned && !goal;
+    button.style.setProperty('--share', Math.min(100,sets * 100 / (goal || max)) + '%');
   }
   document.getElementById('volumeMuscleSelect').value = muscle;
   document.getElementById('volTrendTitle').textContent = muscle === 'all' ? 'Все мышцы' : muscle;
@@ -237,7 +346,8 @@ function renderVolumeChart(weeks, {count,latest}, muscle) {
 function renderVolumeScreen() {
   const weeklyMap = historyStats(aggregateWeeklyVolume);
   const hasHistory = Object.values(weeklyMap).some(w => w.total);
-  if (!hasHistory) state.volumeMuscle = 'all';
+  const hasGoals = MUSCLE_GROUPS.some(m => volumeGoal(m));
+  if (!hasHistory && !hasGoals) state.volumeMuscle = 'all';
   const muscle = state.volumeMuscle;
   const current = getWeekMonday(new Date());
   const weeks = Array.from({length:8},(_,i) => {
@@ -269,11 +379,12 @@ function renderVolumeScreen() {
   document.getElementById('volStatCurrent').textContent = selected.value;
   document.getElementById('volStatAvg').textContent = mean.toLocaleString('ru-RU',{maximumFractionDigits:1});
   document.getElementById('volStatMax').textContent = best;
-  screen.querySelector('.volume-groups').hidden = !hasHistory;
+  screen.querySelector('.volume-groups').hidden = !hasHistory && !hasGoals;
   renderVolumeChart(weeks, {count,latest}, muscle);
 }
 
 function initVolumeEvents() {
+  initVolumeGoals();
   const grid = document.getElementById('volumeMuscleGrid');
   const select = document.getElementById('volumeMuscleSelect');
   select.add(new Option('Все мышцы','all'));
@@ -288,12 +399,16 @@ function initVolumeEvents() {
   }
 
   function showWeek(offset) {
+    const delta = offset - state.volumeWeekOffset;
     state.volumeWeekOffset = Math.min(0,offset);
     renderVolumeScreen();
+    ZeriMotion.change(document.getElementById('volWeekLabel'),delta);
+    ZeriMotion.change(document.getElementById('volAmount'));
   }
   function selectGroup(m) {
     state.volumeMuscle = m;
     renderVolumeScreen();
+    ZeriMotion.change(document.getElementById('volAmount'));
   }
   document.getElementById('volPrevWeekBtn').addEventListener('click',() => showWeek(state.volumeWeekOffset - 1));
   document.getElementById('volNextWeekBtn').addEventListener('click',() => showWeek(state.volumeWeekOffset + 1));

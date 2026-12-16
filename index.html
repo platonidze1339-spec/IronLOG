@@ -14,27 +14,28 @@
       document.querySelector('meta[name="theme-color"]').content=theme==='white'?'#f2f2f7':theme==='winter'?'#091425':'#0a0a0c';
     } catch {}
   </script>
-  <title>IronLog — Дневник силовых тренировок</title>
+  <title>ZeriLl — Дневник силовых тренировок</title>
 
   <!-- PWA и полноэкранный режим iOS / Android -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IronLog" />
+  <meta name="apple-mobile-web-app-title" content="ZeriLl" />
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="./zerill.svg" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./zerill-180.png" />
 
   <script src="./vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="./tailwind.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./ios.css">
+  <link rel="stylesheet" href="./motion.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-primary selection:text-black">
 
-  <section id="updateBar" hidden aria-label="Обновление IronLog">
-    <strong id="updateText" role="status">Доступно обновление IronLog</strong>
+  <section id="updateBar" hidden aria-label="Обновление ZeriLl">
+    <strong id="updateText" role="status">Доступно обновление ZeriLl</strong>
     <div><button id="updateLater" type="button">Позже</button><button id="updateNow" type="button">Обновить</button></div>
   </section>
   <p id="storageWarning" role="alert" hidden></p>
@@ -43,7 +44,7 @@
     <div class="max-w-4xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button type="button" id="menuOpen" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="sideMenu"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h14M3 18h18"/></svg></button>
-        <div class="wordmark"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="22" height="22"><g transform="rotate(-38 12 12)" fill="currentColor" stroke="none"><rect x="1" y="8.5" width="2.6" height="7" rx="1.2"/><rect x="4.3" y="5" width="4" height="14" rx="1.7"/><rect x="7.5" y="10.35" width="9" height="3.3"/><rect x="15.7" y="5" width="4" height="14" rx="1.7"/><rect x="20.4" y="8.5" width="2.6" height="7" rx="1.2"/></g></svg></span><h1>IronLog</h1>
+        <div class="wordmark"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M38 20H87L84 33L46 65H69L62 80H13L16 67L54 35H31Z"/><path d="M21 20H32L25 35H14Z"/><path d="M75 65H86L79 80H68Z"/></svg></span><h1>ZeriLl</h1>
           <span id="offlineBadge" class="hidden">Офлайн</span>
           <span id="headerSubtext" hidden></span>
         </div>
@@ -170,7 +171,7 @@
     <!-- ==================== ЭКРАН 2: ИСТОРИЯ ==================== -->
     <section id="tab-history" class="tab-section hidden space-y-4 animate-fade-in">
       <h2 class="ios-large">История</h2>
-      <section id="activityCalendar" aria-label="Календарь тренировок" class="bg-card rounded-2xl border border-borderSubtle">
+      <section id="activityCalendar" aria-label="Календарь тренировок">
         <div id="monthPanel"></div>
       </section>
       <div class="history-heading">
@@ -249,7 +250,12 @@
     <section id="tab-volume" class="tab-section hidden animate-fade-in">
       <header class="volume-heading">
         <h2 class="ios-large">Объём</h2>
-        <button id="volToday" type="button" hidden>К текущей неделе</button>
+        <div class="vol-actions">
+          <button id="volToday" type="button" aria-label="К текущей неделе" hidden>Эта неделя</button>
+          <button id="volGoalsOpen" type="button" aria-haspopup="dialog" aria-controls="volumeGoals">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Цели
+          </button>
+        </div>
       </header>
 
       <div class="volume-overview">
@@ -273,8 +279,12 @@
               <div id="volCaption"></div>
               <div id="volChange"></div>
             </div>
-            <div id="volRing"></div>
+            <div id="volRing">
+              <svg viewBox="0 0 80 80" fill="none" stroke-width="8" aria-hidden="true"></svg>
+              <strong></strong><span></span><span class="vol-total-a11y"></span>
+            </div>
           </div>
+          <div id="volGoalStatus" aria-live="polite" hidden></div>
         </article>
 
         <section class="volume-groups" aria-labelledby="volGroupTitle">
@@ -288,6 +298,23 @@
           <div id="volumeMuscleGrid" role="group" aria-labelledby="volGroupTitle"></div>
         </section>
       </div>
+
+      <dialog id="volumeGoals" class="ios-sheet" aria-labelledby="volGoalsTitle" aria-describedby="volGoalsHint">
+        <form novalidate>
+          <header>
+            <div class="volume-kicker">Объём</div>
+            <h2 id="volGoalsTitle">Цели на неделю</h2>
+            <p id="volGoalsHint">Укажи число рабочих подходов для каждой группы. Оставь поле пустым или поставь 0, чтобы убрать цель.</p>
+            <button type="button" class="sheet-close" aria-label="Закрыть без сохранения" autofocus></button>
+          </header>
+          <div id="volGoalRows"></div>
+          <footer>
+            <p role="alert" id="volGoalError" hidden></p>
+            <button type="button" id="volGoalsClear">Сбросить</button>
+            <button type="submit">Сохранить</button>
+          </footer>
+        </form>
+      </dialog>
 
       <section id="volumeTrend" class="progress-card" aria-label="Динамика за восемь недель">
         <label class="exercise-picker">
@@ -398,16 +425,17 @@
           <details><summary>Как изменить программу или заменить упражнение?</summary><p>В «Тренировке» нажми «•••» рядом с днями, чтобы добавить, изменить или удалить день. В «Программе» раскрой день и нажми «Изменить», чтобы настроить упражнения и подходы. Кнопка «Изменить» рядом с заголовком открывает весь план для правки. Изменения сохраняются автоматически. Две стрелки напротив упражнения открывают замену в программе. На экране тренировки замена действует только для этой записи.</p><p>Сначала предлагаются варианты на ту же мышцу. Можешь поменять группу или ввести аналог вручную. При замене в самой тренировке приложение предупредит перед сбросом заполненных подходов.</p></details>
           <details><summary>Как включить таймер отдыха?</summary><p>Открой «Профиль» → «Настройки» → «Тренировки» и включи «Таймер отдыха». В шапке появится секундомер, а во время занятия — кнопка «Отдых». Выбери длительность в окне таймера. Если включить «Автозапуск», отсчёт начнётся после отметки подхода.</p><p>По умолчанию таймер выключен. При отключении текущий отсчёт остановится. Время самой тренировки учитывается отдельно.</p><button id="helpTimerSettings" type="button">Открыть настройки таймера <i data-symbol="next"></i></button></details>
           <details><summary>Как сбросить время тренировки?</summary><p>Время занятия видно под названием дня. Нажми стрелку рядом, чтобы сбросить отсчёт. Чтобы запустить его снова, нажми «Старт».</p></details>
-          <details><summary>Почему таймер не прозвучал после разблокировки?</summary><p>Браузер может приостановить звук в фоне. Если с окончания отдыха прошло больше двух секунд, IronLog пропустит запоздавший сигнал. Оставшееся время пересчитывается при возврате в приложение.</p></details>
+          <details><summary>Почему таймер не прозвучал после разблокировки?</summary><p>Браузер может приостановить звук в фоне. Если с окончания отдыха прошло больше двух секунд, ZeriLl пропустит запоздавший сигнал. Оставшееся время пересчитывается при возврате в приложение.</p></details>
         </section>
         <section data-symbol-name="layers">
           <h3>Подходы и показатели</h3>
           <details><summary>Что такое RIR?</summary><p>RIR — сколько повторений ты мог бы сделать ещё с той же техникой. Если после восьми повторений оставалось два в запасе, запиши 8 в «повт» и 2 в RIR. Поле можно оставить пустым.</p></details>
-          <details><summary>Что означает 1ПМ?</summary><p>Одноповторный максимум — вес на одно повторение. IronLog оценивает его по формуле Эпли. Например, 60 кг × 10 повторений дают оценку 80 кг. Для одного повторения берётся фактический вес.</p></details>
+          <details><summary>Что означает 1ПМ?</summary><p>Одноповторный максимум — вес на одно повторение. ZeriLl оценивает его по формуле Эпли. Например, 60 кг × 10 повторений дают оценку 80 кг. Для одного повторения берётся фактический вес.</p></details>
           <details><summary>Как отметить разминку?</summary><p>Нажми на номер подхода слева. Разминочный подход выделится оранжевым. Он сохранится в записи, но не попадёт в рабочий объём и тоннаж. Нажми ещё раз, чтобы вернуть рабочий режим.</p></details>
           <details><summary>Как считаются подходы и тоннаж?</summary><p>Во время занятия в итог идут отмеченные рабочие подходы. За два подхода по 60 кг × 8 счётчик покажет 480 кг после первой галочки и 960 кг после второй. Разминка в итог не входит. В упражнениях без отягощения достаточно указать повторы.</p><p>При сохранении можно зачесть все заполненные рабочие подходы или только отмеченные. В старых тренировках без галочек по-прежнему учитываются заполненные строки.</p></details>
           <details><summary>Как вернуть удалённый подход?</summary><p>После удаления заполненной строки нажми «Отменить» внизу экрана. Вернуть можно последний удалённый подход до выхода из тренировки.</p></details>
           <details><summary>Чем отличаются «Прогресс» и «Объём»?</summary><p>В «Прогрессе» открой «Динамику» и выбери упражнение из плана. Нажми «Вес», «1ПМ», «Тоннаж» или «Повторы». Над графиком показаны два последних результата с данными по выбранному показателю. Коснись точки, чтобы увидеть дату и значение. В «Объёме» стрелками выбери неделю. Кольцо показывает распределение рабочих подходов без разминки. Нажми на группу мышц, чтобы увидеть её долю, разницу с предыдущей неделей и график за восемь недель. Повторное нажатие или кнопка «Все» вернёт общий объём. Среднее и рекорд считаются по всем неделям с подходами для выбранных мышц.</p></details>
+          <details><summary>Как задать недельную цель по подходам?</summary><p>В «Объёме» нажми «Цели». Введи число рабочих подходов для нужных групп мышц и нажми «Сохранить». Эта цель применяется к каждой неделе. В карточке группы видно, сколько подходов выполнено из запланированных. Чтобы отключить цель, очисти поле или поставь 0. Сброс целей сохраняет записи тренировок.</p></details>
           <details><summary>Почему на графике есть пропуски?</summary><p>Если вес не записан, для этой тренировки нет точки веса или 1ПМ. Тоннаж упражнения показывается только при указанном весе всех рабочих подходов. Когда во всей истории нет веса, выбраны повторы. Карточки показывают лучшие результаты за подход и за тренировку, а также максимум рабочих подходов за тренировку.</p></details>
         </section>
         <section data-symbol-name="sidebar">
@@ -419,14 +447,15 @@
         </section>
         <section data-symbol-name="trend">
           <h3>Рабочий вес и подсказки</h3>
-          <details><summary>Когда появляется подсказка по рабочему весу?</summary><p>Включи «Подсказки по весу» в настройках тренировок. IronLog сравнит два последних занятия с этим упражнением в разные дни. На каждом должно быть одинаковое число рабочих подходов, минимум два. Во всех подходах укажи один и тот же вес и одинаковое число повторений от 5 до 12. Поставь галочки и заполни RIR от 3 до 5. Разминка не учитывается.</p></details>
+          <details><summary>Когда появляется подсказка по рабочему весу?</summary><p>Включи «Подсказки по весу» в настройках тренировок. ZeriLl сравнит два последних занятия с этим упражнением в разные дни. На каждом должно быть одинаковое число рабочих подходов, минимум два. Во всех подходах укажи один и тот же вес и одинаковое число повторений от 5 до 12. Поставь галочки и заполни RIR от 3 до 5. Разминка не учитывается.</p></details>
           <details><summary>Должен ли RIR расти от занятия к занятию?</summary><p>Нет. Важен самый низкий RIR за оба занятия. При минимуме 3 прибавка составляет до 2,5%, при 4 или 5 — до 5%. Приложение округляет вес вниз до 0,5 кг. Например, если оба раза ты сделал три подхода по 60 кг × 8 с RIR 3, при следующем открытии упражнения увидишь подсказку «61,5 кг × 8». Вес в полях не меняется автоматически.</p></details>
           <details><summary>Почему подсказки нет, хотя я повторил тренировку?</summary><p>Проверь галочки и RIR во всех рабочих подходах. Если хотя бы один RIR пропущен или ниже 3, подсказки не будет. Она также не появится при редактировании записи, при повторе упражнения дважды за одно занятие или если после округления вес останется прежним.</p></details>
           <details><summary>Чем стрелка роста веса отличается от подсказки?</summary><p>Подсказка предлагает вес для следующего занятия. Стрелка в истории отмечает уже выполненный подход. Включи «Рост рабочего веса» в разделе «Тренировки». Если прошлый максимум был 60 кг × 8, то 62,5 кг × 8 получит стрелку, а 62,5 кг × 7 — нет. При нескольких подходах с максимальным весом берётся наибольшее число повторений. RIR для стрелки не нужен.</p></details>
         </section>
         <section data-symbol-name="calendar">
           <h3>История и календарь</h3>
-          <details><summary>Как читать календарь?</summary><p>В «Истории» выбери месяц стрелками или свайпом. Чем ярче дата, тем больше рабочих подходов. Две точки означают несколько занятий. Нажми на дату и выбери тренировку, чтобы раскрыть её в истории. В день без тренировки выбери причину. Отдых отмечается синим, пропуск оранжевым, болезнь розовым. Повторное нажатие снимает отметку.</p></details>
+          <details><summary>Как читать календарь?</summary><p>В «Истории» кольцо вокруг даты показывает количество рабочих подходов за день. Одна дуга означает до 10 подходов, две — от 11 до 18, три — 19 и больше. Две точки под числом означают несколько тренировок. Нажми на дату и выбери занятие, чтобы открыть запись.</p></details>
+          <details><summary>Как быстро перейти к другому месяцу?</summary><p>Нажми на название месяца в календаре. Выбери год стрелками, затем нажми на месяц. Под названиями видно число тренировок. Соседние месяцы можно листать стрелками или свайпом по сводке. Кнопка «Сегодня» возвращает к текущей дате.</p></details>
           <details><summary>Как отметить отдых, пропуск или болезнь?</summary><p>В календаре выбери день без тренировки и нажми «Отдых», «Пропуск» или «Болезнь». Повторное нажатие снимает отметку. Если за этот день есть тренировка, календарь показывает её.</p></details>
           <details><summary>Как исправить прошлую тренировку?</summary><p>Открой «Историю», выбери запись для редактирования, внеси изменения и нажми «Обновить запись». В календаре активности можно выбрать конкретный день.</p></details>
         </section>
@@ -462,6 +491,10 @@
       <div id="helpNews" hidden>
         <h3>История обновлений</h3>
         <article id="latestRelease"><b></b><div><h4></h4><ul></ul></div></article>
+        <article><b>v19.13</b><div><h4>Новое имя — ZeriLl</h4><ul><li>На домашнем экране и в шапке дневника появилась новая иконка с буквой Z.</li><li>История тренировок, программы, недельные цели и настройки сохраняются при обновлении.</li></ul></div></article>
+        <article><b>v19.12</b><div><h4>Недельные цели и ползунки</h4><ul><li>В «Объёме» нажми «Цели» и задай число рабочих подходов в неделю для каждой группы мышц. Пустое поле или 0 отключает цель.</li><li>В карточках видны выполненные подходы и цель. Выбери группу, чтобы узнать, сколько осталось до цели.</li><li>Ползунки следуют за пальцем и фиксируют выбор при отпускании. В длинных списках можно потянуть выделение к краю, чтобы прокрутить ленту.</li></ul></div></article>
+        <article><b>v19.11</b><div><h4>Календарь тренировок</h4><ul><li>Кольцо вокруг даты показывает число рабочих подходов за день. Две точки отмечают дни с несколькими тренировками.</li><li>Нажми на название месяца, чтобы выбрать год и месяц. Под каждым месяцем видно число тренировок.</li><li>В сводке за месяц собраны тренировки, тоннаж и время. Выбери день, чтобы открыть запись или отметить отдых, пропуск или болезнь.</li></ul></div></article>
+        <article><b>v19.10</b><div><h4>Профиль, достижения и FAQ</h4><ul><li>В профиле обновились журнал веса, итоги по мышцам, каталог программ с выбором дней и настройки с предпросмотром тем.</li><li>В «Достижениях» видно, сколько осталось до ближайшей награды. В FAQ можно искать ответы по темам.</li><li>Таймер отдыха по умолчанию выключен. Включи его в профиле в разделе «Настройки» → «Тренировки». Длительность занятия по-прежнему записывается.</li></ul></div></article>
         <article><b>v19.9</b><div><h4>Обновлённая программа</h4><ul><li>Вверху видны дни, упражнения и подходы всего плана. Цвета кольца в каждом дне показывают, как распределены подходы по мышцам.</li><li>Раскрой нужный день или весь план. В режиме правки счётчики обновляются при изменении подходов. Резервные копии и экспорт собраны под списком дней.</li></ul></div></article>
         <article><b>v19.8</b><div><h4>Объём по группам мышц</h4><ul><li>Кольцо показывает, как распределились рабочие подходы за неделю. Рядом с итогом видна разница с предыдущей неделей.</li><li>Выбери группу мышц, чтобы увидеть её долю и динамику за восемь недель. Нажми «Все», чтобы вернуться к общему объёму.</li></ul></div></article>
         <article><b>v19.7</b><div><h4>Тренировка и история</h4><ul><li>Кольцо в плане дня показывает распределение подходов по группам мышц. После старта оно показывает, сколько рабочих подходов уже выполнено.</li><li>В «Истории» обновлены календарь и список. В каждой записи сразу видны дата, длительность, число подходов и тоннаж.</li></ul></div></article>
@@ -519,7 +552,7 @@
 
   <!-- Нижняя мобильная навигация -->
   <dialog id="sideMenu" aria-label="Меню">
-    <header><strong>IronLog</strong><button id="menuClose" aria-label="Закрыть меню">×</button></header>
+    <header><strong>ZeriLl</strong><button id="menuClose" aria-label="Закрыть меню">×</button></header>
     <nav id="menuTabs" aria-label="Разделы"></nav>
     <nav aria-label="Личное">
       <button data-panel="info">Профиль</button>
@@ -848,9 +881,7 @@
 
   <!-- Тост-уведомление -->
   <div id="toast" class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300" style="top: calc(4.75rem + env(safe-area-inset-top));">
-    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-primary text-black font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap">
-      Сохранено!
-    </div>
+    <div id="toastInner" role="status" aria-atomic="true"></div>
   </div>
 
   <div id="undoSet" role="status" hidden><span></span><button type="button">Отменить</button></div>
@@ -900,6 +931,7 @@
   <script src="./js/workout-model.js"></script>
   <script src="./js/pwa.js"></script>
   <script src="./js/utils.js"></script>
+  <script src="./js/motion.js"></script>
   <script src="./js/write-queue.js"></script>
   <script src="./js/history-db.js"></script>
   <script src="./js/history-data.js"></script>

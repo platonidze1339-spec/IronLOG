@@ -208,7 +208,7 @@ function updateProfileUI() {
 
   document.getElementById('headerProfileAvatar').textContent = initial;
   document.getElementById('headerProfileName').textContent = name || 'Профиль';
-  document.getElementById('drawerAvatar').textContent = initial || 'IL';
+  document.getElementById('drawerAvatar').textContent = initial || 'ZL';
 
   document.getElementById('profileDefaultTitle').textContent=name || 'Мой профиль';
   const parts = [
@@ -414,6 +414,7 @@ function initProfileEvents() {
 
   const drawer = document.getElementById('profileDrawer');
   for(const node of drawer.querySelectorAll('[data-symbol]')) node.innerHTML = iosSymbol(node.dataset.symbol);
+  drawer.querySelectorAll('input[role=switch]').forEach(initSwitchDrag);
   profileSlider = initSegmentSlider(document.querySelector('#profileTabs>div'), btn=>switchProfileDrawerTab(btn.dataset.profileTab));
   drawer.addEventListener('click', e=>{
     const button = e.target.closest('[data-profile-link]');

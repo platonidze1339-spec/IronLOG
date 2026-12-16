@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "IronLog — Дневник силовых",
-  "short_name": "IronLog",
+  "name": "ZeriLl — Дневник силовых",
+  "short_name": "ZeriLl",
   "description": "Дневник силовых тренировок с прогрессией нагрузок, объёмом по мышцам, таймером отдыха и графиками",
   "lang": "ru",
   "dir": "ltr",
@@ -17,19 +17,19 @@
   "related_applications": [],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./zerill-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./zerill-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./zerill-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

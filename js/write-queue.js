@@ -7,7 +7,7 @@ const withHistoryLock = (() => {
       ? navigator.locks.request('ironlog-history-v1',fn)
       : fn();
     tail=tail.then(run).catch(error=>{
-      console.error('IronLog: history write',error);
+      console.error('ZeriLl: history write',error);
       showToast('Не удалось сохранить. Проверь свободное место и историю.','error');
       return false;
     });

@@ -13,7 +13,7 @@ const HistoryDB = (() => {
   function openDatabase() {
     return new Promise((resolve,reject)=>{
       const req=indexedDB.open('ironlog-history',2);
-      req.onblocked=()=>showToast('Закрой другие вкладки IronLog для обновления базы.','info');
+      req.onblocked=()=>showToast('Закрой другие вкладки ZeriLl для обновления базы.','info');
       req.onupgradeneeded=e=>{
         if(e.oldVersion) return;
         req.result.createObjectStore('workouts',{keyPath:'id'});

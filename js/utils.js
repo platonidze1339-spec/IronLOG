@@ -259,8 +259,10 @@ function escapeHtml(str) {
 function showToast(message, type = 'success') {
   const toast = document.getElementById('toast');
   const inner = document.getElementById('toastInner');
-  inner.textContent = message;
-  if (type === 'error') {
+  inner.replaceChildren(message);
+  if (type === 'workout') {
+    inner.className = 'session-saved';
+  } else if (type === 'error') {
     inner.className = 'px-4 py-2.5 rounded-xl bg-red-500 text-white font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
   } else if (type === 'info') {
     inner.className = 'px-4 py-2.5 rounded-xl bg-warmup text-white font-extrabold text-xs sm:text-sm shadow-xl whitespace-nowrap';
@@ -273,6 +275,7 @@ function showToast(message, type = 'success') {
   toastTimeout = setTimeout(() => {
     toast.classList.remove('opacity-100', 'translate-y-2');
     toast.classList.add('opacity-0');
+    inner.querySelector('.finish-burst')?.remove();
   }, 2400);
 }
 

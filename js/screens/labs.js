@@ -16,7 +16,7 @@ function syncLabTabs(){
     const index=tabs.findIndex(t=>t.dataset.tab===mainRoute(state.activeTab));
     if(index>=0){
       bar.style.setProperty('--tab-index',index);
-      glassMotion.get(bar)?.(index);
+      mainSliders.get(bar)?.snap();
     }
   });
   if(!tabAvailable(state.activeTab))switchTab('workout');
@@ -256,7 +256,11 @@ function trophyIcon(){
       <path d="m70 33 5 11 13 2-9 9 2 13-11-6-11 6 2-13-9-9 13-2z" stroke="#ffe199" stroke-width="1.5" fill="#b46012"/>
       <path fill="#fff" opacity=".56" d="M40 29h5l4 24q-7-8-9-24"/>
     </g>
-    <path fill="#fff7c0" d="M18 80l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm86-71 2 8 8 2-8 2-2 8-2-8-8-2 8-2zm9 74 1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+    <g fill="#fff7c0">
+      <path class="spark" style="--lag:.33s" d="M18 80l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+      <path class="spark" style="--lag:.48s" d="M104 9l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+      <path class="spark" style="--lag:.62s" d="M113 83l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+    </g>
   </svg>`;
 }
 

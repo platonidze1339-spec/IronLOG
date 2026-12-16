@@ -21,6 +21,7 @@ browserTest(async (page,open)=>{
     return saveCurrentWorkout();
   });
   assert.equal(result,false);
+  assert.equal(await page.locator('.finish-card,.finish-burst').count(),0);
   await reload();
   assert.deepEqual(await page.evaluate(()=>[state.history.length,getActiveDraft().exercises[0].sets[0].weight]),[0,'87']);
   assert.ok(await page.evaluate(()=>{enterSession();return saveCurrentWorkout()}));

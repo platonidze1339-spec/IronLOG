@@ -1,4 +1,4 @@
-/* Интерфейс IronLog iOS. Системная гарнитура следует настройкам устройства. */
+/* Интерфейс ZeriLl iOS. Системная гарнитура следует настройкам устройства. */
 html[data-theme]{
   --canvas:#0a0a0c; --panel:#1b1b1e; --subpanel:#29292d; --tile:#222226;
   --fg:#f8f8fa; --dim:#a1a1a8; --hair:rgba(255,255,255,.085);
@@ -31,9 +31,9 @@ html[data-theme] .app-header{background:var(--chrome);backdrop-filter:saturate(1
 html[data-theme] .app-header>div{height:78px;max-width:calc(1200px + 2 * var(--pad));padding-inline:var(--pad)}
 .wordmark,.brand-icon,.wordmark h1,.app-header #headerTimerBtn,.app-header #openProfileBtn,.app-header #faqShortcut{display:flex;align-items:center;justify-content:center}
 .wordmark{gap:10px}
-html .wordmark h1{font-size:23px;line-height:1;letter-spacing:-1.15px;font-weight:750;color:var(--fg)}
+html .wordmark h1{font-size:23px;line-height:1;letter-spacing:-.65px;font-weight:750;color:var(--fg)}
 .brand-icon{width:37px;height:37px;color:#0f170b;background:var(--key);border-radius:11px;box-shadow:inset 0 1px 2px #ffffff5c}
-.brand-icon svg{width:30px;height:30px}
+.brand-icon svg{width:34px;height:34px}
 #offlineBadge{color:#fa9845;font-size:12px}
 #sideProfileTab,#headerProfileName,#headerSubtext,html .app-header .tab-frost,html .mobile-dock .tab-frost{display:none!important}
 html[data-theme] .app-header>div>div:last-child{gap:10px}
@@ -50,7 +50,7 @@ html[data-theme] .app-header #openProfileBtn{background:linear-gradient(155deg,#
 html[data-theme] #headerProfileAvatar{width:auto;height:auto;font-size:17px;font-weight:600;background:none;color:white}
 #headerProfileAvatar:empty,#headerProfileAvatar:not(:empty)+svg{display:none}
 html[data-theme] body .glass-tabs::after{border:1px solid var(--hair);box-shadow:0 4px 16px #0000000c;background:var(--glass);border-radius:99px}
-html[data-theme] body .glass-tabs::before{background:var(--thumb);box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);border-radius:99px;inset-block:0;transform:translate3d(calc(var(--fluid-x,var(--tab-index)) * 100%),0,0) scale(calc(var(--fluid-width,.88) + .1),var(--fluid-height,1))}
+html[data-theme] body .glass-tabs::before{background:var(--thumb);box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);border-radius:99px;inset-block:0;width:var(--slide-w,calc(100% / var(--count,5)));transform:translate3d(var(--slide-x,0px),0,0) scaleX(.98)}
 html[data-theme] .glass-tabs button[data-tab]{color:var(--dim);text-shadow:none;font-weight:550;letter-spacing:-.018em}
 html[data-theme] .glass-tabs button[data-tab] svg{color:inherit;stroke-width:1.9}
 html[data-theme] body .glass-tabs:not(.dragging) button[data-tab][aria-current=page],html[data-theme] .glass-tabs button[data-tab].preview{color:var(--mark);font-weight:650}
@@ -138,7 +138,7 @@ html body.training-now .ios-page-heading{display:none}
  html[data-theme] #headerTimerText{display:none}
  html[data-theme] #headerTimerBtn:has(.ios-running){width:auto;padding:0 10px}
  html[data-theme] #headerTimerText.ios-running{display:inline;font-size:12px}
- .brand-icon{width:32px;height:32px;border-radius:10px}.brand-icon svg{width:26px;height:26px}
+ .brand-icon{width:32px;height:32px;border-radius:10px}.brand-icon svg{width:29px;height:29px}
  .wordmark{gap:8px}html .wordmark h1{font-size:21px}
  .plan-grid{grid-template-columns:minmax(0,1fr);gap:10px}
  .plan-art{width:68px;border-radius:15px}
@@ -427,7 +427,7 @@ html[data-theme] #profileDrawer #weightLogForm button{width:46px;font-size:22px}
 @media(max-width:367px){#daySelector .day-strip .day-choice{padding-inline:7px;font-size:13px}}
 
 /* Панели и конструктор */
-html[data-theme] body main .tab-section:not(#tab-workout,#tab-strength,#tab-history,#tab-program,#tab-awards) :is(.rec-box,article.bg-card,.bg-card.rounded-2xl,#activityCalendar,.lab article,.lab details){
+html[data-theme] body main .tab-section:not(#tab-workout,#tab-strength,#tab-history,#tab-program,#tab-awards) :is(.rec-box,article.bg-card,.bg-card.rounded-2xl,.lab article,.lab details){
  background:var(--panel);box-shadow:none;border:0;border-radius:22px;color:var(--fg)
 }
 html[data-theme] main .lab h3,html[data-theme] main .rec-box h3{font-size:21px;font-weight:650;line-height:1.23;letter-spacing:-.03em}
@@ -448,18 +448,7 @@ html[data-theme] #tab-workout #emptyPanelCustom :is(.bp-line b,.bp-list span){co
  html[data-theme] #emptyPanelCustom .bp-list button:hover{background:var(--key-bg)}
 }
 /* История и аналитика */
-#tab-history #activityCalendar h2{font-size:20px;letter-spacing:-.035em;font-weight:650}
-html[data-theme] #activityCalendar .cal-toolbar button{color:var(--mark);border:none;border-radius:30px;background:var(--subpanel);font-weight:550}
-html[data-theme] #activityCalendar .cal-toolbar h3{font-size:17px;letter-spacing:-.03em;font-weight:620}
-html[data-theme] #activityCalendar .cal-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mark)}
-html[data-theme] #activityCalendar :is(.cal-grid small,.cal-stats,.cal-key){color:var(--dim)}
-html[data-theme] #activityCalendar .cal-stats div,html[data-theme] #activityCalendar .cal-detail{background:var(--subpanel);border-radius:15px}
-#activityCalendar .cal-stats b{font-size:17px;letter-spacing:-.03em}
 html[data-theme] main .lab input{background:var(--subpanel);color:var(--fg);font-size:16px;border:0;min-height:47px;border-radius:14px;letter-spacing:-.01em;font-weight:550}
-@media(max-width:640px){
- #activityCalendar .cal-stats{grid-template-columns:1fr 1fr}
- #activityCalendar .cal-stats div{font-size:12px;display:flex;align-items:center;justify-content:space-between}
-}
 @media(max-width:365px){
  #tab-recovery>header h2{overflow-wrap:anywhere}
 }
@@ -537,46 +526,7 @@ html[data-theme] #exerciseList .set-entry input:focus{outline:none}
  #libraryFilter{width:390px;margin:-68px 0 18px auto}
 }
 @media(max-width:365px){#libraryFilter button{font-size:14px}}
-/* Месяц */
-html[data-theme] #activityCalendar .cal-grid{gap:5px}
-html[data-theme] #activityCalendar .cal-grid button{font-size:15px;font-weight:550;border-radius:11px;height:clamp(36px,10.5vw,51px)}
-html[data-theme] #activityCalendar .cal-grid [data-level="0"][data-rest="0"]:enabled{background:var(--subpanel);color:var(--fg)}
-html[data-theme] #activityCalendar .cal-grid button:disabled{background:transparent;color:var(--dim);opacity:.48}
-html[data-theme] #activityCalendar .cal-grid button[aria-current=date]{font-weight:750;text-decoration:none}
-html[data-theme] #activityCalendar .cal-grid button[data-rest]:not([data-rest="0"]){
- background:rgba(var(--day),.24);color:rgb(var(--day));border:1px solid rgba(var(--day),.36)
-}
-html[data-theme] #activityCalendar .cal-toolbar{gap:7px;margin-bottom:16px}
-html[data-theme] #activityCalendar .cal-toolbar button{min-height:44px;min-width:44px;font-size:27px;padding:0 0 3px}
-html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{padding:0 15px;font-size:15px;background:var(--key-bg);font-weight:600}
-@media(max-width:414px){
- html[data-theme] #activityCalendar .cal-toolbar{gap:5px}
- html[data-theme] #activityCalendar .cal-toolbar h3{line-height:1.15}
- html[data-theme] #activityCalendar .cal-toolbar h3 span{display:block;font-size:14px;margin-top:3px}
- html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{padding:0 11px;font-size:14px}
- html[data-theme] #activityCalendar .cal-grid{gap:4px}
-}
-@media(max-width:355px){
- html[data-theme] #activityCalendar .cal-toolbar button{min-width:40px;min-height:40px}
- html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{padding-inline:7px;font-size:13px}
- html[data-theme] #activityCalendar .cal-toolbar h3{font-size:15px}
-}
 .hero-graphic[data-art="6"] img{max-height:92%;object-fit:contain}
-html[data-theme] #activityCalendar .cal-grid button:is([data-level="2"],[data-level="3"])[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mark),inset 0 0 0 4px var(--panel)}
-
-/* Сводка и причины отсутствия */
-#activityCalendar :is(.cal-absences,.rest-options){justify-content:center;align-items:center;gap:8px}
-#activityCalendar .cal-absences span{font-size:13px;font-weight:600;padding:8px 11px;border-radius:11px}
-#activityCalendar .rest-options button{min-height:44px;min-width:24%;font-size:14px;padding-inline:14px;border-radius:14px}
-@media(max-width:410px){
- #activityCalendar :is(.cal-absences,.rest-options){gap:6px}
- #activityCalendar .cal-absences span{padding:8px 9px;font-size:12px}
- #activityCalendar .rest-options button{padding-inline:11px}
-}
-@media(max-width:355px){
- #activityCalendar .cal-absences span{padding-inline:6px}
- #activityCalendar .rest-options button{padding-inline:7px;font-size:13px}
-}
 
 /* Достижения и аналитика */
 html[data-theme] .app-header #awardsShortcut{flex:none;display:grid;place-items:center;background:var(--subpanel);width:42px;height:42px;border-radius:50%;color:var(--fg);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -623,12 +573,6 @@ html[data-theme] #sessionRecovery .rec-options button[aria-pressed=true]{backgro
  html[data-theme] #sessionRecovery details{padding-inline:11px}
  #sessionRecovery summary{font-size:16px;gap:6px}
 }
-#activityCalendar .cal-detail{container-type:inline-size}
-@container(max-width:278px){
- #activityCalendar .rest-options{gap:4px;flex-wrap:nowrap}
- #activityCalendar .rest-options button{padding-inline:6px;font-size:13px}
-}
-
 /* Счётчик времени под названием дня */
 .session-time{display:flex;justify-content:center;align-items:center;gap:7px}
 .training-now .session-time button{padding:0;min-height:26px;background:none;border:0;opacity:1}
@@ -735,17 +679,17 @@ html[data-theme=white] #libraryFilter::after{
 }
 html[data-theme] #libraryFilter::before{
   content:"";position:absolute;inset:0 auto 0 0;z-index:-1;
-  width:calc(100% / 3);border-radius:99px;pointer-events:none;
+  width:var(--slide-w,33.33%);border-radius:99px;pointer-events:none;
   background:var(--thumb);
   box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);
-  transform:translate3d(calc(var(--fluid-x,0) * 100%),0,0) scale(calc(var(--fluid-width,.88) + .1),var(--fluid-height,1));
+  transform:translate3d(var(--slide-x,0px),0,0) scaleX(.98);
   will-change:transform;
 }
 html[data-theme] #libraryFilter button{
   position:relative;z-index:1;min-height:100%;height:100%;border-radius:99px;padding:0;
   background:transparent!important;box-shadow:none!important;
   color:var(--dim);font-weight:550;letter-spacing:-.018em;font-size:15px;
-  transform:translateX(var(--nudge,0px));touch-action:pan-y;user-select:none;
+  touch-action:pan-y;user-select:none;
   transition:color .15s ease;
 }
 html[data-theme] #libraryFilter:not(.dragging) button[aria-pressed=true],
@@ -858,9 +802,9 @@ html[data-theme=white] #daySelector .day-strip{
 html[data-theme] #daySelector .day-strip::before{
   content:"";position:absolute;top:4px;bottom:4px;left:0;z-index:0;
   pointer-events:none;border-radius:99px;
-  width:var(--day-w,0px);background:var(--thumb);
+  width:var(--slide-w,0px);background:var(--thumb);
   box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);
-  transform:translate3d(var(--day-x,0px),0,0) scaleY(var(--day-sy,1));
+  transform:translate3d(var(--slide-x,0px),0,0);
   will-change:transform,width;
 }
 html[data-theme=white] #daySelector .day-strip::before{
@@ -873,7 +817,7 @@ html[data-theme] #daySelector .day-strip .day-choice{
   position:relative;z-index:1;
   background:transparent!important;box-shadow:none!important;border:0;border-radius:99px;
   min-height:38px;padding:0 16px;font-size:14px;font-weight:550;letter-spacing:-.018em;color:var(--dim);
-  transform:translateX(var(--nudge,0px));touch-action:pan-y;user-select:none;
+  touch-action:pan-y;user-select:none;
   transition:color .15s ease;
 }
 html[data-theme] #daySelector .day-strip.is-scrollable .day-choice:not([aria-current=true]){
@@ -1443,342 +1387,270 @@ html[data-theme] #tab-workout #exerciseList .set-entry input::placeholder{opacit
   #tab-workout #exerciseList .ex-kpi strong{font-size:14.5px}
 }
 
-/* === Calendar Redesign (v19.4) === */
-html[data-theme] #tab-history #activityCalendar{
-  --cal-panel:#15161b;--cal-sub:#202229;--cal-rim:rgba(255,255,255,.10);
-  --cal-hair:rgba(255,255,255,.075);
-  --cal-elev:0 14px 34px -16px rgba(0,0,0,.62),0 2px 6px rgba(0,0,0,.32);
-  --cal-glow:color-mix(in srgb,var(--key) 40%,transparent);
-  background:radial-gradient(ellipse 70% 180px at 8% 0%,color-mix(in srgb,var(--key) 7%,transparent),transparent 68%),var(--cal-panel);
-  border-radius:23px;padding:20px;border:0;
-  box-shadow:inset 0 1px 0 var(--cal-rim),inset 0 0 0 1px var(--cal-hair),var(--cal-elev);
+/* Календарь тренировок */
+#activityCalendar{
+  touch-action:pan-y pinch-zoom;
+  --space:clamp(14px,4vw,21px);
+  --slot:clamp(36px,10.8vw,48px);
+  --disk:color-mix(in srgb,var(--fg) 3%,transparent);
+  --light:color-mix(in srgb,var(--mark) 15%,transparent);
+  color:var(--fg);font-variant-numeric:tabular-nums
 }
-html[data-theme=white] #tab-history #activityCalendar{
-  --cal-panel:#ffffff;--cal-sub:#f0f1f5;--cal-rim:rgba(255,255,255,.95);
-  --cal-hair:rgba(20,24,36,.08);
-  --cal-elev:0 12px 30px -14px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.04);
-  --cal-glow:color-mix(in srgb,var(--mark) 26%,transparent);
-  background:radial-gradient(ellipse 70% 160px at 8% 0%,rgba(105,185,34,.06),transparent 68%),var(--cal-panel);
+#activityCalendar [hidden]{display:none!important}
+#monthPanel{
+  display:grid;position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"tools" "stats" "month" "day"
 }
-html[data-theme=winter] #tab-history #activityCalendar{
-  --cal-panel:#102036;--cal-sub:#19304d;--cal-rim:rgba(205,242,255,.15);
-  --cal-hair:rgba(186,232,255,.12);
-  --cal-elev:0 14px 36px -14px rgba(2,10,24,.70),0 2px 8px rgba(0,0,0,.34);
-  --cal-glow:rgba(141,230,255,.35);
-  background:radial-gradient(ellipse 70% 180px at 8% 0%,rgba(141,230,255,.09),transparent 68%),var(--cal-panel);
+#monthPanel::before,#activityCalendar .cal-detail{
+  border-radius:24px;box-shadow:var(--card-edge),var(--elev-sm);background:var(--panel)
 }
+#monthPanel::before{
+  content:"";grid-column:1;grid-row:tools-start/month-end;z-index:-1;
+  background:var(--summary-bg);pointer-events:none
+}
+#monthPanel .cal-toolbar{
+  grid-area:tools;display:flex;align-items:center;gap:7px;
+  padding:var(--space) var(--space) 0
+}
+#monthPanel h3{margin:0 auto 0 0;min-width:0}
+#monthPanel .cal-title{
+  display:flex;align-items:center;gap:5px;min-height:40px;
+  color:var(--fg);font-size:clamp(19px,5.25vw,24px);font-weight:710;line-height:1.13;
+  letter-spacing:-.043em;text-align:left
+}
+#monthPanel .cal-title small{color:var(--dim);font-size:.77em;font-weight:510;letter-spacing:-.025em;margin-left:1px}
+#monthPanel .cal-title svg{width:15px;height:15px;color:var(--mark);flex:none;stroke-width:2.5}
+#monthPanel .cal-title[aria-expanded=true] svg{transform:rotate(180deg)}
+#monthPanel :is([data-move],[data-year]){
+  display:grid;place-items:center;flex:none;height:40px;width:40px;border-radius:99px;
+  background:var(--subpanel);box-shadow:var(--card-edge);color:var(--fg)
+}
+#monthPanel :is([data-move],[data-year]) svg{width:17px;height:17px;stroke-width:2.4}
+#monthPanel [data-move="-1"] svg,.cal-years button:first-child svg{transform:rotate(180deg)}
+#monthPanel [data-move=today]{
+  width:auto;padding:0 13px;color:var(--mark);background:var(--key-bg);
+  box-shadow:inset 0 0 0 1px var(--light);font-size:13px;font-weight:630;letter-spacing:-.018em
+}
+#monthPanel :is([data-move],[data-year]):disabled{opacity:.33}
+#monthPanel .cal-stats{
+  grid-area:stats;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1fr);
+  margin:16px var(--space) 0;padding:0 0 15px;border-bottom:1px solid var(--hair);
+  --value:var(--mark);text-align:left
+}
+.cal-stats div{min-width:0}
+.cal-stats div+div{padding-left:clamp(10px,3vw,20px);border-left:1px solid var(--hair);--value:var(--load)}
+.cal-stats div:last-child{--value:var(--one-rep)}
+#monthPanel .cal-stats span{
+  display:flex;align-items:center;gap:5px;font-weight:550;letter-spacing:-.015em;font-size:12px;
+  color:var(--dim);line-height:1.3
+}
+.cal-stats svg{width:15px;height:15px;color:var(--value);flex:none}
+#monthPanel .cal-stats b{
+  display:block;margin-top:4px;color:var(--value);font-size:clamp(18px,5vw,22px);
+  font-weight:690;letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere
+}
+#monthPanel .cal-stats small{font-size:.69em;font-weight:580;letter-spacing:-.015em}
 
-/* Шапка месяца и кнопки навигации */
-#activityCalendar [data-move="-1"] svg{transform:rotate(180deg)}
-#activityCalendar .cal-toolbar svg{width:17px;height:17px;stroke-width:2.5}
-#activityCalendar .cal-stats small{font-size:.68em;font-weight:590;letter-spacing:0}
-#activityCalendar .cal-stats b{max-width:100%;overflow-wrap:anywhere}
-html[data-theme] #tab-history .cal-toolbar h3 span{color:var(--dim);opacity:1;font-size:.78em}
-html[data-theme] #tab-history .cal-toolbar button{padding-block:0}
-
-html[data-theme] #activityCalendar .cal-toolbar{
-  gap:6px;margin-bottom:14px;align-items:center;
+/* Кольца нагрузки и перемещаемое выделение даты */
+.cal-board,.cal-picker{grid-area:month;min-width:0;padding:14px var(--space) 17px}
+#monthPanel .cal-grid{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;
+  justify-items:center;position:relative;isolation:isolate;row-gap:4px
 }
-html[data-theme] #activityCalendar .cal-toolbar h3{
-  font-size:23px;font-weight:740;letter-spacing:-.035em;line-height:1.1;color:var(--fg);
+#monthPanel .cal-grid small{
+  color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.035em;text-transform:uppercase;
+  line-height:1.25;padding-bottom:5px
 }
-html[data-theme] #activityCalendar .cal-toolbar h3 span{
-  font-weight:500;opacity:.52;font-size:.82em;margin-left:3px;
+#monthPanel .cal-grid small:nth-child(n+6){color:color-mix(in srgb,var(--dim) 74%,var(--panel))}
+#monthPanel .cal-day{
+  position:relative;display:grid;place-items:center;width:min(94%,var(--slot));aspect-ratio:1;
+  min-width:0;border-radius:50%;line-height:1;color:var(--fg);background:var(--disk);padding:0;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  font-size:clamp(14px,3.8vw,16px);font-weight:535;letter-spacing:-.02em
 }
-html[data-theme] #activityCalendar .cal-toolbar button{
-  min-height:40px;height:40px;min-width:40px;width:40px;padding:0 0 2px;border-radius:99px;
-  display:inline-grid;place-items:center;font-size:23px;line-height:1;
-  background:color-mix(in srgb,var(--cal-sub) 82%,transparent);color:var(--fg);
-  box-shadow:inset 0 1px 0 var(--cal-rim),inset 0 0 0 1px var(--cal-hair);
-  transition:background-color .15s ease,transform .12s ease,opacity .15s ease;
+#monthPanel .cal-day:disabled{background:transparent;color:color-mix(in srgb,var(--dim) 52%,transparent);opacity:1}
+#monthPanel .cal-day:not([data-level="0"]){
+  background:color-mix(in srgb,var(--mark) 8%,transparent);color:var(--mark);font-weight:660
 }
-html[data-theme] #activityCalendar .cal-toolbar button:active:not(:disabled){transform:scale(.94)}
-html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{
-  width:auto;min-width:0;padding:0 16px;font-size:14.5px;font-weight:650;
-  color:var(--mark);background:var(--key-bg);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 24%,transparent);
+#monthPanel .cal-day[data-level="3"]{background:var(--light)}
+.cal-ring{display:block;color:var(--mark);stroke-width:2.7px;pointer-events:none}
+.cal-day .cal-ring{position:absolute;width:100%;height:100%;inset:0}
+#monthPanel .cal-day[data-level="3"] .cal-ring{filter:drop-shadow(0 1px 3px var(--key-glow))}
+#monthPanel .cal-day:not([data-rest="0"]){
+  background:rgba(var(--day),.13);color:rgb(var(--day));box-shadow:inset 0 0 0 1px rgba(var(--day),.17);font-weight:620
 }
-
-/* 3 плитки KPI месяца */
-html[data-theme] #activityCalendar .cal-stats{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px;
+.cal-day span{position:relative;z-index:1}
+#monthPanel .cal-day[aria-current=date]{font-weight:740}
+.cal-day[aria-current=date] span::after{
+  content:"";position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);
+  width:10px;height:2px;background:currentColor;border-radius:4px
 }
-html[data-theme] #activityCalendar .cal-stats div{
-  min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;
-  padding:10px 11px;border-radius:14px;
-  background:color-mix(in srgb,var(--cal-sub) 74%,transparent);
-  box-shadow:inset 0 1px 0 var(--cal-rim),inset 0 0 0 1px var(--cal-hair);
-  font-size:10px;font-weight:620;text-transform:uppercase;letter-spacing:.06em;
-  color:var(--dim);line-height:1.15;
+.cal-day i,.cal-day i::after{
+  position:absolute;display:block;width:3px;height:3px;border-radius:50%;background:currentColor
 }
-html[data-theme] #activityCalendar .cal-stats b{
-  display:block;font-size:18px;font-weight:750;letter-spacing:-.025em;
-  line-height:1.15;text-transform:none;color:var(--mark);
+.cal-day i{z-index:1;bottom:19%;left:calc(50% - 4px)}
+.cal-day i::after{content:"";left:5px;top:0}
+.cal-day[aria-current=date]:has(i) span::after{top:auto;bottom:calc(100% + 2px)}
+#monthPanel .cal-day:not([data-rest="0"])::after{
+  content:"";position:absolute;bottom:17%;width:4px;height:4px;border-radius:50%;background:currentColor
 }
-html[data-theme] #activityCalendar .cal-stats div:nth-child(2) b{color:var(--load)}
-html[data-theme] #activityCalendar .cal-stats div:last-child b{color:var(--one-rep)}
-
-/* Сетка дней с плавающим ползунком «жидкое стекло» и легенда */
-html[data-theme] #activityCalendar .cal-grid{
-  position:relative;isolation:isolate;gap:5px;
+#monthPanel .cal-day[aria-current=date]:not([data-rest="0"])::after{display:none}
+#monthPanel .cal-grid.has-slider::before{
+  content:"";position:absolute;top:0;left:0;z-index:0;pointer-events:none;border-radius:99px;
+  width:var(--slide-w,0px);height:var(--slide-h,0px);
+  transform:translate3d(var(--slide-x,0px),var(--slide-y,0px),0);
+  background:var(--light);box-shadow:0 0 0 1.5px var(--mark),0 3px 14px -2px var(--key-glow)
 }
-html[data-theme] #activityCalendar .cal-grid.has-slider::before{
-  content:"";position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:12px;
-  width:var(--cal-w,0px);height:var(--cal-h,0px);
-  transform:translate3d(var(--cal-x,0px),var(--cal-y,0px),0) scale(var(--cal-sx,1),var(--cal-sy,1));
-  will-change:transform,width,height;
-  background:linear-gradient(160deg,rgba(255,255,255,.20) 0%,color-mix(in srgb,var(--mark) 14%,transparent) 55%,color-mix(in srgb,var(--mark) 5%,transparent) 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 0 0 2px var(--cal-panel),0 0 0 2px var(--mark),0 6px 18px -4px var(--cal-glow);
-  backdrop-filter:saturate(135%);-webkit-backdrop-filter:saturate(135%);
-  transition:box-shadow .16s ease;
+#monthPanel .cal-day[aria-pressed=true]::before{
+  content:"";position:absolute;inset:1px;border-radius:50%;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--key),white 16%),var(--key));
+  box-shadow:inset 0 1px #fff5
 }
-html[data-theme=white] #activityCalendar .cal-grid.has-slider::before{
-  background:linear-gradient(160deg,rgba(255,255,255,.45) 0%,rgba(105,185,34,.12) 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 0 0 2px var(--cal-panel),0 0 0 2px var(--mark),0 4px 14px -4px var(--cal-glow);
+#monthPanel .cal-day[aria-pressed=true]{color:var(--key-ink);font-weight:730}
+#monthPanel .cal-day[aria-pressed=true]:not([data-level="0"])::before{inset:13%}
+#monthPanel .cal-day[aria-pressed=true]:not([data-rest="0"])::before{background:rgb(var(--day))}
+#monthPanel .cal-day[aria-pressed=true]:not([data-rest="0"]){color:#14151b}
+html[data-theme=white] #monthPanel .cal-day[aria-pressed=true]:not([data-rest="0"]){color:white}
+#monthPanel .cal-grid:not(.dragging):has(.cal-day[aria-pressed=true]:not([data-level="0"]))::before{
+  box-shadow:0 2px 14px -2px var(--key-glow);background:transparent
 }
-html[data-theme] #activityCalendar .cal-grid.has-slider.dragging::before{
-  box-shadow:inset 0 1px 1.5px rgba(255,255,255,.55),inset 0 0 0 2px var(--cal-panel),0 0 0 2.2px var(--mark),0 10px 24px -4px var(--cal-glow);
+#monthPanel .cal-grid:not(.dragging):has([data-rest]:not([data-rest="0"])[aria-pressed=true])::before{
+  box-shadow:0 0 0 1.5px var(--fg);background:transparent
 }
-html[data-theme] #activityCalendar .cal-grid.has-slider button:not(:disabled){
-  touch-action:pan-y;user-select:none;
+#monthPanel .cal-grid.has-slider.dragging::before{box-shadow:0 0 0 2px var(--mark),0 4px 16px -2px var(--key-glow)}
+#monthPanel .cal-key{
+  display:flex;align-items:center;justify-content:center;gap:clamp(11px,3.5vw,18px);
+  font-size:12px;font-weight:500;letter-spacing:-.015em;color:var(--dim);margin-top:15px
 }
-html[data-theme] #activityCalendar .cal-grid.has-slider button[aria-pressed=true]{
-  box-shadow:none;
-}
-html[data-theme] #activityCalendar .cal-grid.has-slider button[data-level="0"][data-rest="0"][aria-pressed=true]{
-  color:var(--fg);font-weight:700;
-}
-html[data-theme] #activityCalendar .cal-grid.has-slider button.preview[data-level="0"][data-rest="0"]{
-  color:var(--fg);font-weight:700;
-}
-html[data-theme] #activityCalendar .cal-grid small{
-  font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--dim);opacity:.72;padding:4px 0 6px;
-}
-html[data-theme] #activityCalendar .cal-grid small:is(:nth-child(6),:nth-child(7)){opacity:.48}
-html[data-theme] #activityCalendar .cal-grid button{
-  height:clamp(38px,10.5vw,46px);border-radius:12px;border:0;
-  font-size:14.5px;font-weight:580;font-variant-numeric:tabular-nums;
-  transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease;
-}
-html[data-theme] #activityCalendar .cal-grid button:active:not(:disabled){transform:scale(.94)}
-html[data-theme] #activityCalendar .cal-grid button i{
-  bottom:4px;font-size:11px;line-height:7px;opacity:.92;
-}
-html[data-theme] #activityCalendar .cal-grid button[data-level="0"][data-rest="0"]:enabled{
-  background:color-mix(in srgb,var(--cal-sub) 48%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cal-hair) 65%,transparent);
-  color:color-mix(in srgb,var(--fg) 88%,transparent);
-}
-html[data-theme] #activityCalendar .cal-grid button:disabled{
-  background:transparent;box-shadow:none;color:var(--dim);opacity:.34;
-}
-html[data-theme] #activityCalendar .cal-grid button[data-level="1"],
-html[data-theme] #activityCalendar .cal-key i:first-child{
-  background:color-mix(in srgb,var(--key) 16%,transparent);color:var(--mark);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 28%,transparent);
-  font-weight:650;
-}
-html[data-theme] #activityCalendar .cal-grid button[data-level="2"],
-html[data-theme] #activityCalendar .cal-key i:nth-child(2){
-  background:color-mix(in srgb,var(--key) 52%,var(--cal-panel));color:#091303;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28);font-weight:700;
-}
-html[data-theme] #activityCalendar .cal-grid button[data-level="3"],
-html[data-theme] #activityCalendar .cal-key i:last-child{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--key) 100%,#fff 12%),var(--key));
-  color:var(--key-ink);font-weight:750;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 4px 12px -4px var(--cal-glow);
-}
-html[data-theme=white] #activityCalendar .cal-grid button[data-level="1"],
-html[data-theme=white] #activityCalendar .cal-key i:first-child{
-  background:#e6f7ca;color:var(--mark);
-}
-html[data-theme=white] #activityCalendar .cal-grid button[data-level="2"],
-html[data-theme=white] #activityCalendar .cal-key i:nth-child(2){
-  background:#c9f080;color:#142003;
-}
-html[data-theme=white] #activityCalendar .cal-grid button[data-level="3"],
-html[data-theme=white] #activityCalendar .cal-key i:last-child{
-  background:var(--key);color:var(--key-ink);
-}
-html[data-theme] #activityCalendar .cal-grid button[data-rest]:not([data-rest="0"]){
-  background:rgba(var(--day),.15);color:rgb(var(--day));border:0;
-  box-shadow:inset 0 0 0 1px rgba(var(--day),.30);
-}
-html[data-theme] #activityCalendar .cal-grid button[aria-current=date]{
-  font-weight:760;
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fg) 42%,transparent);
-}
-html[data-theme] #activityCalendar .cal-grid button[data-level="0"][data-rest="0"][aria-current=date]{
-  color:var(--fg);
-}
-html[data-theme] #activityCalendar .cal-grid button[aria-pressed=true]{
-  position:relative;z-index:1;
-  box-shadow:0 0 0 2px var(--mark),0 4px 14px -4px var(--cal-glow);
-}
-html[data-theme] #activityCalendar .cal-grid button:is([data-level="2"],[data-level="3"])[aria-pressed=true]{
-  box-shadow:inset 0 0 0 2px var(--cal-panel),0 0 0 2px var(--mark),0 4px 14px -4px var(--cal-glow);
-}
-html[data-theme] #activityCalendar .cal-grid.has-slider button[aria-pressed=true],
-html[data-theme] #activityCalendar .cal-grid.has-slider button:is([data-level="2"],[data-level="3"])[aria-pressed=true]{
-  box-shadow:none;
-}
-html[data-theme] #activityCalendar .cal-key{
-  margin-top:12px;gap:6px;font-size:11px;color:var(--dim);
-}
-html[data-theme] #activityCalendar .cal-key i{
-  width:10px;height:10px;border-radius:4px;margin-left:4px;box-shadow:none;
-}
+.cal-key span{display:inline-flex;align-items:center;gap:5px}
+.cal-key .cal-ring{width:14px;height:14px;stroke-width:5.5px}
 
 /* Выбранный день */
-html[data-theme] #activityCalendar .cal-detail{
-  border-radius:0;padding:14px 0 0;background:none;border-top:1px solid var(--hair);box-shadow:none;
+#monthPanel .cal-detail{
+  grid-area:day;align-self:start;margin-top:12px;padding:var(--space);
+  container-type:inline-size
 }
-html[data-theme] #activityCalendar .cal-detail h4{
-  display:flex;align-items:center;gap:7px;line-height:1.3;
-  font-size:15px;font-weight:650;letter-spacing:-.02em;color:var(--fg);
+#monthPanel .cal-detail h4{
+  display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.25;color:var(--fg);
+  font-weight:650;letter-spacing:-.026em
 }
-.cal-detail h4 svg{color:var(--mark);width:17px;height:17px;flex:none}
-html[data-theme] #activityCalendar .cal-detail p{
-  margin:8px 0 0;color:var(--dim);font-size:12px;line-height:1.25;
+.cal-detail h4 svg{color:var(--mark);width:18px;height:18px;flex:none}
+.cal-detail h4 span{margin-left:auto;font-size:12px;color:var(--dim);font-weight:550;letter-spacing:-.01em}
+#monthPanel .cal-event{
+  width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding-top:13px;
+  margin-top:13px;border-top:1px solid var(--hair);color:var(--fg)
 }
-html[data-theme] #activityCalendar .cal-event{
-  display:flex;align-items:center;gap:9px;width:100%;margin-top:11px;padding:13px;
-  position:relative;text-align:left;background:var(--subpanel);border-radius:16px;
-  border:0;box-shadow:var(--card-edge);transition:box-shadow .16s ease,transform .15s ease;
+#monthPanel .history-meta svg{color:var(--dim)}
+#monthPanel .cal-event>svg{color:var(--mark)}
+#monthPanel .rest-options{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate;
+  border-radius:99px;background:var(--subpanel);box-shadow:var(--card-edge);padding:4px;
+  margin-top:13px;--thumb-color:var(--day,117,195,255)
 }
-html[data-theme] #activityCalendar .cal-event::after{content:none}
-html[data-theme] #activityCalendar .cal-event:active{transform:scale(.986)}
-@media(min-width:730px){
-  #activityCalendar .cal-layout{gap:20px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-  html[data-theme] #activityCalendar .cal-detail{
-    padding:6px 0 8px 19px;border:0;border-left:1px solid var(--hair);align-self:stretch;
-  }
-  html[data-theme] #activityCalendar .cal-detail h4{font-size:16px}
-  html[data-theme] #activityCalendar .cal-detail p{margin-top:16px;font-size:13px}
+html[data-theme=white] #monthPanel .rest-options{--thumb-color:var(--day,26,99,154)}
+#monthPanel .rest-options.has-slider::before{
+  content:"";position:absolute;inset:4px auto 4px 0;z-index:0;pointer-events:none;border-radius:99px;
+  width:var(--slide-w,0px);opacity:0;
+  transform:translate3d(var(--slide-x,0px),0,0);
+  background:rgba(var(--thumb-color),.16);box-shadow:inset 0 0 0 1px rgba(var(--thumb-color),.38),inset 0 1px #fff3
 }
-html[data-theme] #activityCalendar .rest-options{
-  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
-  padding:4px;margin-top:10px;border-radius:999px;
-  border:1px solid var(--cal-hair);
-  background:
-    linear-gradient(90deg,
-      rgba(117,195,255,.19) 0%,
-      rgba(117,195,255,.11) 24%,
-      rgba(255,190,103,.17) 50%,
-      rgba(252,136,157,.11) 76%,
-      rgba(252,136,157,.19) 100%),
-    color-mix(in srgb,var(--cal-sub) 74%,var(--cal-panel));
-  box-shadow:inset 0 1px 0 var(--cal-rim),inset 0 -1px 4px rgba(0,0,0,.20),0 4px 14px -6px rgba(0,0,0,.42);
+#monthPanel .rest-options.has-slider:is(.has-active,.dragging)::before{opacity:1}
+#monthPanel .rest-options button{
+  display:flex;position:relative;align-items:center;justify-content:center;gap:6px;min-height:39px;
+  font-size:13px;font-weight:595;letter-spacing:-.015em;border-radius:99px;color:rgb(var(--day));
+  touch-action:pan-y;user-select:none;-webkit-user-select:none
 }
-html[data-theme=white] #activityCalendar .rest-options{
-  background:
-    linear-gradient(90deg,
-      rgba(26,99,154,.14) 0%,
-      rgba(26,99,154,.08) 25%,
-      rgba(148,76,5,.13) 50%,
-      rgba(167,43,69,.08) 75%,
-      rgba(167,43,69,.15) 100%),
-    #eef0f5;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 1px 3px rgba(15,23,42,.06);
+#monthPanel .rest-options button[aria-pressed=true]{font-weight:710}
+#monthPanel .rest-options svg{width:16px;height:16px;flex:none}
+@container(max-width:295px){
+  #monthPanel .rest-options button{font-size:12px;gap:3px}
+  #monthPanel .rest-options svg{width:14px}
+  #monthPanel .cal-detail h4{font-size:14px;gap:6px}
+  #monthPanel .cal-detail h4 span{font-size:11px}
+  #monthPanel .cal-event{gap:5px}
 }
-html[data-theme] #activityCalendar .rest-options.has-slider::before{
-  content:"";position:absolute;top:4px;bottom:4px;left:0;z-index:0;pointer-events:none;border-radius:999px;
-  width:var(--rest-w,0px);opacity:0;
-  transform:translate3d(var(--rest-x,0px),0,0) scale(.94,calc(var(--rest-sy,1) * .94));
-  will-change:transform,width,opacity;
-  background:linear-gradient(180deg,
-    rgba(255,255,255,.22) 0%,
-    rgba(var(--rest-rgb,117,195,255),.28) 48%,
-    rgba(var(--rest-rgb,117,195,255),.14) 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.46),
-    inset 0 0 0 1.2px rgba(var(--rest-rgb,117,195,255),.72),
-    0 5px 16px -4px rgba(var(--rest-rgb,117,195,255),.42),
-    0 2px 6px rgba(0,0,0,.32);
-  backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);
-  transition:opacity .18s ease,transform .18s ease,box-shadow .16s ease;
-}
-html[data-theme] #activityCalendar .rest-options.has-slider:is(.has-active,.dragging)::before{
-  opacity:1;
-  transform:translate3d(var(--rest-x,0px),0,0) scaleY(var(--rest-sy,1));
-  transition:opacity .18s ease,box-shadow .16s ease;
-}
-html[data-theme] #activityCalendar .rest-options.has-slider.dragging::before{
-  box-shadow:
-    inset 0 1px 1.5px rgba(255,255,255,.58),
-    inset 0 0 0 1.4px rgba(var(--rest-rgb,117,195,255),.85),
-    0 8px 22px -4px rgba(var(--rest-rgb,117,195,255),.52),
-    0 3px 10px rgba(0,0,0,.36);
-}
-html[data-theme=white] #activityCalendar .rest-options.has-slider::before{
-  background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.82) 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.98),
-    inset 0 0 0 1.2px rgba(var(--rest-rgb-light,26,99,154),.55),
-    0 4px 12px -3px rgba(var(--rest-rgb-light,26,99,154),.26),
-    0 1px 4px rgba(15,23,42,.08);
-}
-html[data-theme] #activityCalendar .rest-options button[data-rest]{
-  position:relative;z-index:1;min-width:0;min-height:38px;padding:0 8px;
-  border:0;border-radius:999px;background:transparent;box-shadow:none;
-  font-size:13px;font-weight:620;color:rgba(var(--day),.84);
-  transform:translateX(var(--nudge,0px));touch-action:pan-y;user-select:none;
-  transition:color .16s ease,text-shadow .16s ease;
-}
-html[data-theme] #activityCalendar .rest-options button[data-rest]:is([aria-pressed=true],.preview){
-  color:#fff;font-weight:720;text-shadow:0 1px 8px rgba(var(--day),.62);
-}
-html[data-theme=white] #activityCalendar .rest-options button[data-rest]:is([aria-pressed=true],.preview){
-  color:rgb(var(--day));font-weight:740;text-shadow:none;
-}
-html[data-theme] #activityCalendar .rest-options:not(.has-slider) button[data-rest][aria-pressed=true]{
-  background:rgba(var(--day),.22);box-shadow:inset 0 0 0 1px rgba(var(--day),.55);
+@container(max-width:250px){
+  #monthPanel .rest-options svg{display:none}
+  #monthPanel .cal-detail h4{flex-wrap:wrap}
 }
 
-@media(max-width:520px){
-  html[data-theme] #activityCalendar .cal-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  html[data-theme] #activityCalendar .cal-stats div{padding:9px 8px;font-size:9.5px}
-  html[data-theme] #activityCalendar .cal-stats b{font-size:16.5px}
+/* Быстрый переход к месяцу */
+.cal-years{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-years strong{font-size:21px;font-weight:680;letter-spacing:-.035em;color:var(--fg)}
+.cal-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#monthPanel .cal-months button{
+  display:grid;justify-items:center;align-content:center;gap:5px;height:clamp(51px,13.4vw,63px);
+  border-radius:15px;box-shadow:var(--card-edge);background:var(--subpanel);
+  font-size:14px;letter-spacing:-.02em;color:var(--fg);font-weight:600;line-height:1.14
 }
+#monthPanel .cal-months small{font-weight:530;font-size:11px;letter-spacing:-.015em;color:var(--dim)}
+#monthPanel .cal-months button:disabled{opacity:.42}
+#monthPanel .cal-months button[aria-pressed=true]{color:var(--mark);background:var(--key-bg);box-shadow:inset 0 0 0 1px var(--mark)}
+#monthPanel .cal-months button[aria-pressed=true] small{color:inherit}
+
 @media(max-width:414px){
-  html[data-theme] #tab-history #activityCalendar{padding:14px;border-radius:22px}
-  html[data-theme] #activityCalendar .cal-toolbar h3{font-size:20px}
-  html[data-theme] #activityCalendar .cal-toolbar h3 span{display:inline;font-size:.82em;margin-top:0}
-  html[data-theme] #activityCalendar .cal-toolbar button{width:38px;min-width:38px;height:38px;min-height:38px;font-size:22px}
-  html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{padding:0 13px;font-size:13.5px}
-  html[data-theme] #activityCalendar .cal-stats b{font-size:17px}
-  html[data-theme] #activityCalendar .cal-grid{gap:4px}
+  #monthPanel .cal-toolbar{gap:5px}
+  #monthPanel .cal-toolbar [data-move]{height:37px;width:37px}
+  #monthPanel .cal-toolbar [data-move=today]{width:auto;padding-inline:11px}
+  #monthPanel .cal-stats span{font-size:11.5px;gap:4px}
+  #monthPanel .cal-stats b{font-size:clamp(16px,4.7vw,19px)}
+  .cal-stats div+div{padding-left:10px}
 }
-@media(max-width:355px){
-  html[data-theme] #activityCalendar .cal-toolbar h3{font-size:16px}
-  html[data-theme] #activityCalendar .cal-toolbar button{width:35px;min-width:35px;height:35px;min-height:35px;font-size:20px}
-  html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]{padding:0 10px;font-size:12.5px}
-  html[data-theme] #activityCalendar .cal-stats{gap:5px}
-  html[data-theme] #activityCalendar .cal-stats div{padding:8px 6px;font-size:8.5px;letter-spacing:.03em}
-  html[data-theme] #activityCalendar .cal-stats b{font-size:15px}
-  html[data-theme] #activityCalendar .rest-options{padding:3px}
-  html[data-theme] #activityCalendar .rest-options.has-slider::before{top:3px;bottom:3px}
-  html[data-theme] #activityCalendar .rest-options button[data-rest]{min-height:34px;font-size:12px;padding:0 4px}
+@media(max-width:370px){
+  #activityCalendar{--space:12px}
+  #monthPanel .cal-title{font-size:18px;gap:3px}
+  #monthPanel .cal-title small{display:block;font-size:13px;margin:2px 0 0}
+  #monthPanel .cal-toolbar [data-move=today]{padding-inline:10px;font-size:12.5px}
+  #monthPanel .cal-stats{margin-top:14px}
+  #monthPanel .cal-stats span{font-size:11px}
+  #monthPanel .cal-stats svg{width:13px;height:13px}
+  #monthPanel .cal-stats b{font-size:15.5px}
+  .cal-stats div+div{padding-left:8px}
+  #monthPanel .cal-key{font-size:11px;gap:10px}
+  .cal-key span{gap:4px}
+  #monthPanel .cal-months button{font-size:13px}
+  #monthPanel .cal-months small{font-size:10px}
+}
+@media(min-width:730px){
+  #activityCalendar{--space:clamp(16px,2.1vw,21px)}
+  #monthPanel{
+    grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:15px;
+    grid-template-areas:"tools stats" "month stats" "month day" "month .";
+    grid-template-rows:auto auto auto 1fr
+  }
+  #monthPanel::before{grid-column:1;grid-row:tools-start/month-end}
+  #monthPanel .cal-board,#monthPanel .cal-picker{padding-block:18px 20px}
+  #monthPanel .cal-board::before,#monthPanel .cal-picker::before{
+    content:"";display:block;width:100%;height:1px;margin-bottom:15px;background:var(--hair)
+  }
+  #monthPanel .cal-stats{
+    margin:0;padding:var(--space);border-radius:24px;
+    background:var(--summary-bg);border:none;box-shadow:var(--card-edge),var(--elev-sm)
+  }
+  #monthPanel .cal-stats::before{
+    content:"Итоги месяца";grid-column:1/-1;color:var(--fg);font-size:18px;font-weight:660;letter-spacing:-.03em;
+    margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid var(--hair)
+  }
+  #monthPanel .cal-stats span{font-size:clamp(11px,1.34vw,12px);gap:4px}
+  #monthPanel .cal-stats b{font-size:clamp(16px,1.95vw,19px)}
+  #monthPanel .cal-stats div+div{padding-left:clamp(7px,1.2vw,13px)}
+  #monthPanel .cal-detail{margin-top:15px}
+  #monthPanel .cal-key{margin-top:18px}
+}
+@media(min-width:730px) and (max-width:820px){
+  #monthPanel .cal-title{font-size:20px;gap:4px}
+  #monthPanel .cal-toolbar{gap:5px}
+  #monthPanel .cal-toolbar [data-move=today]{padding-inline:10px}
 }
 @media(hover:hover){
-  html[data-theme] #activityCalendar .cal-toolbar button:not(:disabled):hover{
-    filter:none;background:var(--cal-sub);
-  }
-  html[data-theme] #activityCalendar .cal-toolbar button[data-move=today]:hover{
-    background:color-mix(in srgb,var(--key-bg) 100%,var(--mark) 10%);
-  }
-  html[data-theme] #activityCalendar .cal-grid button:enabled:hover{
-    transform:translateY(-1px);filter:brightness(1.06);
-  }
-  html[data-theme] #activityCalendar .cal-event:hover{
-    transform:translateY(-1px);
-    box-shadow:inset 0 1px 0 var(--cal-rim),inset 0 0 0 1px color-mix(in srgb,var(--mark) 34%,var(--cal-hair)),var(--cal-elev);
-  }
-  html[data-theme] #activityCalendar .rest-options button[data-rest]:hover{
-    color:rgb(var(--day));
-  }
+  #monthPanel .cal-title:hover,#monthPanel :is([data-move],[data-year]):enabled:hover{color:var(--mark)}
+  #monthPanel .cal-event:hover strong{color:var(--mark)}
+  #monthPanel .cal-day:enabled:not([aria-pressed=true]):hover,#monthPanel .cal-months button:enabled:hover{box-shadow:inset 0 0 0 1px var(--mark)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #monthPanel .cal-title svg,#monthPanel :is([data-move],[data-year],.cal-day){transition:transform .16s ease}
+  #monthPanel :is([data-move],[data-year],.cal-day):enabled:active{transform:scale(.94)}
+  #monthPanel .rest-options.has-slider::before{transition:opacity .15s ease}
 }
 
 /* Журнал тренировок */
@@ -1815,9 +1687,9 @@ html[data-theme] :is(#historyFilterBar,.progress-switch)::-webkit-scrollbar{disp
 html[data-theme] :is(#historyFilterBar,.progress-switch).has-slider::before{
   content:"";position:absolute;top:4px;bottom:4px;left:0;z-index:0;
   pointer-events:none;border-radius:99px;
-  width:var(--hf-w,0px);background:var(--thumb);
+  width:var(--slide-w,0px);background:var(--thumb);
   box-shadow:0 1px 4px #0001,inset 0 1px .8px var(--hair);
-  transform:translate3d(var(--hf-x,0px),0,0) scaleY(var(--hf-sy,1));
+  transform:translate3d(var(--slide-x,0px),0,0);
   will-change:transform,width;
 }
 html[data-theme=white] :is(#historyFilterBar,.progress-switch).has-slider::before{
@@ -1831,7 +1703,7 @@ html[data-theme] :is(#historyFilterBar,.progress-switch) button{
   background:transparent!important;border:0!important;box-shadow:none!important;
   border-radius:99px;min-height:34px;padding:0 14px;
   font-size:13.5px;font-weight:560;letter-spacing:-.015em;color:var(--dim);
-  transform:translateX(var(--nudge,0px));touch-action:pan-y;user-select:none;white-space:nowrap;
+  touch-action:pan-y;user-select:none;white-space:nowrap;
   transition:color .15s ease;
 }
 html[data-theme] :is(#historyFilterBar,.progress-switch).is-scrollable button:not([aria-pressed=true]){
@@ -2256,7 +2128,10 @@ html[data-theme=white] #tab-volume [data-muscle],html[data-theme=white] #tab-vol
   font-size:clamp(40px,6vw,52px);font-weight:750;line-height:1;letter-spacing:-.055em;
   overflow-wrap:anywhere;color:var(--fg);
 }
-#volAmount small{font-size:.49em;letter-spacing:-.038em;color:var(--dim);font-weight:620}
+#volRing .vol-total-a11y{
+  position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)
+}
+#volAmount small{white-space:nowrap;font-size:.49em;letter-spacing:-.038em;color:var(--dim);font-weight:620}
 #volCaption{font-size:15px;line-height:1.25;color:var(--dim);font-weight:530;letter-spacing:-.017em;margin-top:4px}
 #tab-volume[data-muscle] #volCaption{color:var(--volume-color);font-weight:660}
 #volChange{
@@ -2313,7 +2188,7 @@ html[data-theme=white] #tab-volume [data-muscle],html[data-theme=white] #tab-vol
   box-shadow:inset 0 0 0 1.5px var(--volume-color),var(--elev-sm);
 }
 #volumeMuscleGrid button[aria-pressed=true] span{color:var(--fg)}
-#volumeMuscleGrid button[aria-pressed=true] span::before{
+#volumeMuscleGrid:not(.has-goals) button[aria-pressed=true] span::before{
   width:11px;height:7px;border-radius:0;background:none;opacity:1;
   border:solid var(--volume-color);border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg);
 }
@@ -3022,4 +2897,105 @@ html[data-theme] #tab-faq #helpNews #latestRelease b{background:var(--key);color
   #tab-faq #helpGuide section h3{padding-block:19px}
   #tab-faq #helpGuide section details summary{font-size:16px}
   html[data-theme] #tab-faq #helpNews article{display:grid;grid-template-columns:124px minmax(0,1fr);justify-items:start}
+}
+
+/* Персональные цели по рабочим подходам */
+.vol-actions{display:flex;align-items:center;gap:8px}
+#tab-volume #volToday{color:var(--dim);background:var(--panel);box-shadow:var(--card-edge)}
+#volGoalStatus{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  border-top:1px solid var(--hair);padding-top:13px;margin-top:16px;
+  color:var(--dim);font-size:14px;letter-spacing:-.02em;font-weight:510
+}
+#volGoalStatus b{color:var(--volume-color);font-weight:670}
+#tab-volume #volumeMuscleGrid.has-goals button{
+  grid-template-columns:1fr;grid-template-rows:auto auto 5px;gap:7px;min-width:0;
+}
+#volumeMuscleGrid.has-goals b{
+  display:flex;align-items:baseline;gap:5px;font-weight:690;font-size:21px;
+}
+#volumeMuscleGrid.has-goals small{font-weight:530;font-size:13px;letter-spacing:-.02em;color:var(--dim)}
+#volumeMuscleGrid .reached b svg{margin-left:auto;align-self:center;width:18px;height:18px;color:var(--volume-color)}
+#volumeMuscleGrid .reached i::before{background:var(--volume-color)}
+html[data-theme] dialog#volumeGoals.ios-sheet{
+  width:min(440px,calc(100% - 24px));padding:0;overflow:hidden;
+  --pad:clamp(16px,5vw,24px);font-variant-numeric:tabular-nums
+}
+#volumeGoals form{display:flex;flex-direction:column;max-height:inherit}
+#volumeGoals header{padding:24px var(--pad) 14px;background:var(--summary-bg);border-bottom:1px solid var(--hair)}
+#volumeGoals .volume-kicker{color:var(--mark);font-size:12px}
+#volGoalsTitle{margin:5px 32px 5px 0;font-size:24px;line-height:1.13;font-weight:710;letter-spacing:-.04em}
+#volGoalsHint,#volGoalError{font-size:13px;line-height:1.4;color:var(--dim);letter-spacing:-.01em}
+#volGoalRows{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad);scrollbar-width:thin}
+#volGoalRows>div{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:8px 0}
+#volGoalRows>div+div{border-top:1px solid var(--hair)}
+#volGoalRows label{
+  display:flex;align-items:center;gap:9px;color:var(--fg);font-size:16px;
+  letter-spacing:-.02em;font-weight:570;cursor:pointer
+}
+#volGoalRows label::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--volume-color)}
+.goal-stepper{display:flex;align-items:center;border-radius:16px;background:var(--subpanel);box-shadow:var(--card-edge)}
+.goal-stepper button{width:42px;height:40px;display:grid;place-items:center;color:var(--volume-color);touch-action:manipulation;border-radius:14px}
+.goal-stepper button:disabled{opacity:.33}
+.goal-stepper button:enabled:active{background:var(--hair)}
+#volGoalRows input{
+  min-width:0;width:49px;min-height:34px;background:var(--panel);appearance:textfield;
+  padding:0;border:0;border-radius:11px;text-align:center;color:var(--fg);font-size:17px;font-weight:650
+}
+#volGoalRows input::-webkit-inner-spin-button,#volGoalRows input::-webkit-outer-spin-button{appearance:none;margin:0}
+#volGoalRows input:focus{outline:2px solid var(--volume-color);outline-offset:-1px}
+#volGoalRows input[aria-invalid=true]{outline:2px solid #ec586e}
+#volumeGoals footer{
+  display:grid;grid-template-columns:1fr 1.55fr;gap:10px;padding:14px var(--pad) max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--hair)
+}
+#volGoalError{grid-column:1/-1;color:var(--fg)}
+#volumeGoals footer button{font-size:15px;font-weight:630;letter-spacing:-.015em;min-height:45px;border-radius:99px;background:var(--subpanel);color:var(--fg)}
+#volumeGoals footer button[type=submit]{background:var(--key);color:var(--key-ink)}
+@media(max-width:600px){
+  html[data-theme] dialog#volumeGoals.ios-sheet{width:100%;margin:auto auto 0}
+}
+@media(max-width:374px){
+  #tab-volume>.volume-heading,.vol-actions{gap:5px}
+  #tab-volume .vol-actions :is(#volToday,#volGoalsOpen){padding-inline:9px;font-size:12px}
+  #tab-volume #volToday::before{display:none}
+  #volGoalRows label{font-size:14px;gap:6px}
+  #volGoalRows .goal-stepper button{width:38px}
+  #volumeMuscleGrid.has-goals b{gap:3px;font-size:18px}
+  #volumeMuscleGrid.has-goals small{font-size:12px}
+}
+@media(max-height:650px){
+  #volumeGoals header{padding-block:18px 9px}
+  #volumeGoals .volume-kicker{display:none}
+  #volGoalsTitle{font-size:20px}
+  #volumeGoals footer{padding-block:9px max(9px,env(safe-area-inset-bottom))}
+  #volGoalRows>div{padding-block:5px}
+}
+/* Выделение идёт за пальцем без задержки. После отпускания оно
+   плавно занимает точные границы выбранной кнопки. */
+html[data-theme] body .has-slider::before,
+html[data-theme] body #themePicker.has-slider::before{transition:none}
+.has-slider.is-scrollable{overscroll-behavior-x:contain}
+@media(prefers-reduced-motion:no-preference){
+  html[data-theme] body .has-slider.glide:not(.dragging)::before,
+  html[data-theme] body #themePicker.has-slider.glide:not(.dragging)::before{
+    transition:transform .21s cubic-bezier(.2,.8,.25,1),width .21s cubic-bezier(.2,.8,.25,1),opacity .14s,background-color .16s
+  }
+}
+.has-slider,.has-slider :is(button,input){-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.has-slider.dragging,.has-slider.dragging button{cursor:grabbing}
+#profileDrawer #themePicker.has-slider::before{
+  left:0;width:var(--slide-w,0px);transform:translate3d(var(--slide-x,0px),0,0)
+}
+#profileDrawer #themePicker.dragging label:not(.preview) span{color:var(--dim);font-weight:550}
+#profileDrawer #themePicker.dragging label.preview span{color:var(--mark);font-weight:660}
+#monthPanel .cal-grid.dragging .cal-day[aria-pressed=true]:not(.preview)::before{opacity:0}
+#monthPanel .cal-grid.dragging .cal-day[aria-pressed=true]:not(.preview){color:var(--fg)}
+#monthPanel .cal-grid.dragging .cal-day.preview{box-shadow:inset 0 0 0 2px var(--mark)}
+#monthPanel .cal-grid.dragging::before{opacity:0}
+#profileTabSettings input[role=switch]{touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+#profileTabSettings .season-switch input[role=switch].dragging::before{
+  transform:translateX(var(--switch-x));transition:none
+}
+@media(prefers-reduced-motion:reduce){
+  #profileTabSettings [role=switch]::before{transition:none}
 }
