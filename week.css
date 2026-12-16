@@ -1,0 +1,159 @@
+/* Неделя и конструктор */
+html[data-theme]{--mint:#64e1c0;--honey:#ffb85b}
+html[data-theme=white]{--mint:#007d6c;--honey:#a45600}
+#planActions[hidden],#daySelector[hidden],#wkNew[hidden],#programWeek:empty{display:none!important}
+#workoutEmptySetup #planActions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;
+  border-radius:28px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair);
+  padding:4px;margin:0 auto 15px;max-width:785px;isolation:isolate
+}
+#planActions::before{content:"";position:absolute;inset:4px 50% 4px 4px;background:var(--key);border-radius:24px;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),background .25s;z-index:-1}
+#planActions[data-selected=templates]::before{transform:translateX(100%);background:var(--thumb)}
+html[data-theme] #workoutEmptySetup #planActions .empty-setup-tab{
+  min-width:0;padding:0;gap:4px;min-height:44px;background:transparent;color:var(--dim);border:0;
+  font-size:clamp(12px,3.55vw,16px);letter-spacing:-.03em;box-shadow:none;white-space:nowrap;transition:color .25s
+}
+html[data-theme] #workoutEmptySetup #planActions [data-empty-tab=custom]{color:var(--mark);font-weight:750}
+html[data-theme] #workoutEmptySetup #planActions [data-empty-tab=custom][aria-pressed=true]{color:var(--key-ink)}
+html[data-theme] #workoutEmptySetup #planActions [data-empty-tab=templates][aria-pressed=true]{color:var(--fg)}
+.wk-step,.wk-head,.wk-intro,#weekSheet header,.wk-progress{display:flex;align-items:center;gap:10px}
+.wk-step{color:var(--dim);font-size:12px;font-weight:600;margin:2px 3px 0}
+.wk-step>div{display:flex;gap:4px;flex:1}
+.wk-step i{height:4px;max-width:28px;flex:1;border-radius:4px;background:var(--subpanel)}
+.wk-step .filled{background:var(--mark)}
+html[data-theme] #tab-workout :is(.wk-head,.wk-step) button,#weekSheet header button,
+html[data-theme] #emptyPanelCustom .wk-link,#weekSheet .wk-link{min-height:36px;border:none;display:inline-flex;
+  align-items:center;justify-content:center;gap:5px;border-radius:22px;color:var(--mark);
+  background:var(--key-bg);padding:0 12px;font-size:13px;font-weight:650}
+.wk-head strong,.wk-intro>div:first-child,#weekSheet h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.wk-head strong{font-size:18px;line-height:1.2;letter-spacing:-.035em;color:var(--fg)}
+.wk-head svg,.wk-link svg{width:17px}
+.wk-card,#programWeek,.wk-guide,.wk-list,.wk-rest{border-radius:24px;background:var(--panel);color:var(--fg);box-shadow:var(--card-edge),var(--elev-sm);overflow:hidden}
+.wk-card,#programWeek{padding:18px 14px;background:radial-gradient(ellipse at 100% 0%,var(--key-bg),transparent 65%),var(--panel)}
+.wk-intro{padding:0 4px;margin-bottom:20px}
+.wk-intro h3,.wk-rest h3,#weekSheet h2{font-size:23px;font-weight:740;line-height:1.14;letter-spacing:-.045em;overflow-wrap:anywhere}
+.wk-intro p,.wk-rest p,#weekSheet p,.wk-calendar-note{color:var(--dim);font-size:14px;line-height:1.4;margin-top:6px;letter-spacing:-.015em}
+.wk-intro .day-ring{flex:none}
+.wk-emblem,.wk-orbit{display:grid;place-items:center;border-radius:50%;width:44px;height:44px;color:var(--mark);background:var(--key-bg)}
+.wk-emblem svg{width:23px;height:23px}
+.wk-grid,.wk-freq{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1vw,8px);width:100%;user-select:none;-webkit-touch-callout:none}
+.wk-grid,.wk-guide,.wk-counts,.wk-list,#weekSheet{--tone:var(--mark)}
+:is(.wk-grid,.wk-guide,.wk-counts,.wk-list,#weekSheet) [data-kind=rest]{--tone:var(--dim)}
+:is(.wk-grid,.wk-guide,.wk-counts,.wk-list,#weekSheet) [data-kind=light]{--tone:var(--mint)}
+html[data-theme] :is(#emptyPanelCustom,#daySelector,#programWeek,#weekSheet) .wk-cell,#weekSheet .wk-freq button{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
+  height:68px;min-width:0;padding:0;border:0;border-radius:16px;position:relative;
+  font-size:13px;font-weight:680;line-height:1.1;letter-spacing:-.02em;color:var(--tone);
+  background:color-mix(in srgb,var(--tone) 12%,var(--panel));transition:background .22s,transform .25s,color .2s
+}
+.wk-grid svg{width:18px;height:18px;stroke-width:2.1;pointer-events:none}
+.wk-grid [data-kind=rest] svg{width:15px;opacity:.76}
+html[data-theme] #tab-workout #daySelector .wk-cell[aria-pressed=true],
+html[data-theme] #weekSheet .wk-cell[aria-pressed=true],#weekSheet .wk-freq [aria-pressed=true],
+html[data-theme] #tab-workout #workoutEmptySetup #emptyPanelCustom .wk-cell[aria-pressed=true]{color:var(--key-ink);background:var(--key)}
+html[data-theme] #weekSheet .wk-cell[aria-pressed=true][data-kind=light]{background:var(--mint);color:var(--canvas)}
+.wk-cell[data-status=done] svg{animation:wkDone .4s ease-out}
+.wk-cell.wk-hold{animation:wkHold .48s both}
+.wk-counts{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;text-align:center}
+.wk-counts span{color:var(--dim);font-size:12px;font-weight:500;line-height:1.4;letter-spacing:-.025em}
+.wk-counts span+span{border-left:1px solid var(--hair)}
+.wk-counts b{display:block;color:var(--tone);font-size:21px;font-weight:680}
+.wk-link{margin-top:14px;width:100%}
+.wk-name{font-size:13px;font-weight:600;color:var(--dim);padding:2px}
+html[data-theme] #emptyPanelCustom .wk-name input{margin-top:6px;width:100%;font-size:16px;padding:13px 15px;border-radius:16px;min-height:48px;color:var(--fg);background:var(--panel)}
+.wk-guide>div,html[data-theme] :is(#emptyPanelCustom,#weekSheet) .wk-line,html[data-theme] :is(#weekSheet,#exerciseList,#daySelector) .wk-option{
+  display:flex;width:100%;gap:13px;align-items:center;text-align:left;background:transparent;border:0;
+  min-height:50px;color:var(--fg);padding:13px 16px;font-weight:620;font-size:15px;line-height:1.28;
+  border-radius:0;letter-spacing:-.02em
+}
+.wk-guide>div+div,html[data-theme] :is(#emptyPanelCustom,#weekSheet) .wk-line+.wk-line,
+html[data-theme] #weekSheet .wk-option+.wk-option{border-top:1px solid var(--hair)}
+:is(.wk-guide,.wk-line,.wk-option) span{flex:1;min-width:0;overflow-wrap:anywhere}
+:is(.wk-guide,.wk-line) small{display:block;color:var(--dim);font-size:13px;margin-top:3px;font-weight:450}
+:is(.wk-guide,.wk-line,.wk-option) svg:first-child{color:var(--tone,var(--mark));flex:none}
+.wk-line svg:last-child{width:16px;color:var(--dim)}
+html[data-theme] :is(#emptyPanelCustom,#weekSheet) .wk-primary{
+  display:block;width:100%;border:0;background:var(--key);color:var(--key-ink);font-size:16px;font-weight:710;
+  min-height:50px;padding:12px;border-radius:26px;letter-spacing:-.025em;transition:opacity .2s,transform .15s
+}
+html[data-theme] :is(#weekSheet,#emptyPanelCustom) .wk-primary:disabled{opacity:.42}
+html[data-theme] #workoutActiveArea #daySelector.wk-live{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.wk-head button[data-w=options]{min-width:40px}
+.wk-progress{font-size:13px;color:var(--dim);flex-wrap:wrap;row-gap:6px}
+.wk-progress b{margin-left:auto;color:var(--fg)}
+.wk-progress div{width:100%;height:5px;border-radius:6px;background:var(--subpanel);overflow:hidden}
+.wk-progress i{height:100%;display:block;background:var(--mark);border-radius:6px;animation:wkFill .48s both;transform-origin:left}
+#exerciseList.wk-light :is(.day-ring,.hero-kicker,.wk-orbit){--mark:var(--mint);color:var(--mint)}
+#exerciseList .wk-rest{text-align:center;padding:24px 16px 14px}
+.wk-orbit{width:78px;height:78px;margin:0 auto 14px;box-shadow:0 0 0 6px color-mix(in srgb,var(--mark) 4%,transparent);animation:wkBreathe 4s ease-in-out infinite}
+.wk-orbit svg{width:34px;height:34px;stroke-width:1.6}
+.wk-next{border-top:1px solid var(--hair);margin:20px 0 12px;padding:14px 0 0;color:var(--dim);font-size:13px}
+.wk-next strong{display:block;font-size:17px;color:var(--fg);margin:4px 0;overflow-wrap:anywhere}
+html[data-theme] #exerciseList .wk-rest .wk-option,html[data-theme] #daySelector .wk-option{background:var(--key-bg);border-radius:24px;color:var(--mark);min-height:44px;justify-content:center;margin-top:7px}
+html[data-theme] #exerciseList .wk-rest .wk-option span{flex:none;max-width:85%}
+html[data-theme] #exerciseList .wk-rest [data-w=manage]{background:transparent}
+#tab-program .program-tools #wkNew{grid-column:1/-1}
+html[data-theme] #tab-program .program-tools #wkNew:not([hidden]){order:3;background:transparent;color:white;min-height:36px;box-shadow:none}
+#tab-program .program-tools svg{display:inline-block;vertical-align:middle}
+#monthPanel .cal-day:is([data-plan=train],[data-plan=light]) span{outline:1.5px dashed var(--mark);outline-offset:3px;border-radius:50%}
+#monthPanel .cal-day[data-plan=light] span{outline-color:var(--mint)}
+#monthPanel .cal-day[data-plan=missed] span{box-shadow:0 5px 0 -3px var(--honey)}
+#monthPanel .cal-day[data-plan=missed]::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--honey)}
+html[data-theme] dialog#weekSheet{
+  width:min(480px,100%);max-width:100%;margin:auto auto 0;border:1px solid var(--hair);
+  border-radius:28px 28px 0 0;background:var(--panel);color:var(--fg);max-height:88dvh;
+  padding:18px 16px calc(17px + env(safe-area-inset-bottom));box-shadow:0 -16px 72px #0003;overscroll-behavior:contain
+}
+#weekSheet::backdrop{background:#0008;backdrop-filter:blur(5px)}
+#weekSheet header{margin:0 2px 12px}
+#weekSheet header button{width:36px;padding:0;background:var(--subpanel);color:var(--dim)}
+#weekSheet h2{font-size:20px}
+#weekSheet p{margin:12px 2px}
+#weekSheet .wk-list{box-shadow:none}
+#weekSheet .wk-primary{margin-top:14px}
+#weekSheet .wk-option:disabled{opacity:.35}
+html[data-theme] #weekSheet :is(.wk-line,.wk-option)[aria-pressed=true]{border-radius:14px;background:var(--key-bg);color:var(--mark)}
+#weekSheet [aria-pressed=true].wk-option::after{content:'✓'}
+#weekSheet[open]{animation:wkRise .28s cubic-bezier(.19,.85,.32,1)}
+#weekSheet[open] .wk-option,.wk-card,.wk-rest,#exerciseList .day-preview{animation:wkIn .26s ease-out}
+:is(.wk-cell,.wk-primary,.wk-option,.wk-line):active{transform:scale(.958)}
+@keyframes wkRise{from{transform:translateY(50%);opacity:.2}}
+@keyframes wkIn{from{transform:translateY(6px);opacity:.35}}
+@keyframes wkHold{to{transform:scale(.88);box-shadow:0 0 0 2px var(--mark)}}
+@keyframes wkDone{from{transform:scale(.4)}65%{transform:scale(1.15)}}
+@keyframes wkFill{from{transform:scaleX(0)}}
+@keyframes wkBreathe{50%{transform:scale(1.045)}}
+@media(min-width:650px){html[data-theme] dialog#weekSheet{margin:auto;border-radius:26px}}
+@media(max-width:365px){.wk-card,#programWeek{padding:15px 9px}.wk-grid{gap:3px}.wk-intro h3{font-size:21px}.wk-counts span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#weekSheet,#weekSheet *,.wk-card,.wk-cell,.wk-rest,.wk-orbit,.wk-progress i,#exerciseList .day-preview,.wk-cell svg,#planActions::before{transition:none!important;animation:none!important}}
+
+#programWeek{margin-top:14px}
+#programWeek .wk-option{display:flex;align-items:center;gap:12px;color:var(--mark);font-weight:620}
+.wk-cal-key{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;color:var(--dim);font-size:11px;margin:12px auto 0}
+.wk-cal-key span{display:inline-flex;align-items:center;gap:5px}
+.wk-cal-key span::before{content:"";width:12px;height:12px;border:1.5px dashed var(--mark);border-radius:50%}
+.wk-cal-key span:nth-child(2)::before{border-color:var(--mint)}
+.wk-cal-key span:nth-child(3)::before{border:0;background:var(--honey);width:5px;height:5px}
+#monthPanel .cal-day[data-plan=missed] span{box-shadow:none}
+#monthPanel .cal-day:is([data-plan=train],[data-plan=light]) span{display:grid;place-items:center;min-width:1.25em;aspect-ratio:1}
+#monthPanel .cal-day[aria-pressed=true]:is([data-plan=train],[data-plan=light]) span{outline:none}
+#daySelector .wk-grid{isolation:isolate}
+#daySelector .wk-cell>*{position:relative;z-index:2}
+#daySelector .wk-cell .wk-slide{position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--key);pointer-events:none}
+html[data-theme] #tab-workout #daySelector .wk-cell:has(.wk-slide){background:transparent}
+#weekSheet .wk-freq button{color:var(--fg)}
+#weekSheet .wk-freq button[aria-pressed=true]{color:var(--key-ink)}
+#weekSheet .wk-cell[data-kind=train]{color:var(--key-ink)}
+#weekSheet .wk-cell[data-kind=rest]{color:var(--dim)}
+html[data-theme] #tab-workout #emptyPanelCustom .wk-step button{min-height:32px}
+@media(max-width:350px){
+  html[data-theme] #workoutEmptySetup #planActions .empty-setup-tab{font-size:11.5px}
+  .wk-intro p{font-size:13px}
+  .wk-head strong{font-size:16px}
+  html[data-theme] #tab-workout .wk-head button{padding:0 10px;font-size:12px}
+}
+#exerciseList .day-preview .hero-kicker{overflow-wrap:anywhere;white-space:normal;min-width:0}
+#exerciseList .day-preview .hero-kicker>svg{flex:none}
+html[data-theme] #emptyPanelCustom .bp-row{padding-inline:13px}
+#weekSheet .wk-line[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mark)}
